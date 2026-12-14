@@ -318,5 +318,14 @@ describe('run 10: brands, supplies and appliances', () => {
     ['mi robot vacuum mop 2', 'Mi Robot Vacuum-Mop P (STYTJ02YM) Robotic Floor Cleaner with 2 in 1 Mopping and Vacuum', 'different'],
     ['lloyd 2 ton ac', 'Lloyd 2 Ton 3 Star 6 in 1 Convertible Inverter Split AC GLS24I3GSCSC', 'exact'],
     ['mortein refill', 'Mortein Advanced Anti-Mosquito Racquet & Smart Machine + 45ml Refill Mosquito Vaporiser', 'different'],
+    ['philips hl7756', 'PHILIPS HL7756 Dry Mixer Juicer Jar, 1 L', 'different'],
+    ['spaces bedsheet', 'Urban Space Cotton King Fitted (Elastic) 200 TC Floral 1 Bedsheet with 2 Pillow Covers', 'different'],
+    ['realme c63', 'realme C63 5G Charger in the Box (Forest Green, 128 GB), 4 GB RAM', 'exact'],
+    ['woodland jacket', 'WOODLAND Full Sleeve Solid Men Jacket', 'exact'],
+    ['crocs bayaband', 'Crocs Unisex Bayaband Black & White Back Strap Clogs', 'exact'],
+    ['samsung s24 ultra tempered glass', '6D Tempered Glass Screen Protector For Samsung Galaxy S24 Ultra 5G ( Black )', 'exact'],
+    ['oneplus nord ce4 lite', 'OnePlus Nord CE 4 Lite 5G Back Cover - Soft Silicon Protective Case - Blue', 'different'],
+    ['tp-link tl-wn823n', 'TP-Link TL-WN823N 300Mbps Wireless N USB Adapter, Black', 'exact'],
+    ['jockey boxer', 'JOCKEY Printed Men Blue Boxer Shorts', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });

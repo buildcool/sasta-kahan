@@ -376,13 +376,15 @@ const FOR_RE = /\b(?:for|compatible with|compatible for|compatible|suitable for|
 const ACCESSORY_RE =
   /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle|brush|brushes|sponge|sponges|jar|jars|valve|valves|whistle|whistles|nipple|nipples|teats?)\b/g;
 // "Aluminium Case" (Apple Watch), "Charging Case" (earbuds), "without charger" are part of the product.
-const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water|single|dual|tri)\s$/;
+const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water|single|dual|tri|full|half|short|long|heel|ankle|adjustable)\s$/; // "Full Sleeve"
 
 function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: string): boolean {
   const refNorm = normalize(ref.text);
   const refAcc = new Set([...refNorm.matchAll(new RegExp(ACCESSORY_RE.source, 'g'))].map((m) => m[0].replace(/s$/, '')));
   // A charger is sold as an "adapter" too.
   if (refAcc.has('charger')) refAcc.add('adapter').add('adaptor');
+  // Screen protection goes by several names: "Tempered Glass Screen Protector".
+  if (['tempered', 'protector', 'guard'].some((w) => refAcc.has(w))) ['tempered', 'protector', 'guard'].forEach((w) => refAcc.add(w));
   // Printer supplies go by several names: "PG-47 Ink Cartridge" for "canon pg 47 cartridge".
   if (['ink', 'cartridge', 'toner', 'refill'].some((w) => refAcc.has(w))) ['ink', 'cartridge', 'toner', 'bottle', 'refill'].forEach((w) => refAcc.add(w));
   const f = titleNorm.match(FOR_RE);
@@ -410,10 +412,14 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     if (m[0] === 'cord' && /^cord\s+(?:free|less)\b/.test(main.slice(m.index))) continue; // "Cord-Free Vacuum Cleaner"
     // "Gillette Guard Razor & 8 Cartridges": the razor with its spares.
     if (/^(?:cartridges?|blades?|refills?)$/.test(m[0]) && /\brazors?\b/.test(refNorm) && [...main.matchAll(/\brazors?\b(?!\s+(?:blades?|cartridges?|refills?)\b)/g)].some((r) => (r.index ?? 0) < (m.index ?? 0))) continue;
+    if (/^(?:chargers?|adapters?|cables?)$/.test(m[0]) && /^\S+\s+(?:in\s+(?:the\s+)?box|included)\b/.test(main.slice(m.index))) continue; // "Charger in the Box"
+    // The searched part number names this very item: "TP-Link TL-WN823N … USB Adapter".
+    if (/^(?:adapters?|adaptors?|dock|hub)$/.test(m[0]) && rt.some((t) => isPartNumber(t) && main.slice(0, m.index).includes(t)) && !FOR_RE.test(main)) continue;
+    if (/^straps?$/.test(m[0]) && /\bback\s$/.test(main.slice(0, m.index)) && /\b(?:clogs?|sandals?|slides?|shoes?|floaters?)\b/.test(main)) continue; // "Back Strap Clogs"
     if (/^liners?$/.test(m[0]) && /\b(?:eye|lip|panty|pant)\s$/.test(main.slice(0, m.index))) continue; // "Eye Liner"
     if (m[0] === 'ink' && /^ink\s+(?:tank|efficient|advantage|printers?|jet)\b/.test(full.slice(m.index))) continue; // "Ink Tank Printer"
     // A spare jar is an accessory only for a mixer; "3 Jars" counts the mixer's jars, and food comes in jars.
-    if (/^jars?$/.test(m[0]) && (!/\b(?:mixer|grinder|blender|juicer)\b/.test(refNorm) || /\b\d+\s$/.test(main.slice(0, m.index)))) continue;
+    if (/^jars?$/.test(m[0]) && ((!/\b(?:mixer|grinder|blender|juicer)\b/.test(refNorm) && !ref.cats.includes('electronics')) || /\b\d+\s$/.test(main.slice(0, m.index)))) continue; // "HL7756 … Juicer Jar" for "philips hl7756"
     // Beauty / grocery: "bottle", "refill", "pouch" describe packaging, not an accessory.
     if (/^(bottle|refills?|pouch|ink|skins?)$/.test(m[0]) && (!ref.cats.includes('electronics') || ref.cats.includes('beauty') || ref.cats.includes('grocery'))) continue; // "Garnier Skin Naturals"
     if (m[0] === 'bottle' && /\b(?:ink|toner)\b/.test(refNorm)) continue; // "Epson 003 … Ink Bottle" for "epson 003 ink"
@@ -745,7 +751,7 @@ function brandOutsideName(brand: string, title: string, afterName = true): boole
   return !tokens(title).slice(0, 4).some((t) => t === brand || t.startsWith(brand));
 }
 // Brands that are also everyday words, or part of other products' names.
-const WORD_BRANDS = /^(?:mac|boost|rasna|tang|vim|surf|tide|catch|eastern|dove|axe|lux|pears|eno|bru|glow|fiama|joy|milo|action|campus|max|liberty|metro|red|yardley)$/;
+const WORD_BRANDS = /^(?:mac|spaces|sunrise|boost|rasna|tang|vim|surf|tide|catch|eastern|dove|axe|lux|pears|eno|bru|glow|fiama|joy|milo|action|campus|max|liberty|metro|red|yardley)$/;
 const OILY = /\b(oil|ghee|vanaspati)\b/i;
 
 const PACK_SEARCH = /\b(?:packs?|combo|sets?|pairs?|pcs|pieces|bundle|multipack)\b|\d\s*(?:x|\*)\s*\d/i;
@@ -924,7 +930,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // "Cycle Water Bottle" for "decathlon cycle".
   else if (s >= 0.5 && ref.mode === 'query' && rt.length >= 2) {
     const m = titleNorm.match(new RegExp(`\\b${rt[rt.length - 1]}\\s+(?:(?:water|sport|sports|training|practice|kit)\\s+)?(${FOR_NOUNS})\\b`));
-    if (m && !rt.includes(m[1]) && !rt.includes(m[1].replace(/s$/, '')) && !(/^bottles?$/.test(m[1]) && /^(?:ink|toner)$/.test(rt[rt.length - 1]))) why.accessory = true;
+    if (m && !rt.includes(m[1]) && !rt.includes(m[1].replace(/s$/, '')) && !/^(?:boxer|cargo|board|running|gym|track|bermuda)$/.test(rt[rt.length - 1]) && !(/^bottles?$/.test(m[1]) && /^(?:ink|toner)$/.test(rt[rt.length - 1]))) why.accessory = true;
   }
   return { score: s, why };
 }
