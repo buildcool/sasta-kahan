@@ -100,6 +100,9 @@ describe('normalize', () => {
   it('apostrophes do not split brands', () => {
     expect(normalize("Levi's Men's 511")).toBe('levis mens 511');
     expect(normalize('L’Oréal Paris')).toBe('loreal paris');
+    expect(normalize('Logitech MX Master 3S')).toBe('logitech mx master 3s'); // a model, not 3 pieces
+    expect(normalize('Redmi Note 10S')).toBe('redmi note 10s');
+    expect(normalize("Neurobion Forte Tablet 30'S")).toBe('neurobion forte tablet 30pack');
   });
   it('one spelling for units', () => {
     expect(normalize('5 Litre')).toBe('5l');

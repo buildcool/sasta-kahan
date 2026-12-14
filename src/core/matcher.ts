@@ -40,6 +40,7 @@ export function normalize(s: string): string {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '') // Lakmé → Lakme
     .toLowerCase()
+    .replace(/\b(\d{1,4})\s*['’‘`´]\s*s\b/g, '$1 nos') // "15's" is a count; "MX Master 3S", "iPhone 5s" are models
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
@@ -68,6 +69,8 @@ export function normalize(s: string): string {
     .replace(/\bliv\s*-?\s*52\b/g, 'liv52') // a name, not 52 tablets
     // "15 Tablets", "15's": a count, not a model. "Dolo 650 Tablet", "Dolo 650 Mg Tablets": the strength.
     .replace(/\b(\d{1,4})\s*(?:s\b|nos\b|(?=\s*(?:tablets|capsules|softgels|tabs|(?:tablet|capsule|softgel)\s*\(s\))))/g, (m, n: string, at: number, all: string) =>
+      // "10S" without an apostrophe is a count only on medicines ("Tablet 10S"), else a model ("Redmi Note 10S").
+      /^\d+\s*s$/.test(m) && !/\b(?:tablets?|capsules?|softgels?|tabs|strips?|sachets?|lozenges|injection|syrup)\b/.test(all) ? m :
       /\d$/.test(m.trim()) && Number(n) > 200 && /[a-z]\s*$/.test(all.slice(0, at)) && !/\b(?:of|strip|pack|box|bottle)\s*$/.test(all.slice(0, at)) ? m : `${n}pack `)
     .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
