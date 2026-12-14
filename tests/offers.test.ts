@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_WALLET, cardMatches, effectivePrice, feesFor, offerApplies, offerSaving } from '../src/core/effectivePrice.ts';
 import { harvestOffers, parseOfferText } from '../src/core/offers.ts';
+import { readProductPage } from '../src/core/search.ts';
 import type { Offer, UserCard, Wallet } from '../src/core/types.ts';
 import { fixture } from './helpers.ts';
 
@@ -167,4 +168,12 @@ describe('feesFor', () => {
   it('delivery below the free threshold', () => expect(feesFor(300, fees, EMPTY_WALLET)).toBe(40));
   it('free above it', () => expect(feesFor(600, fees, EMPTY_WALLET)).toBe(0));
   it('free with the membership', () => expect(feesFor(300, fees, wallet({ memberships: ['prime'] }))).toBe(0));
+});
+
+describe('product page facts', () => {
+  it("reads the page's own price, title and stock", () => {
+    expect(readProductPage(fixture('product-nykaa'), 'nykaa').facts).toMatchObject({ price: 424, inStock: true });
+    expect(readProductPage(fixture('product-reliance'), 'reliance').facts.price).toBe(999);
+    expect(readProductPage(fixture('product-flipkart'), 'flipkart').facts.price).toBe(263);
+  });
 });

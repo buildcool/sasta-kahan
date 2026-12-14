@@ -1,1 +1,1 @@
-{ "run": 7, "jobs": ["lab/jobs/seeds-fk-1.json"], "shards": 3 }
+{ "run": 8, "jobs": ["lab/jobs/price-check.json"], "shards": 3 }

@@ -250,8 +250,8 @@ export async function checkSite(site: SiteConfig, query: string, ref: Reference,
 }
 
 /** What a product page says about itself: its full title and stock. */
-export function productFacts(html: string, blobs: unknown[] = extractJsonBlobs(html)): { title?: string; inStock?: boolean } {
-  const facts: { title?: string; inStock?: boolean } = {};
+export function productFacts(html: string, blobs: unknown[] = extractJsonBlobs(html)): { title?: string; inStock?: boolean; price?: number } {
+  const facts: { title?: string; inStock?: boolean; price?: number } = {};
   for (const blob of blobs) {
     const items = Array.isArray(blob) ? blob : [blob, ...(((blob as Record<string, unknown>)?.['@graph'] as unknown[]) ?? [])];
     for (const it of items) {
@@ -259,13 +259,30 @@ export function productFacts(html: string, blobs: unknown[] = extractJsonBlobs(h
       if (o?.['@type'] !== 'Product') continue;
       if (typeof o.name === 'string') facts.title ??= o.name;
       facts.inStock ??= stockOf(o);
+      facts.price ??= offerPrice(o.offers);
     }
+  }
+  if (facts.price === undefined) {
+    const meta = Number((metaContent(html, 'product:price:amount') ?? '').replace(/,/g, ''));
+    if (meta > 0) facts.price = meta;
   }
   const og = metaContent(html, 'og:title');
   facts.title ??= og && decodeEntities(og);
   const packSize = html.match(/"(?:packSize|pack_size|netQuantity|net_quantity)"\s*:\s*"([^"]{2,20})"/)?.[1];
   if (packSize && facts.title && !extractQuantity(facts.title)) facts.title += ` ${packSize}`;
   return facts;
+}
+
+/** The selling price in a JSON-LD "offers" (Offer, a list of them, or AggregateOffer). */
+function offerPrice(offers: unknown): number | undefined {
+  const list = Array.isArray(offers) ? offers : offers ? [offers] : [];
+  const prices = list
+    .map((x) => {
+      const o = x as Record<string, unknown>;
+      return Number(String(o?.price ?? o?.lowPrice ?? '').replace(/,/g, ''));
+    })
+    .filter((n) => n > 0);
+  return prices.length ? Math.min(...prices) : undefined;
 }
 
 /**
