@@ -382,7 +382,8 @@ export function extractWithSelectors(doc: Document, site: SiteConfig): Listing[]
   const out: Listing[] = [];
   for (const el of Array.from(doc.querySelectorAll(s.item))) {
     const rawTitle = (s.titleAttr ? el.querySelector(s.title)?.getAttribute(s.titleAttr) : el.querySelector(s.title)?.textContent)?.trim();
-    let title = rawTitle?.replace(/^Sponsored\s*(Ad)?\s*[-–:]\s*/i, '');
+    // "Stag Iconic STAG ICONIC Table Tennis Racket": a brand written twice reads once.
+    let title = rawTitle?.replace(/^Sponsored\s*(Ad)?\s*[-–:]\s*/i, '').replace(/^(\S+(?:\s\S+)?)\s+\1\b/i, '$1');
     const brand = s.brand ? el.querySelector(s.brand)?.textContent?.trim() : undefined;
     if (title && brand && !title.toLowerCase().includes(brand.toLowerCase())) title = `${brand} ${title}`;
     const price = toNumber(el.querySelector(s.price)?.textContent);

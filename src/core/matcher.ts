@@ -244,7 +244,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'earbuds earbud truly earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'earbuds earbud truly camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -356,7 +356,7 @@ function coverage(rt: string[], text: string, from = 0): number {
 const FOR_RE = /\b(?:for|compatible with|compatible for|compatible|suitable for|designed for|fits|fit for|works with|made for)\b/;
 // Accessory words: parts and add-ons sold for a product rather than the product itself.
 const ACCESSORY_RE =
-  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle)\b/g;
+  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle)\b/g;
 // "Aluminium Case" (Apple Watch), "Charging Case" (earbuds), "without charger" are part of the product.
 const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water)\s$/;
 
@@ -380,6 +380,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   for (const m of main.matchAll(ACCESSORY_RE)) {
     if (refAcc.has(m[0].replace(/s$/, ''))) continue;
     if (NOT_ACCESSORY_BEFORE.test(main.slice(0, m.index))) continue;
+    if (/^liners?$/.test(m[0]) && /\b(?:eye|lip|panty|pant)\s$/.test(main.slice(0, m.index))) continue; // "Eye Liner"
     if (m[0] === 'ink' && /^ink\s+(?:tank|efficient|advantage)\b/.test(main.slice(m.index))) continue; // "Ink Tank Printer"
     // Beauty / grocery: "bottle", "refill", "pouch" describe packaging, not an accessory.
     if (/^(bottle|refills?|pouch|ink)$/.test(m[0]) && !ref.cats.includes('electronics')) continue;
@@ -489,7 +490,7 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
 }
 
 // Things sold for a sport, vehicle or device, named after it: "Football Shoes", "Cycle Bottle".
-const FOR_NOUNS = 'shoes?|boots?|sandals?|slippers?|socks?|jersey|bottles?|bags?|covers?|gloves?|helmets?|pumps?|locks?|lights?|bells?|stickers?|posters?|keychains?|mugs?|caps?|mats?|toys?';
+const FOR_NOUNS = 'shirts?|t-?shirts?|tshirts?|jerseys?|shorts|nets?|shoes?|boots?|sandals?|slippers?|socks?|jersey|bottles?|bags?|covers?|gloves?|helmets?|pumps?|locks?|lights?|bells?|stickers?|posters?|keychains?|mugs?|caps?|mats?|toys?';
 const CONSOLE = /\b(xbox|playstation|ps[45]|nintendo|switch)\b/i;
 // Storage and controllers sold for a console are listed as "Xbox Series X|S SSD", "PS5 DualSense Wireless Controller".
 const STORAGE = /\b(ssd|solid state|hard (?:drive|disk)|hdd|expansion card|memory card|micro ?sd|controller|dualsense|gamepad|joystick|charging (?:station|dock))\b/i;
@@ -530,6 +531,12 @@ const TYPE_GROUPS: [string, RegExp][] = [
   ['powerbank', /\bpower ?banks?\b/],
   ['audio', /\b(?:earbuds?|earphones?|headphones?|headsets?|neckband|tws|true wireless)\b/],
   ['speaker', /\b(?:speakers?|soundbars?)\b/],
+  // Sports: a table tennis table isn't its bat or ball, a shuttlecock isn't the racket.
+  ['tttable', /\b(?:tennis table|tt table)\b/],
+  ['racket', /\b(?:rackets?|racquets?|bats?)\b/],
+  ['shuttle', /\bshuttle(?:cock)?s?\b/],
+  ['tent', /\btents?\b/],
+  ['sleepingbag', /\bsleeping bags?\b/],
 ];
 function typesOf(text: string): Set<string> {
   const t = normalize(text);
