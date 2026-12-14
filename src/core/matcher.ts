@@ -171,9 +171,12 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
     }
     if (value > 0) found.push({ value: Math.round(value * 100) / 100, unit });
   }
-  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?\b(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels|condoms?|condom\(s\)|pads|wipes|napkins|tea\s*bags)\)?|strip of (\d+)|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b|buy (?:1|one) get (?:1|one)/);
+  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?\b(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels|condoms?|condom\(s\)|pads|wipes|napkins|tea\s*bags|(?:test\s*)?strips)\)?|strip of (\d+)|test\s*strips\s*-\s*(\d+)\b|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b|buy (?:1|one) get (?:1|one)/);
   let pack = 1;
-  if (packM) pack = /buy (1|one) get/.test(packM[0]) ? 2 : parseInt(packM.slice(1).find(Boolean) ?? '1', 10);
+  // "2 x 30 Tablets": two bottles of 30.
+  const packs = t.match(/\b(\d{1,2})\s*(?:x|\*)\s*(\d{1,3})\s*(?:tablets|capsules|softgels|strips|pcs)\b/);
+  if (packs) pack = parseInt(packs[1], 10) * parseInt(packs[2], 10);
+  else if (packM) pack = /buy (1|one) get/.test(packM[0]) ? 2 : parseInt(packM.slice(1).find(Boolean) ?? '1', 10);
   if (!(pack >= 1 && pack <= 200)) pack = 1;
   if (!found.length) return pack > 1 ? { value: 1, unit: 'pcs', pack } : undefined;
   // Storage: biggest number (128GB beats 8GB RAM). Volume/weight: one item ("12 x 70 g"), else the first mention.
@@ -596,6 +599,101 @@ function kindClash(refText: string, title: string): string | undefined {
 const MALE = /\b(?:men|man|mens|male|gents|boys?)\b/;
 const FEMALE = /\b(?:women|woman|womens|female|ladies|girls?)\b/;
 /** "Skechers Women Go Walk 6" isn't the men's shoe: a listing only for the other sex is another product. */
+// Clothes: a slim fit isn't the straight or regular fit of the same jeans.
+const FIT = /\b(slim|skinny|super\s+skinny|straight|regular|relaxed|tapered|loose|bootcut|boot\s+cut|oversized|baggy|wide\s+leg|carrot|comfort|athletic)(?:[\s-]+fit|\s+(?=jeans|trousers?|track\s*pants?|trackpants|joggers|chinos|shirts?|t-?shirts?))/gi;
+function fits(text: string): string[] {
+  return [...text.matchAll(FIT)].map((m) => m[1].toLowerCase().replace(/\s+/g, ' '));
+}
+function fitClash(refText: string, title: string): string | undefined {
+  const [mine, theirs] = [fits(refText), fits(title)];
+  if (!mine.length || !theirs.length || theirs.some((f) => mine.includes(f))) return undefined;
+  return `${theirs[0]} fit`;
+}
+
+/**
+ * Shoes and clothes name the model after a dash: "Go Walk 7 - Daley 2" isn't "Go Walk 7 - Easy On 2".
+ * The word right after the same word and dash differs, or the listing doesn't name the reference's at all.
+ */
+function dashModelClash(refText: string, title: string): string | undefined {
+  const at = (x: string) => {
+    const m = x.match(/([a-z0-9.]+)\s+[-–]\s+([a-z][a-z']+)/i);
+    return m ? { before: m[1].toLowerCase(), word: m[2].toLowerCase() } : undefined;
+  };
+  const mine = at(refText);
+  if (!mine || GENERIC.has(mine.word) || COLORS.has(mine.word) || /^(?:men|mens|women|womens|kids|boys|girls|unisex)$/.test(mine.word)) return undefined;
+  const theirs = at(title);
+  const tl = normalize(title);
+  if (new RegExp(`\\b${mine.word}\\b`).test(tl)) return undefined;
+  if (theirs && theirs.before === mine.before && theirs.word !== mine.word && !GENERIC.has(theirs.word) && !COLORS.has(theirs.word)) return theirs.word;
+  // The listing names the same model without the reference's sub-name.
+  return new RegExp(`\\b${mine.before.replace(/\./g, '\\.')}\\b`).test(tl) ? `not ${mine.word}` : undefined;
+}
+
+// A series letter before a shared word: "F Pro" isn't "X Pro", the "A Series" TV isn't the "X Series".
+function seriesLetterClash(refText: string, title: string): string | undefined {
+  const re = /\b([a-z])\s+(pro|series|max|plus|ultra|lite|neo|prime)\b/g;
+  const mine = new Map([...normalize(refText).matchAll(re)].map((m) => [m[2], m[1]]));
+  for (const m of normalize(title).matchAll(re)) {
+    const l = mine.get(m[2]);
+    if (l && l !== m[1]) return `${m[1]} ${m[2]}`;
+  }
+  return undefined;
+}
+
+/**
+ * Model codes written with dashes or a region suffix ("HWM80-310BK", "T70VBMB4ZD.ABMQEIL"): another number in
+ * them is another model. ACs come in one colour, so any other letter there is another model too ("IC318ZXU" / "IC318GXU").
+ */
+function codesOf(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[\s,()[\]|:;]+/)
+    .map((w) => w.replace(/\.[a-z]{3,}$/, '').replace(/[-/]/g, ''))
+    .filter((w) => w.length >= 7 && /^[a-z]{1,6}\d/.test(w) && /\d[a-z0-9]*[a-z]/.test(w) && !/^\d|(?:mah|gb|tb|mm|cm|ml|kg|hz|mp|inch|watts?)$/.test(w));
+}
+function codeClash(refText: string, title: string): string | undefined {
+  const mine = codesOf(refText);
+  const theirs = codesOf(title);
+  if (!mine.length || !theirs.length) return undefined;
+  if (theirs.some((t) => mine.some((r) => r === t || r.startsWith(t) || t.startsWith(r)))) return undefined;
+  const ac = /\b(?:split|window)\b.*\bac\b|\bton\b/i.test(refText);
+  const nums = (t: string) => t.replace(/\D+/g, ' ').trim();
+  for (const t of theirs) {
+    const r = mine.find((x) => x.slice(0, 3) === t.slice(0, 3));
+    if (r && (nums(r) !== nums(t) || ac)) return t;
+  }
+  return undefined;
+}
+
+// "2 in 1 Moisturizer & Sunscreen" isn't the plain sunscreen; a "4 in 1" convertible AC isn't the "6 in 1".
+function inOneClash(ref: Reference, title: string): string | undefined {
+  const n = (x: string) => x.toLowerCase().match(/\b(\d)\s*-?\s*in\s*-?\s*1\b/)?.[1];
+  const [mine, theirs] = [n(ref.text), n(title)];
+  if (mine && theirs && mine !== theirs) return `${theirs} in 1`;
+  if (mine && !theirs && ref.cats.includes('beauty') && !ref.cats.includes('electronics')) return `not ${mine} in 1`;
+  return undefined;
+}
+
+// Skin care: the reference's kind of product must be there ("Serum Cream" isn't the serum).
+const FORM_WORDS = /\b(cream|serum|gel|lotion|toner|moisturi[sz]er|sunscreen|balm|scrub|mask|mist|foam)\b/g;
+function formMissing(ref: Reference, title: string): string | undefined {
+  if (!ref.cats.includes('beauty') || ref.cats.includes('electronics') || ref.mode !== 'product') return undefined;
+  const t = normalize(title).replace(/\bspf\s*\d*/g, 'sunscreen').replace(/moisturizer/g, 'moisturiser');
+  const words = [...new Set([...normalize(namePart(ref.text)).replace(/moisturizer/g, 'moisturiser').matchAll(FORM_WORDS)].map((m) => m[1]))];
+  if (words.length < 2) return undefined;
+  // Cream, moisturiser and lotion name the same thing ("Soft Light Moisturising Cream" / "Soft Light Moisturizer").
+  const same = /^(?:cream|moisturiser|lotion)$/;
+  const gone = words.find((w) => !new RegExp(`\\b${w}`).test(t) && !(same.test(w) && /\b(?:cream|moisturiser|lotion)/.test(t)));
+  return gone ? `no ${gone}` : undefined;
+}
+
+// "Sugar Free" is another product than the plain one.
+function sugarFreeClash(refText: string, title: string): string | undefined {
+  const sf = /\b(?:sugar[\s-]*free|zero\s+sugar|diabetic)\b/i;
+  if (sf.test(refText) && !sf.test(title)) return 'with sugar';
+  return undefined;
+}
+
 function genderClash(refText: string, title: string): string | undefined {
   const r = refText.toLowerCase().replace(/['’]s\b/g, 's');
   const t = title.toLowerCase().replace(/['’]s\b/g, 's');
@@ -664,7 +762,14 @@ function letterSuffix(refText: string, refP: Prepared, titleNorm: string): strin
 const FLAVOURS = new Set(
   'original classic plain salted pizza barbeque barbecue bbq cheese cheddar sour cream onion masala peri chilli chili tomato pepper mint chocolate vanilla strawberry mango orange lemon lime butterscotch caramel elaichi kesar pista badam almond almonds hazelnut cola guava litchi lychee pineapple grape banana jalapeno tangy spicy honey ginger garlic jeera pudina unflavoured unflavored'.split(' '),
 );
+// Pet food: the meat or fish is the variant ("Whiskas Ocean Fish" isn't the Tuna one).
+const PET_FOOD = /\b(?:cat|dog|pet|kitten|puppy)\s+food\b/i;
+const PET_FLAVOURS = new Set('chicken fish tuna salmon mackerel sardine lamb mutton liver egg seafood ocean meat beef pork duck turkey veg vegetarian'.split(' '));
 function otherFlavour(refText: string, title: string, whole = false): string | undefined {
+  const FLAVOURS_ = PET_FOOD.test(refText) ? new Set([...FLAVOURS, ...PET_FLAVOURS]) : FLAVOURS;
+  return flavourOf(FLAVOURS_, refText, title, whole);
+}
+function flavourOf(FLAVOURS: Set<string>, refText: string, title: string, whole: boolean): string | undefined {
   const mine = tokens(refText).filter((t) => FLAVOURS.has(t));
   if (!mine.length) return undefined;
   // A shared product's title: other sites put the flavour anywhere ("Whey Protein, 907 g, Unflavoured").
@@ -1084,7 +1189,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (clash && !extra.includes(clash)) extra.push(clash);
   const suffix = ref.cats.includes('electronics') ? letterSuffix(ref.text, refP, titleNorm) : undefined;
   if (suffix && !extra.includes(suffix)) extra.push(suffix);
-  const flavour = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') && (ref.cats.includes('grocery') || ref.cats.includes('health') || /\bflavou?r/i.test(title)) ? otherFlavour(ref.text, title, ref.mode === 'product') : undefined;
+  const flavour = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') && (ref.cats.includes('grocery') || ref.cats.includes('health') || /\bflavou?r/i.test(title) || PET_FOOD.test(ref.text)) ? otherFlavour(ref.text, title, ref.mode === 'product') : undefined;
   if (flavour && !extra.includes(flavour)) extra.push(flavour);
   const seg = BABY_ONLY.test(ref.text) || (ref.cats.includes('grocery') && !ref.cats.includes('electronics')) ? segmentExtra(refP, title) : undefined;
   if (seg && !extra.includes(seg)) extra.push(seg);
@@ -1124,6 +1229,15 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (kind && !extra.includes(kind)) extra.push(kind);
   const sex = genderClash(ref.text, title);
   if (sex && !extra.includes(sex)) extra.push(sex);
+  const fit = ref.cats.includes('fashion') ? fitClash(ref.text, title) : undefined;
+  if (fit && !extra.includes(fit)) extra.push(fit);
+  const dash = ref.mode === 'product' && ref.cats.includes('fashion') ? dashModelClash(ref.text, title) : undefined;
+  if (dash && !extra.includes(dash)) extra.push(dash);
+  const letter = seriesLetterClash(ref.text, title);
+  if (letter && !extra.includes(letter)) extra.push(letter);
+  for (const c of [codeClash(ref.text, title), inOneClash(ref, title), formMissing(ref, title)]) if (c && !extra.includes(c)) extra.push(c);
+  const sugar = sugarFreeClash(ref.text, title);
+  if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const nappy = diaperClash(ref.text, title);
   if (nappy) extra.push(nappy);
   // Refurbished / renewed units and combos or bundles are other offers than the product itself.

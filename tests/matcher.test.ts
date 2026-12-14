@@ -485,5 +485,24 @@ describe('run 13: shared products', () => {
     // Samsung and Lenovo drop "Galaxy" and "Tab" on Reliance.
     ['Samsung Galaxy M36 5G (Black, 8GB RAM, 128GB Storage)', 'Samsung M36 5G 128 GB, 8 GB RAM, Black, Mobile Phone', 'exact'],
     ['Samsung Galaxy Tab S10 FE 5G (Gray, 8GB RAM, 128GB)', 'Samsung S10 FE 27.7 cm (10.9 inch) Wi-Fi + 5G Tablet with Pen, 128 GB, 8 GB RAM, Gray', 'exact'],
+    // Run 15: other fits, sub-models, flavours, codes and forms.
+    ['Jack & Jones Black Cotton Slim Fit Jeans', 'JACK & JONES Straight Fit Men Black Jeans', 'similar'],
+    ['FLYING MACHINE Relaxed Fit Men Blue Jeans', 'Flying Machine Light Blue Cotton Regular Fit Mid Rise Jeans', 'similar'],
+    ['Skechers Go Walk 7 - Daley 2 Walking Shoes', "Skechers Men's GO WALK 7 - EASY ON 2 Charcoal & Blue Walking Shoes", 'similar'],
+    ['Skechers Go Walk 7 - Daley 2 Walking Shoes', 'Skechers GO WALK 7 Walking Shoes For Men, Black , 10', 'similar'],
+    ['Whiskas Adult (1+ Years) Dry Cat Food | Ocean Fish Flavour | 7 Kg, 7000g Dry Pet Food', 'Whiskas (1+ Years) Tuna 7 kg Dry Adult Cat Food', 'similar'],
+    ['Zandu Kesari Jivan Sugar Free 450 gm', 'ZANDU Kesari Jivan | Saffron and Pearl Enriched Revitalizer, 450 g', 'similar'],
+    ['Xiaomi 139.7 cm (55 inch) QLED TV, F Pro ELA6584IN', 'Xiaomi X Pro QLED Series 2025 Smart TV 4K Ultra HD ( 55 inch )', 'similar'],
+    ['Haier 8.0Kg Fully Automatic Top Load Washing Machine, HWM80-310BK ( Black )', 'Haier 8 kg Fully Automatic Top Load Washing Machine Silver, HWM80-316BK', 'similar'],
+    ['LG 7 kg 5 Star Inverter Fully Automatic Top Load Washing Machine (T70VBMB4ZD.ABMQEIL, Smart Diagnosis, Middle Black)', 'LG 7 kg 5 Star, Smart Inverter Technology, TurboDrum, Smart Diagnosis with Soft Closing Door Fully Automatic Top Load Washing Machine Black, T70VBMB1Z', 'similar'],
+    ['BLUESTAR Blue Star 1.5 Ton 3 Star 5 in 1 Convertible Inverter Split AC, IC318ZXU (AI Pro, 4 Way Swing, 100% Copper, 2026 Launch)', 'Blue Star 1.5 Ton 3 Star Inverter Split AC, IC318GXU 2026 ( 1.5 Ton, 3 Star )', 'similar'],
+    ['Deconstruct 2 In 1 Moisturizer & Sunscreen - SPF 50 Pa++++, 50g', 'Deconstruct Sunscreen - SPF 50 PA++++ | Lightweight Gel Sunscreen |In-Vivo Tested | Non Greasy | For Men & Women |, 50 g', 'similar'],
+    ['GARNIER Bright Complete Vitamin C Serum Cream UV', 'GARNIER Bright Complete Vitamin C Serum, 45 g', 'similar'],
+    ['Centrum Women Multivitamin Tablets, 30 tablets', "Centrum Men & Women|Supports Overall Health (Veg) | World's No.1 Multivitamin, 2 x 30 Tablets", 'size'],
+    ['Accu-Chek Active | Box | 10 Test Strips, 10 Glucometer Test Strips(s)', 'ACCU-CHEK Strips Active Test Strips - 50 Glucometer, White', 'size'],
+    // Same product, other words.
+    ['Haier 190 L 3 Star Single Door Refrigerator (HRD-2103BNSA-P, Nickel Steel)', 'Haier 190 L Direct Cool Single Door 3 Star Refrigerator, Brushline Silver, HRD-2103BNSA-P', 'exact'],
+    ['Nivea Soft Light Moisturising Cream, 100 ml', 'NIVEA Soft Light Moisturizer for Face, Hand & Body, 100ml', 'exact'],
+    ['Daikin 1 Ton 3 Star Inverter Split AC FTKC35UV16W ( 1 Ton,3 Star )', 'Daikin 2025 Model 1 Ton 3 Star Split Inverter AC, FTKC35UV16W, White', 'exact'],
   ])('%s ← %s', (ref, title, want) => expect(lab(ref, title)).toBe(want));
 });
