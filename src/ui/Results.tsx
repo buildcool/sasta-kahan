@@ -31,8 +31,8 @@ export function Results({ results, query, wallet, version, membershipName, onCom
   // The winner must be buyable and believable: in stock, not a suspiciously low outlier.
   const winner = found.find((r) => r.best!.inStock !== false && !r.outlier);
   const w = winner?.best;
-  // Only compare like with like: a "similar" item elsewhere isn't a saving on this product.
-  const peers = w ? found.filter((r) => r.best!.match === w.match && r.best!.inStock !== false && !r.outlier) : [];
+  // Other sizes ("size") and lookalikes ("similar") differ in what you get, so no "you save" for them.
+  const peers = w && w.match === 'exact' ? found.filter((r) => r.best!.match === 'exact' && r.best!.inStock !== false && !r.outlier) : [];
   const costliest = peers.length > 1 ? Math.max(...peers.map(finalPrice)) : undefined;
   const hasWallet = wallet.cards.length + wallet.apps.length + wallet.memberships.length > 0;
 
