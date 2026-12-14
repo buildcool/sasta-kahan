@@ -17,6 +17,8 @@ describe('cleanSharedText', () => {
 
   it('Nykaa and Meesho share messages', () => {
     expect(cleanSharedText('Check out Minimalist SPF 50 Sunscreen on Nykaa https://nykaa.app.link/q1')).toBe('Minimalist SPF 50 Sunscreen');
+    expect(cleanSharedText('Check out Amul Taaza Toned Milk 500 ml on Blinkit https://blinkit.com/prn/x/prid/1')).toBe('Amul Taaza Toned Milk 500 ml');
+    expect(cleanStoreTitle('Dolo 650 Tablet 15 | PharmEasy')).toBe('Dolo 650 Tablet 15');
     expect(cleanSharedText('Check out this product on Meesho! Oversized T-shirt at ₹249 only https://meesho.com/s/p/5x')).toBe('Oversized T-shirt');
   });
 

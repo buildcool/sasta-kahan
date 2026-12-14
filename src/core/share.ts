@@ -1,7 +1,8 @@
 // Turning what shopping apps put in the Share sheet into a clean product name.
 
 const STORES =
-  'amazon(?:\\.in)?|flipkart(?:\\.com)?|myntra|nykaa(?: fashion)?|meesho|ajio|tata ?cliq|croma|reliance digital|jiomart|purplle|smytten|vijay sales';
+  'amazon(?:\\.in)?|flipkart(?:\\.com)?|myntra|nykaa(?: fashion)?|meesho|ajio|tata ?cliq|croma|reliance digital|jiomart|purplle|smytten|vijay sales|' +
+  'bigbasket|blinkit|zepto|swiggy(?: instamart)?|instamart|pharmeasy|netmeds|(?:tata )?1mg|snapdeal|shopsy|dmart|firstcry|poorvika';
 
 /** Strip store suffixes and SEO filler from a page <title> / og:title. */
 export function cleanStoreTitle(t: string): string {

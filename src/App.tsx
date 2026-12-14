@@ -61,7 +61,7 @@ interface Current {
 
 const EXAMPLES = ['lakme sunscreen spf 50', 'boat airdopes 141', 'iphone 15 128gb', 'nivea soft cream 100ml'];
 const SHOP_LINK =
-  /https?:\/\/(?:[\w-]+\.)*(?:amazon\.in|amzn\.(?:in|to|eu)|flipkart\.com|fkrt\.\w+|myntra\.com|myntr\.it|nykaa\.com|nykaafashion\.com|meesho\.com|ajio\.com|tatacliq\.com|croma\.com|reliancedigital\.in|jiomart\.com|vijaysales\.com|purplle\.com|smytten\.com)\S*/i;
+  /https?:\/\/(?:[\w-]+\.)*(?:amazon\.in|amzn\.(?:in|to|eu)|flipkart\.com|fkrt\.\w+|myntra\.com|myntr\.it|nykaa\.com|nykaafashion\.com|meesho\.com|ajio\.com|tatacliq\.com|croma\.com|reliancedigital\.in|jiomart\.com|vijaysales\.com|purplle\.com|smytten\.com|bigbasket\.com|blinkit\.com|zeptonow\.com|swiggy\.com|pharmeasy\.in|netmeds\.com|1mg\.com|snapdeal\.com|shopsy\.in|firstcry\.com|poorvika\.com)\S*/i;
 
 /** "**bold**" → <b>bold</b> for translated sentences. */
 function Rich({ text }: { text: string }) {

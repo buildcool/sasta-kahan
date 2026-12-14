@@ -288,22 +288,37 @@ export async function titleFromUrl(url: string): Promise<string | undefined> {
   const html = res.body;
   const pick = (re: RegExp) => html.match(re)?.[1];
   const raw =
-    pick(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i) ??
-    pick(/"@type"\s*:\s*"Product"[\s\S]{0,400}?"name"\s*:\s*"([^"]+)"/) ??
+    metaContent(html, 'og:title') ??
+    pick(/"@type"\s*:\s*"Product"[\s\S]{0,400}?"name"\s*:\s*"((?:[^"\\]|\\.)+)"/)?.replace(/\\(["\\/])/g, '$1') ??
     pick(/<span[^>]+id=["']productTitle["'][^>]*>\s*([^<]+)/i) ??
     pick(/<title[^>]*>([^<]+)/i);
   const title = raw && cleanStoreTitle(decodeEntities(raw));
   return isProductTitle(title) ? title : undefined;
 }
 
+/** A <meta> tag's content, whichever order its attributes are in ("Levi's" keeps its apostrophe). */
+function metaContent(html: string, property: string): string | undefined {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    const attr = (name: string) => tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'));
+    const p = attr('property') ?? attr('name');
+    if ((p?.[1] ?? p?.[2])?.toLowerCase() !== property) continue;
+    const c = attr('content');
+    const v = (c?.[1] ?? c?.[2])?.trim();
+    if (v) return v;
+  }
+  return undefined;
+}
+
 function decodeEntities(s: string): string {
   return s
-    .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&#x27;/g, "'")
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&amp;/g, '&');
 }
 
 /** Turn whatever the user gave us (words, link, shared text) into a search. */
