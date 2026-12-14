@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "updated": "2026-12-14",
   "sites": [
     {
@@ -190,6 +190,7 @@
       "name": "Poorvika",
       "base": "https://www.poorvika.com",
       "search": "https://www.poorvika.com/s?q={q}",
+      "emptyStatus": [404],
       "categories": ["electronics"],
       "productOffers": false,
       "selectors": {

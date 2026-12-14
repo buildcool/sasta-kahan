@@ -257,3 +257,13 @@ describe('Ajio app shell (Dec 2026)', () => {
     expect(r.reason).toBe('empty-page');
   });
 });
+
+describe('Poorvika', () => {
+  it('answers a search with no results with a 404: "not sold here", not an error', async () => {
+    const { readSearch } = await import('../src/core/search.ts');
+    const { makeReference } = await import('../src/core/matcher.ts');
+    const r = readSearch(site('poorvika'), { status: 404, body: '<html>Not found</html>' }, makeReference('nikon z30', 'query'));
+    expect(r.status).toBe('empty');
+    expect(readSearch(site('poorvika'), { status: 500, body: '' }, makeReference('nikon z30', 'query')).status).toBe('error');
+  });
+});

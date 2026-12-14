@@ -162,6 +162,8 @@ export interface SiteConfig {
    * (e.g. Amazon sometimes answers busy periods with an empty page).
    */
   emptyMarkers?: string[];
+  /** HTTP statuses the site answers a search with no results with (Poorvika: 404). */
+  emptyStatus?: number[];
   /** Searches for this site that use the query's words in the URL path. */
   slugQuery?: boolean;
 }
