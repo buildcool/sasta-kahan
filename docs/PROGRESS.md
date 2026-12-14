@@ -8,11 +8,19 @@ so a new work session can pick up from here.
 - Branch: `claude/ecstatic-galileo-2lfrzk`. Commit and push at every checkpoint.
 - `npm test` (includes the matching benchmark: fails if "Same product" precision < 99 %) and `npm run typecheck`
   must pass before each push.
-- `node scripts/bench.ts --fails` lists every benchmark case the matcher gets wrong.
+- **Don't run Prettier**: the repo has no Prettier config, so it rewrites whole files in another style.
+- `node scripts/bench.ts --fails` lists every benchmark case the matcher gets wrong (all `bench/*.tsv`;
+  `--file=bench/x.tsv` for one set).
 - **Live lab**: edit `lab/trigger.json` (bump `run`, list jobs from `lab/jobs/`) and push. GitHub Actions
-  runs `scripts/lab.ts` on the real sites. Get the results with
-  `node scripts/lab-fetch.ts <run-id> <dir>` (reads them from the job logs; artifact downloads can be blocked).
-  Run ids: `gh api "repos/buildcool/sasta-kahan/actions/runs?branch=claude/ecstatic-galileo-2lfrzk&per_page=5"`.
+  runs `scripts/lab.ts` on the real sites (US runners: Blinkit, JioMart, DMart, Meesho, Snapdeal block them;
+  Amazon throttles, so Amazon shards take long). Get the results with
+  `node scripts/lab-fetch.ts <run-id> <dir>` (reads them from the job logs; the archive's tail can be cut,
+  results.jsonl comes first so it survives). Run ids:
+  `gh api "repos/buildcool/sasta-kahan/actions/runs?branch=claude/ecstatic-galileo-2lfrzk&per_page=5"`.
+- `node scripts/lab-rescore.ts <dir> [--site=id] [--all]` re-scores saved lab listings with the current
+  matcher (shows what changed). `node scripts/parse-raw.ts <site> <file> [query]` parses a saved page.
+- Probing new sites: public search pages only (and Shopify's public `search/suggest.json`). Never use API keys
+  or tokens taken from a site's pages, and don't guess internal API endpoints.
 
 ## Numbers
 
@@ -20,23 +28,37 @@ so a new work session can pick up from here.
 |---|---|---|---|---|
 | 2026-12-14 (before) | 296 hand-labelled | 79.3 % | 77.4 % | 73.1 % |
 | 2026-12-14 | 301 hand-labelled | 100 % | 95.2 % | 100 % |
+| 2026-12-14 (later) | 454 (316 hand + 138 from live lab results) | 100 % | 95.2 % | 100 % |
 
-(The hand-labelled set was used for tuning; the lab-derived set below is the held-out check.)
+Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`) are real listing
+titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
+error found in them was fixed; they stay as regression checks.
 
 ## Done
 
 1. Plan (`docs/PLAN.md`), live lab (`scripts/lab.ts`, `.github/workflows/lab.yml`, `scripts/lab-fetch.ts`),
    query corpus (`lab/queries/typed.txt` 339 searches, `discover.txt` 142 category searches, `grocery.txt`).
-2. Benchmark (`bench/hand.tsv`, `scripts/bench.ts`, `tests/bench.test.ts`).
+2. Benchmark (`bench/*.tsv`, `scripts/bench.ts`, `tests/bench.test.ts`).
 3. Matcher rewrite (`src/core/matcher.ts`): product name vs features, extra words = variant, model-number
    canonicalisation, model-code clashes (M2/M3), 5G ≠ 5 g, v2 L ≠ 2 L, packs, TV/luggage/AC sizes, RAM, synonyms.
+   Later: medicines (dose = model, strips/"15's"), grocery variants from the title head, BigBasket bilingual
+   names, oil 1 L = 910 g, size slack 1.2 % (inches ±0.7"), single-letter models ("Ear (a)"), part numbers,
+   "compatible for <brand>", brand only in a shade name, strict plurals.
 4. Shorter shared-title searches (`condenseTitle`) and the query ladder (`fallbackQuery`, `checkSiteWith`,
    `engine.searchSite`).
+5. Sites: Myntra maintenance page = blocked; Flipkart's new widget-card layout (`findWidgetCards`) and
+   "no results" markers (unreadable page = failed check, not "not sold here").
+   New: Poorvika, PharmEasy, Netmeds (health category), brand stores boAt / Noise / The Derma Co / Mamaearth
+   (`brands` in sites.json: asked only when the search starts with the brand; `siteWanted`).
 
 ## Next
 
-- [ ] Lab run 3 results: parser failures per site (Myntra, Flipkart fashion), held-out match check.
-- [ ] Fix Myntra / Flipkart fashion parsing from saved raw pages; add fixtures + tests.
-- [ ] Build `bench/lab-*.tsv` from lab results (seeds from discover → compare across sites), label, measure.
-- [ ] Health check: one query per category.
-- [ ] More sites (Vijay Sales, Purplle, pharmacy, FirstCry, …), then the food (restaurant) prototype.
+- [ ] Product-mode lab run 7 (`lab/jobs/seeds-fk-1.json`: 370 Flipkart products searched elsewhere):
+      review matches, label a sample into `bench/lab-product.tsv`, fix errors.
+- [ ] Amazon discover shard (run 49203996985) → Amazon seeds for product mode.
+- [ ] Ajio / Croma / Tata CLiQ nomatch review; Myntra works only from phones (check `npm run live`).
+- [ ] More sites: Tira, Decathlon, Pepperfry (no product data in plain pages: need another way), FirstCry.
+- [ ] Bump `config/sites.json` version (currently 2) once the new sites are settled, so phones pick them up
+      after merge.
+- [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
+- [ ] Price correctness: product page vs listing price sample.
