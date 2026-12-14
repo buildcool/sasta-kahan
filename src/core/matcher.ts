@@ -268,7 +268,9 @@ const COLORS = new Set(
 
 /** Product words in a listing title: brand, line, model — before the features list. */
 export function namePart(title: string): string {
-  const parts = title.split(/\s*[,(\[|:•]\s*|\s+[-–—]\s+|\s+(?:with|for|featuring|includes?|including|having)\s+/i).filter((p) => tokens(p).length > 0);
+  const parts = title
+    .replace(/ I /g, ' | ') // "Tomato I Rich & Smooth I No Artificial Color"
+    .split(/\s*[,(\[|:•]\s*|\s+[-–—]\s+|\s+(?:with|for|featuring|includes?|including|having)\s+/i).filter((p) => tokens(p).length > 0);
   return parts[0] ?? title;
 }
 
@@ -664,15 +666,17 @@ export function detectCategories(query: string): Category[] {
  * Sites that need every word to match (Croma, Reliance, JioMart) find nothing with long titles.
  */
 export function condenseTitle(title: string): string {
-  const name = tokens(namePart(title.replace(/\[.*?\]/g, ' '))).filter((t) => !isSizeToken(t) && !/^[2-5]g$/.test(t));
+  // "71 cm (2 ft) Kitchen Curtain": a size in brackets doesn't end the name here.
+  const bare = title.replace(/\[.*?\]/g, ' ').replace(/\(\s*[\d.]+\s*(?:ft|feet|cm|inch|in|mm|m|l|ml|g|kg)\s*\)/gi, ' ');
+  const name = tokens(namePart(bare)).filter((t) => !isSizeToken(t) && !/^[2-5]g$/.test(t));
   const words: string[] = [];
   let noun: string | undefined;
   for (const t of name) {
     if (GENERIC.has(t) || COLORS.has(t)) noun = words.length ? t : noun;
-    else words.push(t);
+    else if (!words.includes(t) && !/^\d+\.\d+$/.test(t)) words.push(t); // "7.3 A" is a spec, not a name
   }
-  // A product noun helps the site's search ("… shoes", "… sunscreen") when the name is short.
-  if (noun && words.length < 5) words.push(noun);
+  // A product noun helps the site's search ("… shoes", "… sunscreen", "… charger").
+  if (noun && !words.includes(noun)) words.splice(Math.min(words.length, 5), 0, noun);
   // Model words from the rest of the title: "Series 9", "SPF 50" when the name is short, a chip code ("M3") always.
   for (const t of tokens(title)) {
     if (words.length >= 6 || words.includes(t)) continue;

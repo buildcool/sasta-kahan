@@ -190,3 +190,11 @@ describe('pickBest (stock and sanity)', () => {
     expect(pickBest(scoreListings(ref, [l(99), l(999), l(1049), l(1099)]))?.price).toBe(999);
   });
 });
+
+describe('condenseTitle: real Flipkart titles (Dec 2026)', () => {
+  it('keeps the product noun and drops specs', () => {
+    expect(condenseTitle('TechBlaze 80 W SuperVOOC 7.3 A Wall Charger for Mobile with Detachable Cable, White')).toBe('techblaze 80w supervooc wall charger');
+    expect(condenseTitle('LINENWALAS 71 cm (2 ft) Kitchen Sink Polyester Blackout Curtain (Pack Of 2), Gold')).toBe('linenwalas kitchen sink polyester blackout curtain');
+    expect(condenseTitle('Gustora Tomato I Rich & Smooth I No Artificial Color Sauces & Ketchup, 1 kg')).toBe('gustora tomato 1kg');
+  });
+});
