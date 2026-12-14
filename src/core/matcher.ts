@@ -44,7 +44,7 @@ export function normalize(s: string): string {
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
-    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\b(\d+)\.0\b/g, '$1') // the All Out brand, not "Night Out"
+    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bcord[\s-]*free\b/g, 'cordless').replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\b(\d+)\.0\b/g, '$1') // the All Out brand, not "Night Out"
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
@@ -296,7 +296,7 @@ const GENERIC = new Set(
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
     'typec fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
-    'mouthwash deodorant deo awaleha ' +
+    'mouthwash deodorant deo awaleha manual compact optical multivitamin multivitamins ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -981,7 +981,10 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   const extra = extraWords(ref, refP, title);
   // Phones put the variant anywhere ("Phone (2a) Plus"); groceries and clothes only in the head, before the
   // features ("Saffola Oats, 12g High Protein" is plain oats). BigBasket: "Atta/Godihittu - Multigrains".
-  const after = variantAfter(ref, refP, ref.cats.includes('electronics') ? tp : prepare(title.split(/\s*[,(\[|:•]\s*/)[0]));
+  // "Compatible with iPhone 17, … iPhone SE": the devices it fits aren't its own name.
+  const fitsCut = prepare(title.split(/\b(?:compatible|works with|suitable for)\b/i)[0]);
+  fitsCut.list = fitsCut.list.filter((t) => !isSizeToken(t));
+  const after = variantAfter(ref, refP, ref.cats.includes('electronics') ? fitsCut : prepare(title.split(/\s*[,(\[|:•]\s*/)[0]));
   const clash = modelConflict(refP, tp) ?? (ref.qty?.unit !== 'inch' && qty?.unit !== 'inch' ? inchClash(ref.text, titleNorm) : undefined);
   if (clash && !extra.includes(clash)) extra.push(clash);
   const suffix = ref.cats.includes('electronics') ? letterSuffix(ref.text, refP, titleNorm) : undefined;
