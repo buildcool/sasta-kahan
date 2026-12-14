@@ -240,7 +240,7 @@ function SiteCard({ r, isWinner, query, wallet, version, membershipName, onCompa
           <div className="price-row">
             <span className="price">{rupees(b.price)}</span>
             {b.mrp && off > 0 && <span className="mrp">{rupees(b.mrp)}</span>}
-            {off > 0 && <span className="off">{off}% off</span>}
+            {off > 0 && <span className="off">{t('card.off', { n: off })}</span>}
           </div>
           {b.coupon && (
             <div className="coupon" title={b.coupon.text}>

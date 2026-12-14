@@ -124,6 +124,7 @@ const S = {
   'card.yours': ['✓ you can use this', '✓ aapke liye', '✓ आपके लिए'],
   'card.withAny': ['{price} with {offer}', '{offer} se {price}', '{offer} से {price}'],
   'card.coupon': ['{price} with coupon', 'Coupon se {price}', 'कूपन से {price}'],
+  'card.off': ['{n}% off', '{n}% off', '{n}% छूट'],
   'card.offers': ['{n} offers', '{n} offers', '{n} ऑफ़र'],
   'card.options': ['{n} more options', '{n} aur options', '{n} और विकल्प'],
   'card.hide': ['Hide', 'Chhupao', 'छिपाएँ'],
