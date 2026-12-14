@@ -1,0 +1,1 @@
+{ "mode": "query", "input": "lab/queries/sports.txt", "delayMs": 2000, "raw": "fail" }

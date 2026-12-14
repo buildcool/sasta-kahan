@@ -235,3 +235,17 @@ describe('Flipkart widget layout (Dec 2026 A/B test)', () => {
     expect(parseResponse(site('flipkart'), '<html><body>Sorry, no results found!</body></html>', parseHtml).status).toBe('empty');
   });
 });
+
+describe('Decathlon (Dec 2026)', () => {
+  const { status, listings } = parseResponse(site('decathlon'), fixture('search-decathlon'), parseHtml);
+  it('reads the selling price, MRP and link of each card', () => {
+    expect(status).toBe('ok');
+    expect(listings.length).toBeGreaterThanOrEqual(15);
+    const mat = listings.find((l) => /8 mm Grippy and Comfortable Gentle Yoga Mat - Dark Blue/.test(l.title))!;
+    expect(mat.title).toMatch(/^Domyos /);
+    expect(mat.price).toBe(1999);
+    expect(mat.mrp).toBe(3499);
+    expect(mat.url).toBe('https://www.decathlon.in/p/8665059/8-mm-grippy-and-comfortable-gentle-yoga-mat-dark-blue');
+    expect(mat.image).toMatch(/^https:\/\/contents\.mediadecathlon\.com\//);
+  });
+});

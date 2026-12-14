@@ -784,6 +784,10 @@ const CATEGORY_WORDS: { re: RegExp; cats: Category[]; weak?: true }[] = [
   },
   { cats: ['grocery', 'beauty'], re: /\b(oil)\b/i, weak: true },
   {
+    cats: ['sports'],
+    re: /\b(yoga mat|gym mat|exercise mat|cricket (bat|ball|kit|helmet|gloves|pads)|kashmir willow|english willow|footballs?|basketballs?|volleyballs?|badminton|shuttlecocks?|racquets?|rackets?|table tennis|tt bat|carrom|chess board|skipping rope|dumbbells?|kettlebells?|barbell|weight plates?|resistance bands?|treadmill|exercise cycle|bicycles?|cycles?|cycling|helmet|tent|sleeping bag|trekking|hiking|camping|swimming (goggles|cap|costume)|goggles|skates?|skateboard|scooter|punching bag|boxing gloves|gym gloves|push ?up bar|pull ?up bar|ab roller|decathlon|domyos|quechua|kipsta|btwin|kalenji|kiprun|nabaiji|artengo|forclaz|tribord|wedze|rockrider|riverside|triban|inesis|perfly|corength|caperlan|oxelo|olaian|itiwit|kuikma|newfeel|nivia|cosco|yonex|li-ning|li ning|spartan|kookaburra|vector x|strauss|boldfit)\b/i,
+  },
+  {
     cats: ['health'],
     re: /\b(tablets?|capsules?|syrup|ointment|medicine|paracetamol|dolo|crocin|calpol|combiflam|disprin|saridon|vicks|digene|eno|ors|electral|volini|moov|iodex|betadine|savlon|liv ?52|chyawanprash|revital|ensure|pediasure|whey|protein powder|multivitamins?|vitamin [a-e]\d*|omega ?3|fish oil|biotin|ashwagandha|glucometer|oximeter|thermometer|bp monitor|nebuli[sz]er|pregnancy test|condoms?|durex|manforce|sanitary|band ?aid|muscleblaze|optimum nutrition|himalaya wellness|zandu|baidyanath|\d+\s?mg)\b/i,
   },

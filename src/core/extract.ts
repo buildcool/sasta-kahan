@@ -83,7 +83,7 @@ function lenientParse(text: string): unknown {
 export function toNumber(v: unknown): number | undefined {
   if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? v : undefined;
   if (typeof v === 'string') {
-    const n = parseFloat(v.replace(/[₹,\s]|Rs\.?|INR/gi, ''));
+    const n = parseFloat(v.replace(/[₹,\s:]|Rs\.?|INR|M\.?R\.?P\.?/gi, ''));
     return Number.isFinite(n) && n > 0 ? n : undefined;
   }
   if (v && typeof v === 'object') {

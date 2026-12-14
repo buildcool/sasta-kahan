@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updated": "2026-12-14",
   "sites": [
     {
@@ -7,7 +7,7 @@
       "name": "Amazon",
       "base": "https://www.amazon.in",
       "search": "https://www.amazon.in/s?k={q}",
-      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general", "health"],
+      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general", "health", "sports"],
       "app": "in.amazon.mShop.android.shopping",
       "selectors": {
         "item": "[data-component-type=s-search-result]",
@@ -38,7 +38,7 @@
       "name": "Flipkart",
       "base": "https://www.flipkart.com",
       "search": "https://www.flipkart.com/search?q={q}",
-      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general", "health"],
+      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general", "health", "sports"],
       "app": "com.flipkart.android",
       "json": {
         "name": ["titles.title"],
@@ -78,7 +78,7 @@
       "search": "https://www.myntra.com/{q}",
       "slugQuery": true,
       "blockedMarkers": ["<title>Site Maintenance</title>"],
-      "categories": ["beauty", "fashion", "home"],
+      "categories": ["beauty", "fashion", "home", "sports"],
       "app": "com.myntra.android",
       "json": {
         "name": ["productInfo.additionalInfo"],
@@ -105,7 +105,7 @@
         "headers": { "Content-Type": "application/json", "Accept": "application/json" },
         "body": "{\"query\":\"{q}\",\"type\":\"text_search\",\"page\":1,\"offset\":0,\"limit\":20,\"isDevicePhone\":true}"
       },
-      "categories": ["beauty", "fashion", "home", "general"],
+      "categories": ["beauty", "fashion", "home", "general", "sports"],
       "productOffers": false,
       "app": "com.meesho.supply",
       "json": {
@@ -125,7 +125,7 @@
       "name": "Ajio",
       "base": "https://www.ajio.com",
       "search": "https://www.ajio.com/search/?text={q}",
-      "categories": ["beauty", "fashion"],
+      "categories": ["beauty", "fashion", "sports"],
       "app": "com.ril.ajio",
       "json": {
         "brand": ["fnlColorVariantData.brandName", "brandName"],
@@ -139,7 +139,7 @@
       "name": "Tata CLiQ",
       "base": "https://www.tatacliq.com",
       "search": "https://www.tatacliq.com/search/?searchCategory=all&text={q}",
-      "categories": ["beauty", "fashion", "electronics", "home"],
+      "categories": ["beauty", "fashion", "electronics", "home", "sports"],
       "app": "com.tul.tatacliq"
     },
     {
@@ -200,6 +200,24 @@
         "image": "img"
       },
       "emptyMarkers": ["No products found", "0 results", "Sorry"]
+    },
+    {
+      "id": "decathlon",
+      "name": "Decathlon",
+      "base": "https://www.decathlon.in",
+      "search": "https://www.decathlon.in/search?query={q}",
+      "categories": ["sports", "fashion"],
+      "productOffers": false,
+      "selectors": {
+        "item": "[data-test-id^='search-product-card-wrapper']",
+        "title": "a[data-test-id='product-card-link']",
+        "titleAttr": "aria-label",
+        "price": "[data-test-id$='product-card:selling-price']",
+        "mrp": "[data-test-id$='product-card:mrp']",
+        "link": "a[data-test-id='product-card-link']",
+        "image": "img"
+      },
+      "emptyMarkers": ["No results found", "No products found"]
     },
     {
       "id": "pharmeasy",

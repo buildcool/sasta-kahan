@@ -73,7 +73,14 @@ describe('detectCategories', () => {
     ['iphone 15 128gb', 'electronics'],
     ['nike running shoes', 'fashion'],
     ['aashirvaad atta 5kg', 'grocery'],
+    ['yoga mat', 'sports'],
+    ['sg cricket bat kashmir willow', 'sports'],
+    ['btwin cycle', 'sports'],
   ])('%s → %s', (q, c) => expect(detectCategories(q)).toContain(c));
+  it('grams and steel bottles are not sports', () => {
+    expect(detectCategories('amul butter 500 gm')).not.toContain('sports');
+    expect(detectCategories('ss water bottle')).not.toContain('sports');
+  });
   it('unknown → general', () => expect(detectCategories('xyzzy')).toEqual(['general']));
 });
 
