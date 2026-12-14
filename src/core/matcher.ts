@@ -88,8 +88,8 @@ const SIZE_TOKEN = /^(\d+(?:\.\d+)?)(ml|l|g|kg|gb|tb|cm|inch|ton|pack)$/;
 const isSizeToken = (t: string) => SIZE_TOKEN.test(t);
 /** Tokens that identify a model: contain digits (iphone "15", "181", "spf50") — must match. */
 const isModelToken = (t: string) => /\d/.test(t) && !isSizeToken(t);
-// Letters and at least three digits, six characters or more: a manufacturer's part number.
-const isPartNumber = (t: string) => t.length >= 6 && /[a-z]/.test(t) && /\d{3}/.test(t) && !isSizeToken(t);
+// Six characters or more, letters and three digits ("HD9252") or three letters then digits ("VHSD04"): a part number.
+const isPartNumber = (t: string) => t.length >= 6 && (/[a-z]/.test(t) && /\d{3}/.test(t) || /^[a-z]{3,}\d{2,}[a-z]*$/.test(t)) && !isSizeToken(t) && !/^\d+(?:\.\d+)?[a-z]{1,4}$/.test(t); // not "10000mah"
 
 // "5G" on a phone is the network, not 5 grams.
 const NETWORK_CONTEXT =
@@ -454,6 +454,13 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
     const mine = codes.get(m[1]);
     if (mine && !mine.has(m[2])) return t;
   }
+  // Power and capacity: a 1200 W dryer isn't the 1400 W one, a 20000 mAh power bank isn't the 10000 mAh one.
+  for (const unit of ['w', 'mah']) {
+    const re = new RegExp(`^(\\d+(?:\\.\\d+)?)${unit}$`);
+    const mine = refP.list.filter((t) => re.test(t));
+    const theirs = title.list.filter((t) => re.test(t));
+    if (mine.length && theirs.length && !theirs.some((t) => mine.includes(t))) return theirs[0];
+  }
   // A number after a name word: "Bip 6" for "amazfit bip 5", "Slim 5" for "ideapad slim 3".
   for (let i = 1; i < refP.list.length; i++) {
     const [w, n] = [refP.list[i - 1], refP.list[i]];
@@ -471,6 +478,56 @@ const FOR_NOUNS = 'shoes?|boots?|sandals?|slippers?|socks?|jersey|bottles?|bags?
 const CONSOLE = /\b(xbox|playstation|ps[45]|nintendo|switch)\b/i;
 // Storage and controllers sold for a console are listed as "Xbox Series X|S SSD", "PS5 DualSense Wireless Controller".
 const STORAGE = /\b(ssd|solid state|hard (?:drive|disk)|hdd|expansion card|memory card|micro ?sd|controller|dualsense|gamepad|joystick|charging (?:station|dock))\b/i;
+// What kind of thing a title is. A listing of another kind ("Rice Cooker" for a microwave, "Hair Oil" for a
+// shampoo) is a different product however many other words it shares. Words in one group are the same kind.
+const TYPE_GROUPS: [string, RegExp][] = [
+  ['shampoo', /\bshampoos?\b/],
+  ['conditioner', /\bconditioners?\b/],
+  ['oil', /\boils?\b/],
+  ['soap', /\b(?:soaps?|(?:bathing|beauty|serum|cream|moisturising) bars?)\b/], // Dove "Serum Bar" is a soap
+  ['facewash', /\b(?:face ?wash(?:es)?|cleansers?|facewash)\b/],
+  ['handwash', /\bhand ?wash\b/],
+  ['bodywash', /\b(?:body ?wash|shower gel)\b/],
+  ['lotion', /\b(?:lotions?|body milk|moisturiser)\b/],
+  ['cream', /\b(?:creams?|moisturiser)\b/],
+  ['serum', /\bserums?\b/],
+  ['sunscreen', /\b(?:sunscreens?|sun ?block|spf\d+)\b/], // "Sun Expert SPF 50 Lotion" is a sunscreen
+  ['toothpaste', /\b(?:toothpastes?|tooth paste)\b/],
+  ['toothbrush', /\btooth ?brush(?:es)?\b/],
+  ['deodorant', /\b(?:deodorants?|deo|body sprays?|antiperspirant)\b/],
+  ['perfume', /\b(?:perfumes?|parfum|edp|edt|eau de|body perfume|attar)\b/],
+  ['kajal', /\b(?:kajal|kohl|eyeliner)\b/],
+  ['lipstick', /\b(?:lipsticks?|lip color|lip crayon)\b/],
+  ['foundation', /\bfoundations?\b/],
+  ['microwave', /\b(?:microwave|otg)\b/],
+  ['ricecooker', /\b(?:rice cooker|electric cooker)\b/],
+  ['pressurecooker', /\bpressure cookers?\b/],
+  ['airfryer', /\bairfryers?\b/],
+  ['kettle', /\bkettles?\b/],
+  ['mixer', /\b(?:mixer|grinder|blender|juicer)s?\b/],
+  ['refrigerator', /\b(?:refrigerators?|fridge)\b/],
+  ['washer', /\bwashing machines?\b/],
+  ['tv', /\b(?:tvs?|television)\b/],
+  ['ac', /\b(?:split ac|window ac|air conditioners?|inverter ac)\b/],
+  ['dryer', /\bhair dryers?\b/],
+  ['straightener', /\b(?:straighteners?|straightening brush)\b/],
+  ['trimmer', /\b(?:trimmers?|shavers?|groomer)\b/],
+  ['powerbank', /\bpower ?banks?\b/],
+  ['audio', /\b(?:earbuds?|earphones?|headphones?|headsets?|neckband|tws|true wireless)\b/],
+  ['speaker', /\b(?:speakers?|soundbars?)\b/],
+];
+function typesOf(text: string): Set<string> {
+  const t = normalize(text);
+  return new Set(TYPE_GROUPS.filter(([, re]) => re.test(t)).map(([g]) => g));
+}
+/** The listing names a kind of product the reference never mentions, and the reference names another kind. */
+function otherType(refText: string, title: string): boolean {
+  const theirs = typesOf(namePart(title));
+  if (!theirs.size) return false;
+  const mine = typesOf(refText);
+  return mine.size > 0 && ![...theirs].some((g) => mine.has(g));
+}
+
 // Searches for something that goes on a device ("iphone 15 case"): the device is what it fits.
 const COVER_SEARCH = /\b(case|cover|protector|guard|tempered|glass|strap|skin|pouch|stand|holder|mount|band)\b/i;
 // Searches that start with a product word, not a brand.
@@ -562,6 +619,10 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // "Wall Charger … Compatible for Samsung": the brand is only who it fits.
   else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}\\b`).test(titleNorm)) s = Math.min(s, 0.5);
 
+  // The product's own part number in the listing outweighs how differently the site words the rest.
+  if (partFound && s >= 0.6) s = Math.max(s, 0.9);
+  if (otherType(ref.text, title)) s = Math.min(s, 0.5);
+
   const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty, title, OILY.test(ref.text)) };
   // Phones: another RAM is another variant (and another price).
   const rr = ramOf(ref.text);
@@ -575,13 +636,16 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (after && !extra.includes(after)) extra.push(after);
   // "Tune 760NC Active Noise Cancelling", "WF-C700N … ANC": the model already says noise cancelling.
   if (refP.list.some((t) => /\dn?c?$/.test(t) && /\d(nc|n)$/.test(t))) extra.splice(0, extra.length, ...extra.filter((w) => w !== 'anc'));
+  // The listing has the product's own part number: its other plain words are just how this site names it
+  // ("Vega Professional LitStyle L4 … (VHSD-04)").
+  if (partFound) extra.splice(0, extra.length, ...extra.filter((w) => isVariant(w, ref) || isModelToken(w)));
   if (rr && lr && rr !== lr) extra.push(`${lr}gb ram`);
   if (extra.length) {
     why.extra = extra;
     why.variant = extra.find((w) => isVariant(w, ref)) ?? extra[0];
   }
   // A missing word that isn't just a description ("shampoo" for a conditioner) means another product.
-  const important = partNumberOnly ? [] : missing.filter((t) => (!need || need.has(t)) && !DESCRIBE.has(t) && !(GENERIC.has(t) && found.some((f) => isModelToken(f) && f.length >= 2)));
+  const important = partNumberOnly ? [] : missing.filter((t) => !partFound || isModelToken(t)).filter((t) => (!need || need.has(t)) && !DESCRIBE.has(t) && !(GENERIC.has(t) && found.some((f) => isModelToken(f) && f.length >= 2)));
   if (important.length && found.length >= 1) {
     if (ref.mode === 'query') {
       // Every word of a search counts ("shampoo" for a conditioner); a long search may have one the site writes differently.
