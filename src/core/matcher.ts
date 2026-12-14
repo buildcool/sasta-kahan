@@ -440,7 +440,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     let pHit = 0;
     let pTotal = 0;
     head.forEach((t, i) => {
-      if (GENERIC.has(t) || COLORS.has(t)) return;
+      if (GENERIC.has(t) || COLORS.has(t) || /^20[1-3]\d$/.test(t)) return;
       const w = weight(t, i);
       pTotal += w;
       if (hitIn(t, refP, head[i + 1]) || (i > 0 && refP.set.has(head[i - 1] + t))) pHit += w;
