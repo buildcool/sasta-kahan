@@ -44,7 +44,7 @@ export function normalize(s: string): string {
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
-    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bcord[\s-]*free\b/g, 'cordless').replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\b(\d+)\.0\b/g, '$1') // the All Out brand, not "Night Out"
+    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bcord[\s-]*free\b/g, 'cordless').replace(/\bin[\s-]+tank\b/g, 'intank').replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\b(\d+)\.0\b/g, '$1') // the All Out brand, not "Night Out"
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
@@ -296,7 +296,7 @@ const GENERIC = new Set(
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
     'typec fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
-    'mouthwash deodorant deo awaleha manual compact optical multivitamin multivitamins ' +
+    'mouthwash deodorant deo awaleha intank manual compact optical multivitamin multivitamins ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -522,7 +522,7 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
     if (i > 0 && name.list[i - 1] === 'gen' && /^\d+$/.test(t)) return;
     // Specs, not a model: "Airdopes 311 Pro w/ 50 HRS Playback".
     if (/^\d+$/.test(t) && /^(?:hrs?|hours?|h|w|watts?|mah|db|days?|mins?)$/.test(name.list[i + 1] ?? '')) return;
-    if (PART_NUMBER.test(t) && !refP.list.some(isModelToken)) return; // seller part numbers: "SDCZ48", "UA43U8100F"
+    if ((PART_NUMBER.test(t) || /^\d{5,}[a-z]?$/.test(t)) && !refP.list.some(isModelToken)) return; // seller part numbers: "SDCZ48", "UA43U8100F"
     // Covered by the reference, also as part of a joined word ("airdopes141") or the other way round.
     if (hitIn(t, refP, name.list[i + 1]) || (i > 0 && refP.set.has(name.list[i - 1] + t))) return;
     if (ref.mode === 'query' && !isVariant(t, ref) && !isModelToken(t) && refName.list.length <= 2) return;

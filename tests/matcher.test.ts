@@ -351,6 +351,7 @@ describe('run 10: brands, supplies and appliances', () => {
     ['becosules', "Becosules Capsule 20's", 'exact'],
     ['aquaguard filter', 'Aquaguard Sure Delight 6L RO + UV Water Purifier with NanoPore 2X Filter Technology', 'different'],
     ['aquaguard filter', 'Aquaguard Filter Kit for RO Water Purifier', 'exact'],
+    ['kent ro water purifier grand plus', 'KENT Grand Plus-Black RO Water Purifier 111099B 20 L RO + In-Tank UV + UF + TDS', 'exact'],
     ['protinex original 250 g', 'Protinex Powder - Rich Chocolate Flavour 200 gm (Refill Pack)', 'similar'],
     ['lego classic', 'LEGO Classic Creative Space Planets Kit 11037 ( 450 Pieces), Multicolor', 'exact'],
     ['neurobion forte', 'Neurobion Forte RF Injection 2ml', 'similar'],
