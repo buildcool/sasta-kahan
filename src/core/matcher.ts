@@ -64,7 +64,7 @@ export function normalize(s: string): string {
     .replace(/\b\d+\s*atm\b/g, ' ') // "5 ATM" water resistance
     .replace(/\b(?:class\s?\d+|uhs\s?-?\s?i{1,3})\b/g, ' ') // memory card speed classes
     .replace(/\b(?:up\s?to\s+)?\d+(?:\.\d+)?\s*(?:mb|gb)\s*(?:\/\s*s(?:ec)?|ps)\b/g, ' ') // "100 MB/s": a speed, not a model number
-    .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1').replace(/\bmulti[\s-]*function(?:al)?\b/g, 'multifunction').replace(/\btru(?:e|ly)\s+wireless(?:\s+stereo)?\b/g, 'tws').replace(/\bin[\s-]+ear\b/g, 'inear') // "Air" here isn't the MacBook Air variant
+    .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1').replace(/\bmulti[\s-]*function(?:al)?\b/g, 'multifunction').replace(/\btru(?:e|ly)\s+wireless(?:\s+stereo)?\b/g, 'tws').replace(/\bin[\s-]+ear\b/g, 'inear').replace(/\b(?:intel\s+)?core\s+(i[3579])\b/g, '$1').replace(/\b\d+\s*fps\b/g, 'fps') // "Air" here isn't the MacBook Air variant
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/\b(\d{1,3})\s*-?\s*packs?\b/g, '$1pack') // "12 pack" too
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
@@ -153,7 +153,7 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
         (unit = 'g'), (value *= 1000);
         break;
       case 'tb':
-        (unit = 'gb'), (value *= 1024);
+        (unit = 'gb'), (value *= 1000); // drives: "1 TB" is sold as "1000 GB"
         break;
       case 'cm':
         (unit = 'inch'), (value /= 2.54);
@@ -306,7 +306,7 @@ const GENERIC = new Set(
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
     'typec fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
-    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins travel weight rust diameter ghz multifunction arm numbers capacity balanced inear nogas nonfoaming acid port ' +
+    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins travel weight rust diameter ghz multifunction arm numbers capacity balanced inear nogas nonfoaming acid port bearing technology eau parfum toilette fps ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -554,6 +554,13 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
     if (t === 'tank' && name.list[i - 1] === 'ink') return; // "Ink Tank Printer"
     if (t === 'a4' && /\bprinters?\b/i.test(title)) return; // the paper it prints on
     if ((t === 'room' || t === 'personal') && /\broom\s*\/\s*personal\b/i.test(title)) return; // Flipkart's cooler category
+    if (t === 'personal' && /\bpersonal\s+(?:air\s+)?cooler\b/i.test(title)) return; // "30 Litres Personal Air Cooler"
+    if (t === 'oven' && /\bmicrowave\b/.test(normalize(ref.text))) return; // "Convection Microwave Oven"
+    if (/^\d(?:\.\d)?k$/.test(t)) return; // "5.3K" video, like 4K
+    // A model code the search didn't give: one of the products it asks for ("IdeaPad Slim 3 15IRH10").
+    if (ref.mode === 'query' && PART_NUMBER.test(t) && !refP.list.some((r) => PART_NUMBER.test(r))) return;
+    // Part of the searched model code ("1000X Series WH-1000XM6").
+    if (t.length >= 4 && /\d/.test(t) && refP.list.some((r) => r.length > t.length && r.includes(t))) return;
     // Specs, not a model: "Airdopes 311 Pro w/ 50 HRS Playback".
     if (/^\d+$/.test(t) && /^(?:hrs?|hours?|h|w|watts?|mah|db|days?|mins?)$/.test(name.list[i + 1] ?? '')) return;
     if ((PART_NUMBER.test(t) || /^\d{5,}[a-z]?$/.test(t)) && !refP.list.some(isModelToken)) return; // seller part numbers: "SDCZ48", "UA43U8100F"
@@ -578,7 +585,7 @@ const KINDS: [RegExp, RegExp, string][] = [
 // Features that make another product even when they're only in the feature list: a MagSafe power bank.
 const MUST_FEATURES: [RegExp, string][] = [[/\bmag[\s-]*safe\b/i, 'no magsafe']];
 // Other lines of a brand that only the listing names: "Gold Standard - Primary Source Isolate" isn't the Gold Standard whey.
-const OTHER_LINES: [RegExp, string][] = [[/\bisolate\b/i, 'isolate'], [/\b(?:mass|weight)\s+gainers?\b/i, 'gainer'], [/\bcreatine\b/i, 'creatine'], [/\bdigital\s+edition\b/i, 'digital edition']];
+const OTHER_LINES: [RegExp, string][] = [[/\bisolate\b/i, 'isolate'], [/\b(?:mass|weight)\s+gainers?\b/i, 'gainer'], [/\bcreatine\b/i, 'creatine'], [/\bdigital\s+edition\b/i, 'digital edition'], [/\bblack\s+edition\b/i, 'black edition'], [/\bmomentum\s+true\s+wireless\b/i, 'true wireless']];
 function kindClash(refText: string, title: string): string | undefined {
   // Tablets and watches come as Wi-Fi only or with a SIM: "Tab S10 FE 5G" isn't the "Tab S10 FE Wi-Fi".
   const CELL = /\b(?:lte|cellular|4g|5g)\b/i;
@@ -994,6 +1001,9 @@ function isCombo(refText: string, title: string): boolean {
   const toolKit = /\b(?:drill|tool|tools|repair|screwdriver|socket|bits?|first aid|cricket|starter|cleaning|lens|building|soldering|glucometer|meter|monitor|filter|service)\s+kit\b/i;
   if (COMBO_WORD.test(head.replace(toolKit, ' ')) && !COMBO_WORD.test(refText) && !multipack) return true;
   if (ASSORTED.test(head) && !ASSORTED.test(refText)) return true;
+  // "HP 680 Ink Cartridge, Black & Tri-color": both cartridges in one box.
+  const both = /\bblack\s*(?:&|and|\+)\s*tri[\s-]*colou?r\b|\btri[\s-]*colou?r\s*(?:&|and|\+)\s*black\b/i;
+  if (/\b(?:ink|cartridges?|toner)\b/i.test(title) && both.test(title) && !both.test(refText)) return true;
   // "Racquet & Smart Machine + 45ml Refill" for "mortein refill": the refill comes with the device.
   if (/\brefills?\b/i.test(refText) && /\b(?:machine|racquet|bat|device)\b/i.test(head) && !/\b(?:machine|racquet|bat|device)\b/i.test(refText)) return true;
   // "Pigeon Kettle+Water Bottle Electric Kettle": another product thrown in.
