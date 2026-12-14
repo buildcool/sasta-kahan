@@ -344,5 +344,9 @@ describe('run 10: brands, supplies and appliances', () => {
     ['liv 52 tablets', "Himalaya Liv 52 Tablet 100's", 'exact'],
     ['liv 52 tablets', "Himalaya Liv 52 VET Tablet 60's", 'similar'],
     ['combiflam 20 tablets', 'Combiflam Strip Of 20 Tablets', 'exact'],
+    ['becosules', "Becosules Z Capsule 20's", 'similar'],
+    ['becosules', "Becosules Capsule 20's", 'exact'],
+    ['neurobion forte', 'Neurobion Forte RF Injection 2ml', 'similar'],
+    ['redmi pad 2', 'Redmi Pad 2 Wi-Fi+4G Android Tablet (11 Inch, 4GB RAM, 128GB ROM, Sky Blue)', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });

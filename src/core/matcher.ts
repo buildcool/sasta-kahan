@@ -904,6 +904,11 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // ("Vega Professional LitStyle L4 … (VHSD-04)").
   if (partFound) extra.splice(0, extra.length, ...extra.filter((w) => isVariant(w, ref) || isModelToken(w)));
   if (rr && lr && rr !== lr) extra.push(`${lr}gb ram`);
+  // Medicines: a letter after the name is another formula ("Becosules Z", "Pan-D", "Neurobion Forte RF").
+  if (ref.mode === 'query' && !ref.cats.includes('electronics') && (ref.cats.includes('health') || /\b(?:tablets?|capsules?|syrup|injection|suspension)\b/i.test(title)) && rt.length) {
+    const lm = normalize(title.replace(/-/g, ' ')).match(new RegExp(`\\b${rt[rt.length - 1]}\\s+([a-z]{1,2})\\b`));
+    if (lm && !/^(?:mg|ml|gm|g|kg|l|s|x|in|of|by|to|tablet|syrup|gel|oral)$/.test(lm[1]) && !hitIn(lm[1], refP) && !extra.includes(lm[1])) extra.push(lm[1]);
+  }
   const gen = ref.mode === 'query' && ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? generationAfter(rt, title) : undefined;
   if (gen && !extra.includes(gen)) extra.push(gen);
   const nappy = diaperClash(ref.text, title);
