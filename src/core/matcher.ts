@@ -244,7 +244,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'earbuds earbud earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'earbuds earbud truly earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -353,10 +353,10 @@ function coverage(rt: string[], text: string, from = 0): number {
 }
 
 // Accessories sold "for" a product: "Lens Protector for iPhone 15", "Cable compatible with iPhone 15".
-const FOR_RE = /\b(?:for|compatible with|compatible for|suitable for|designed for|fits|fit for|works with|made for)\b/;
+const FOR_RE = /\b(?:for|compatible with|compatible for|compatible|suitable for|designed for|fits|fit for|works with|made for)\b/;
 // Accessory words: parts and add-ons sold for a product rather than the product itself.
 const ACCESSORY_RE =
-  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle)\b/g;
+  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle)\b/g;
 // "Aluminium Case" (Apple Watch), "Charging Case" (earbuds), "without charger" are part of the product.
 const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water)\s$/;
 
@@ -366,13 +366,21 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   // A charger is sold as an "adapter" too.
   if (refAcc.has('charger')) refAcc.add('adapter').add('adaptor');
   const f = titleNorm.match(FOR_RE);
-  if (f && coverage(rt, titleNorm.slice(0, f.index).trim()) < 0.5 && coverage(rt, titleNorm) >= 0.5 && !refAcc.size) return true;
+  if (f && coverage(rt, titleNorm) >= 0.5) {
+    const before = titleNorm.slice(0, f.index).trim();
+    // "Metal Strap Compatible with Mi Band 9": an accessory word before the "for" that the search doesn't have.
+    const accBefore = [...before.matchAll(new RegExp(ACCESSORY_RE.source, 'g'))].some((m) => !refAcc.has(m[0].replace(/s$/, '')));
+    if (coverage(rt, before) < 0.5 && (!refAcc.size || accBefore)) return true;
+    // With an accessory word there, the brand alone doesn't make it the product: "Canon GI 790 Ink Bottles - Compatible PIXMA G3010".
+    if (accBefore && rt.length >= 3 && coverage(rt, before, 1) < 0.5) return true;
+  }
   // An accessory word in the listing's name the reference doesn't have: "Spigen iPhone 15 Case", "Gasket for…".
   // Short brackets are dropped first, so "Galaxy A15 (5G) Bumper Case" keeps its "Bumper Case".
   const main = normalize(namePart(title.replace(/\([^()]{1,15}\)/g, ' '))).split(' ').slice(0, 12).join(' ');
   for (const m of main.matchAll(ACCESSORY_RE)) {
     if (refAcc.has(m[0].replace(/s$/, ''))) continue;
     if (NOT_ACCESSORY_BEFORE.test(main.slice(0, m.index))) continue;
+    if (m[0] === 'ink' && /^ink\s+(?:tank|efficient|advantage)\b/.test(main.slice(m.index))) continue; // "Ink Tank Printer"
     // Beauty / grocery: "bottle", "refill", "pouch" describe packaging, not an accessory.
     if (/^(bottle|refills?|pouch|ink)$/.test(m[0]) && !ref.cats.includes('electronics')) continue;
     return true;
@@ -414,6 +422,8 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
   name.list.forEach((t, i) => {
     if (firstHit < 0 || i < firstHit || ended) return;
     if (isVariant(t, ref) && !hits[i]) {
+      // A part number already names the exact model: "WH-1000XM5 … Noise Cancelling" is just a description.
+      if (t === 'anc' && refP.list.some((w) => isPartNumber(w) && hitIn(w, name))) return;
       out.push(t);
       return;
     }
@@ -437,6 +447,7 @@ function variantAfter(ref: Reference, refP: Prepared, title: Prepared): string |
   for (let i = 0; i < title.list.length; i++) {
     if (!hitIn(title.list[i], refP)) continue;
     const next = title.list.slice(i + 1, i + 3).find((w) => isVariant(w, ref) || (!GENERIC.has(w) && !COLORS.has(w) && !isSizeToken(w)));
+    if (next === 'anc' && isPartNumber(title.list[i])) continue; // "WH-1000XM5 … Noise Cancelling": a description
     if (next && isVariant(next, ref) && !hitIn(next, refP)) return next;
   }
   return undefined;
@@ -755,7 +766,7 @@ export function pickBest(scored: ScoredListing[]): ScoredListing | undefined {
 const CATEGORY_WORDS: { re: RegExp; cats: Category[]; weak?: true }[] = [
   {
     cats: ['electronics'],
-    re: /\b(phones?|mobile|smartphone|iphone|galaxy|redmi|oneplus|realme|vivo|oppo|pixel|poco|iqoo|motorola|moto|nothing phone|laptop|notebook|tablet|ipad|macbook|earbuds?|airdopes|airpods|buds|headphones?|headset|earphones?|neckband|speaker|soundbar|smart ?watch|smartwatch|tv|television|monitor|camera|dslr|gopro|ssd|hdd|hard disk|pen ?drive|memory card|router|charger|power ?bank|trimmer|shaver|refrigerator|fridge|washing machine|ac|air conditioner|microwave|printer|keyboard|mouse|console|playstation|ps5|xbox|kindle|alexa|echo dot|fire tv|chromecast|boat|jbl|sony|samsung|apple|xiaomi|lenovo|asus|acer|dell|hp|lg|noise|fire-?boltt|amazfit|\d+\s?gb)\b/i,
+    re: /\b(phones?|mobile|smartphone|iphone|galaxy|redmi|oneplus|realme|vivo|oppo|pixel|poco|iqoo|motorola|moto|nothing phone|laptop|notebook|tablet|ipad|macbook|earbuds?|airdopes|airpods|buds|headphones?|headset|earphones?|neckband|speaker|soundbar|smart ?watch|smartwatch|tv|television|monitor|camera|dslr|gopro|ssd|hdd|hard disk|pen ?drive|memory card|router|charger|power ?bank|trimmer|shaver|refrigerator|fridge|washing machine|ac|air conditioner|microwave|printer|keyboard|mouse|console|playstation|ps5|xbox|kindle|alexa|echo dot|fire tv|chromecast|boat|jbl|sony|samsung|apple|xiaomi|lenovo|asus|acer|dell|hp|lg|noise|fire-?boltt|amazfit|canon|epson|nikon|logitech|sandisk|seagate|crucial|kingston|tp-?link|dyson|ifb|whirlpool|voltas|daikin|haier|panasonic|bosch|msi|pixma|ecotank|deskjet|\d+\s?gb)\b/i,
   },
   {
     cats: ['electronics', 'home'],
