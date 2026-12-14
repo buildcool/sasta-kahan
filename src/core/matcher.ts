@@ -420,11 +420,15 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     // "Metal Strap Compatible with Mi Band 9": an accessory word before the "for" that the search doesn't have.
     // "Case for iPhone 15", not "Clogs for Men": what follows the "for" names the product.
     const AUDIENCE = /^(?:men|mens|women|womens|kids|boys|girls|unisex|adults?|baby|babies|all|dry|oily|normal|sensitive|skin|hair|face|home|daily|everyday|use|and)$/;
-    const aimed = titleNorm.slice((f.index ?? 0) + f[0].length).trim().split(' ').slice(0, 3).some((w) => rt.includes(w) && !AUDIENCE.test(w) && !GENERIC.has(w));
+    const aimed = titleNorm.slice((f.index ?? 0) + f[0].length).trim().split(' ').slice(0, 3).some((w) => (rt.includes(w) || rt.some((r, i) => i + 1 < rt.length && r + rt[i + 1] === w)) && !AUDIENCE.test(w) && !GENERIC.has(w)); // "Works with JioAirFiber"
     const accBefore = [...before.matchAll(new RegExp(ACCESSORY_RE.source, 'g'))].some((m) => !refAcc.has(m[0].replace(/s$/, '')));
     if (aimed && coverage(rt, before) < 0.5 && (!refAcc.size || accBefore)) return true;
     // With an accessory word there, the brand alone doesn't make it the product: "Canon GI 790 Ink Bottles - Compatible PIXMA G3010".
     if (aimed && accBefore && rt.length >= 3 && coverage(rt, before, 1) < 0.5) return true;
+    // "Jio AX6000 Mesh Device, Works with JioAirFiber": only the brand before, the searched product after.
+    const next = titleNorm.slice((f.index ?? 0) + f[0].length).trim().split(' ')[0];
+    const namesIt = rt.some((r, i) => r === next || (i + 1 < rt.length && r + rt[i + 1] === next)) && !AUDIENCE.test(next) && !GENERIC.has(next);
+    if (namesIt && rt.length >= 2 && tokens(before).length >= 2 && coverage(rt, before, 1) === 0) return true; // not "R for Rabbit"
   }
   // An accessory word in the listing's name the reference doesn't have: "Spigen iPhone 15 Case", "Gasket for…".
   // Short brackets are dropped first, so "Galaxy A15 (5G) Bumper Case" keeps its "Bumper Case".
@@ -478,7 +482,10 @@ const isVariant = (w: string, ref: Reference) =>
   (VARIANT_WORDS.has(w) && !(ref.cats.includes('fashion') && !ref.cats.includes('electronics') && FASHION_FITS.has(w))) ||
   (ref.cats.includes('grocery') && GROCERY_VARIANTS.has(w));
 
-const ramOf = (title: string) => title.toLowerCase().match(/(\d+)\s*gb\s*(?:ram|\+|[-/]\s*\d{2,4}\s*(?:gb|tb)\b)/)?.[1] ?? title.toLowerCase().match(/\bram\s*(\d+)\s*gb/)?.[1];
+const ramOf = (title: string) =>
+  title.toLowerCase().match(/(\d+)\s*gb\s*(?:ram|\+|[-/]\s*\d{2,4}\s*(?:gb|tb)\b)/)?.[1] ??
+  title.toLowerCase().match(/\bram\s*(\d+)\s*gb/)?.[1] ??
+  title.toLowerCase().match(/\b([1-9]|1[0-9]|2[0-4])\s*gb\s+(?:32|64|128|256|512|1024)\s*gb\b/)?.[1]; // "12gb 256gb"
 
 /**
  * Words in the listing's name (or, in product mode, anywhere in it) that the reference doesn't have
@@ -1067,6 +1074,14 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (flavour && !extra.includes(flavour)) extra.push(flavour);
   const seg = BABY_ONLY.test(ref.text) || (ref.cats.includes('grocery') && !ref.cats.includes('electronics')) ? segmentExtra(refP, title) : undefined;
   if (seg && !extra.includes(seg)) extra.push(seg);
+  // PharmEasy: "Vicks Vaporub | Xtra Strong | Relief From …": the second part names the variant.
+  const pipe = title.split(/\s*\|\s*/);
+  if (pipe.length > 2 && tokens(pipe[1]).length <= 3 && ref.cats.some((c) => c === 'health' || c === 'grocery' || c === 'beauty') && !ref.cats.includes('electronics')) {
+    const v = normalize(pipe[1]).match(/\b(?:x?tra|extra|strong|forte|kids|junior|sugar ?free|zero|lite|max|plus)\b/);
+    if (v && !new RegExp(`\\b${v[0]}\\b`).test(normalize(ref.text)) && !(v[0] === 'xtra' && /\bextra\b/.test(normalize(ref.text))) && !extra.includes(v[0])) extra.push(v[0]);
+  }
+  // "Air Purifier 4 Compact": a smaller model after the searched model number.
+  for (const t of rt) if (isModelToken(t) && new RegExp(`\\b${t}\\s+compact\\b`).test(titleNorm) && !/\bcompact\b/.test(normalize(ref.text)) && !extra.includes('compact')) extra.push('compact');
   const form = formClash(ref, qty, title);
   if (form && !extra.includes(form)) extra.push(form);
   if (after && !extra.includes(after)) extra.push(after);
@@ -1086,6 +1101,11 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // "R50 with RF-S 18-45mm and RF-S 55-210mm": the twin-lens kit, another (dearer) box than the one-lens kit.
   const lenses = (x: string) => (x.match(/\b\d{2,3}\s*-\s*\d{2,3}\s*mm\b/gi) ?? []).length + (/\b(?:twin|dual|double)[\s-]+(?:lens|zoom)\b/i.test(x) ? 2 : 0);
   if (lenses(title) >= 2 && lenses(ref.text) < 2 && !extra.includes('twin lens')) extra.push('twin lens');
+  // Energy rating: "5 Step Convertible" doesn't make a "3 Star" AC the 5 star one.
+  const stars = (x: string) => [...x.toLowerCase().matchAll(/\b(\d)\s*-?\s*star\b/g)].map((m) => m[1]);
+  const myStars = stars(ref.text);
+  const theirStars = stars(title);
+  if (myStars.length && theirStars.length && !theirStars.some((x) => myStars.includes(x)) && !extra.includes(`${theirStars[0]} star`)) extra.push(`${theirStars[0]} star`);
   const kind = kindClash(ref.text, title);
   if (kind && !extra.includes(kind)) extra.push(kind);
   const sex = genderClash(ref.text, title);
