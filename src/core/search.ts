@@ -3,7 +3,7 @@
 import { dedupe, extractJsonBlobs, getPath, stockOf } from './extract.ts';
 import { effectivePrice } from './effectivePrice.ts';
 import { hasNeed, locationVars, type UserLocation } from './location.ts';
-import { extractQuantity, label, median, pickBest, sameQuantity, scoreListings, unitPrice, type Reference } from './matcher.ts';
+import { extractQuantity, fallbackQuery, label, median, pickBest, sameQuantity, scoreListings, unitPrice, type Reference } from './matcher.ts';
 import { harvestOffers } from './offers.ts';
 import { buildRequest, fill, parseResponse, templateRequest, type HtmlParser, type SiteRequest, type Vars } from './parse.ts';
 import type { Listing, MatchWhy, Offer, ScoredListing, SiteConfig, SiteResult, SiteStatus, Wallet } from './types.ts';
@@ -182,7 +182,38 @@ export function readPageResult(site: SiteConfig, res: PageResult, ref: Reference
  * Check one site: setup steps (when `setup` is given they already ran), the search request,
  * and the hidden browser when the site needs it or blocks the plain request.
  */
+const MATCH_RANK = { exact: 4, size: 3, similar: 2, different: 1 } as const;
+
+/** Should a site that found nothing (or nothing that's this product) get the shorter search? */
+export function wantsFallback(check: SiteCheck): boolean {
+  if (check.reason === 'no-delivery' || check.reason === 'empty-page') return false;
+  return check.status === 'nomatch' || check.status === 'empty' || (check.status === 'ok' && check.best?.match === 'similar');
+}
+
+/** The better of two checks of one site: a closer match wins; both lists are kept. */
+export function betterCheck(a: SiteCheck, b: SiteCheck): SiteCheck {
+  const ra = a.best ? MATCH_RANK[a.best.match] : 0;
+  const rb = b.best ? MATCH_RANK[b.best.match] : 0;
+  if (rb > ra) return { ...b, listings: [...b.listings, ...a.listings] };
+  if (ra === 0 && rb === 0 && b.status === 'nomatch' && a.status === 'empty') return b;
+  return a;
+}
+
 export async function checkSiteWith(
+  site: SiteConfig,
+  query: string,
+  ref: Reference,
+  opts: { net: Net; vars?: Vars; parseHtml?: HtmlParser; location?: UserLocation; noFallback?: boolean },
+): Promise<SiteCheck> {
+  const first = await checkSiteOnce(site, query, ref, opts);
+  // Nothing matching: one more, shorter search (brand + model) — some sites need every word to match.
+  const short = !opts.noFallback && wantsFallback(first) ? fallbackQuery(ref, query) : undefined;
+  if (!short) return first;
+  const second = await checkSiteOnce(site, short, ref, opts);
+  return second.status === 'blocked' || second.status === 'error' ? first : betterCheck(first, second);
+}
+
+async function checkSiteOnce(
   site: SiteConfig,
   query: string,
   ref: Reference,

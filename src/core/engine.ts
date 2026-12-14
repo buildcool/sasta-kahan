@@ -1,10 +1,11 @@
 import { getConfig } from './config.ts';
 import { fetchText } from './fetcher.ts';
 import { locationKey, locationVars, type UserLocation } from './location.ts';
-import { condenseTitle, makeReference, type Reference } from './matcher.ts';
+import { condenseTitle, fallbackQuery, makeReference, type Reference } from './matcher.ts';
 import { dedupeOffers } from './offers.ts';
 import { buildRequest, manualUrl, type Vars } from './parse.ts';
 import {
+  betterCheck,
   canCheck,
   fetchWithDc,
   flagOutliers,
@@ -16,6 +17,7 @@ import {
   refineWithPage,
   runSetup,
   sortResults,
+  wantsFallback,
   type FetchResult,
   type Net,
   type PageResult,
@@ -135,6 +137,16 @@ interface SiteOpts {
 }
 
 async function searchSite(site: SiteConfig, query: string, ref: Reference, opts: SiteOpts): Promise<{ check: SiteCheck; at: number }> {
+  const first = await searchSiteOnce(site, query, ref, opts);
+  // Nothing matching: one more, shorter search (brand + model) — some sites need every word to match.
+  const short = wantsFallback(first.check) && !opts.signal?.aborted ? fallbackQuery(ref, query) : undefined;
+  if (!short) return first;
+  const second = await searchSiteOnce(site, short, ref, opts);
+  if (second.check.status === 'blocked' || second.check.status === 'error') return first;
+  return { check: betterCheck(first.check, second.check), at: Math.min(first.at, second.at) };
+}
+
+async function searchSiteOnce(site: SiteConfig, query: string, ref: Reference, opts: SiteOpts): Promise<{ check: SiteCheck; at: number }> {
   const { fresh, loc, net } = opts;
   const setup = await setupFor(site, loc, net, fresh);
   if (!setup.ok) return { check: setup.check, at: Date.now() };
