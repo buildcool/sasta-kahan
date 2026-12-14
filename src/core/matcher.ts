@@ -39,6 +39,9 @@ export function normalize(s: string): string {
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
     .replace(/(\d)\s*%/g, '$1pct') // 10% → 10pct
+    .replace(/\b([a-z]{3,})\/[a-z]{3,}\b/g, '$1') // BigBasket's bilingual names: "Atta/Godihittu", "Ghee/Tuppa"
+    .replace(/\bhigh\s+protein\b/g, 'highprotein')
+    .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
     .replace(/\b([a-z]+\d+[a-z]*)\/\d{2}\b/g, '$1') // HD9252/90, BT3211/15: regional SKU suffix
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
@@ -69,7 +72,7 @@ export function tokens(s: string): string[] {
     .filter((t) => t && !STOP.has(t));
 }
 
-const SIZE_TOKEN = /^(\d+(?:\.\d+)?)(ml|l|g|kg|gb|tb|cm|inch|ton)$/;
+const SIZE_TOKEN = /^(\d+(?:\.\d+)?)(ml|l|g|kg|gb|tb|cm|inch|ton|pack)$/;
 const isSizeToken = (t: string) => SIZE_TOKEN.test(t);
 /** Tokens that identify a model: contain digits (iphone "15", "181", "spf50") — must match. */
 const isModelToken = (t: string) => /\d/.test(t) && !isSizeToken(t);
@@ -116,6 +119,8 @@ export function extractQuantity(title: string): Quantity | undefined {
       case 'ton':
         unit = 'ton';
         break;
+      case 'pack':
+        continue; // counted below
       default:
         unit = 'gb';
     }
@@ -151,12 +156,20 @@ export function sameQuantity(a?: Quantity, b?: Quantity): boolean {
   return quantityStatus(a, b) !== 'different';
 }
 
-function quantityStatus(a?: Quantity, b?: Quantity): 'same' | 'different' | 'unknown' {
+function quantityStatus(a?: Quantity, b?: Quantity, oil = false): 'same' | 'different' | 'unknown' {
   if (!a || !b) return 'unknown';
+  // Oil and ghee: a 1 L pouch is sold as "910 g" on some sites.
+  if (oil && a.unit !== b.unit && /^(ml|g)$/.test(a.unit) && /^(ml|g)$/.test(b.unit) && a.pack === b.pack) {
+    const ml = a.unit === 'ml' ? a.value : b.value;
+    const g = a.unit === 'g' ? a.value : b.value;
+    if (g / ml >= 0.88 && g / ml <= 0.94) return 'same';
+  }
   // "pack of 4" with no size per item: only the count can be compared.
-  if (a.unit === 'pcs' || b.unit === 'pcs') return a.pack === b.pack ? 'same' : 'different';
+  if (a.unit === 'pcs' && b.unit === 'pcs') return a.pack === b.pack ? 'same' : 'different';
+  // "pack of 12" vs "840 g": the 840 g may be the whole pack.
+  if (a.unit === 'pcs' || b.unit === 'pcs') return (a.unit === 'pcs' ? b : a).pack === 1 ? 'unknown' : a.pack === b.pack ? 'same' : 'different';
   if (!comparableUnits(a.unit, b.unit)) return 'unknown';
-  const close = (x: number, y: number) => Math.abs(x - y) / Math.max(x, y) < 0.03;
+  const close = (x: number, y: number) => Math.abs(x - y) / Math.max(x, y) < 0.012; // 225 g = 225.5 g, but 875 g ≠ 900 g
   return close(a.value, b.value) && a.pack === b.pack ? 'same' : 'different';
 }
 
@@ -229,13 +242,15 @@ const GENERIC = new Set(
     'razor shaving trimmer beard cordless rechargeable purifying pasteurised pasteurized refined iodised iodized evaporated shudh chakki ' +
     'masala glucose allround protection beauty slimfit regularfit skinnyfit relaxedfit straightfit taperedfit comfortfit dslr camera split star ' +
     'tablets capsule capsules softgels strip strips syrup suspension drops ointment injection medicine ' +
-    'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition'
+    'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition ' +
+    'premium salted potato chips namkeen wafers snacks flavourful rich ' +
+    'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
 
 // Words that only describe (never name a product type): a listing may leave them out.
 const DESCRIBE = new Set(
-  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined'.split(' '),
+  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich'.split(' '),
 );
 
 // Colours never make a different product here (they rarely change the price).
@@ -338,7 +353,7 @@ const VARIANT_WORDS = new Set(
   'pro max plus ultra mini lite fe neo prime air slim se edge fold flip nano turbo anc cellular elite shield signature digital deluxe duo rock sendha low diet zero sugarfree gold care classic select lil junior kids baby puppy kitten'.split(' '),
 );
 // Grocery: a colour word is another product ("Pink Salt", "Black Salt", "Black Tea").
-const GROCERY_VARIANTS = new Set(['pink', 'black', 'brown', 'red', 'green', 'white', 'himalayan']);
+const GROCERY_VARIANTS = new Set(['pink', 'black', 'brown', 'red', 'green', 'white', 'himalayan', 'multigrain', 'multigrains', 'highprotein', 'crystal', 'khapli', 'sharbati', 'unsalted', 'ragi', 'millet', 'millets', 'jowar', 'bajra', 'garlic', 'kesar', 'elaichi']);
 // Fashion: fit and cut words describe the garment ("511 Slim"), they aren't another model.
 const FASHION_FITS = new Set(['slim', 'skinny', 'regular', 'relaxed', 'straight', 'tapered', 'taper', 'bootcut', 'boot', 'leg', 'mid', 'low', 'rise', 'classic', 'lite', 'light', 'air']);
 const isVariant = (w: string, ref: Reference) =>
@@ -409,10 +424,12 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
   return undefined;
 }
 
-function sizeStatus(ref?: Quantity, l?: Quantity): MatchWhy['size'] {
+const OILY = /\b(oil|ghee|vanaspati)\b/i;
+
+function sizeStatus(ref?: Quantity, l?: Quantity, oil = false): MatchWhy['size'] {
   if (!ref) return 'none';
   if (!l) return 'unknown';
-  const s = quantityStatus(ref, l);
+  const s = quantityStatus(ref, l, oil);
   return s === 'unknown' ? 'unknown' : s;
 }
 
@@ -468,12 +485,14 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // The first word is usually the brand: another brand's serum isn't "similar" to this one.
   if (rt.length >= 2 && missing[0] === rt[0]) s = Math.min(s, 0.5);
 
-  const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty) };
+  const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty, OILY.test(ref.text)) };
   // Phones: another RAM is another variant (and another price).
   const rr = ramOf(ref.text);
   const lr = ramOf(title);
   const extra = extraWords(ref, refP, title);
-  const after = variantAfter(ref, refP, tp);
+  // Phones put the variant anywhere ("Phone (2a) Plus"); groceries and clothes only in the head, before the
+  // features ("Saffola Oats, 12g High Protein" is plain oats). BigBasket: "Atta/Godihittu - Multigrains".
+  const after = variantAfter(ref, refP, ref.cats.includes('electronics') ? tp : prepare(title.split(/\s*[,(\[|:•]\s*/)[0]));
   const clash = modelConflict(refP, tp);
   if (clash && !extra.includes(clash)) extra.push(clash);
   if (after && !extra.includes(after)) extra.push(after);

@@ -1,0 +1,63 @@
+mode	ref	title	truth
+q	aashirvaad atta 10 kg	Aashirvaad Atta/Godihittu - Whole Wheat, 10 kg	exact
+q	aashirvaad atta 10 kg	Aashirvaad Atta With Multigrains, 10 kg	variant
+q	aashirvaad atta 10 kg	Aashirvaad Atta/Godihittu - Multigrains, 1 kg	variant
+q	aashirvaad atta 10 kg	Aashirvaad Multigrains Atta/Godihittu, 5 kg	variant
+q	aashirvaad atta 10 kg	Aashirvaad Atta/Godihittu - Whole Wheat, 5 kg	size
+q	aashirvaad atta 5 kg	Aashirvaad Atta With High Protein, 5 kg	variant
+q	aashirvaad atta 5 kg	AASHIRVAAD High Protien Atta, 5 kg	variant
+q	aashirvaad atta 5 kg	Aashirvaad Select MP Sharbati Atta, 5 kg	variant
+q	aashirvaad atta 5 kg	AASHIRVAAD Chakki Khapli Atta, 1 kg	variant
+q	amul ghee 1 l	Amul Ghee/Tuppa, 1 L	exact
+q	amul ghee 1 l	Amul High Aroma Cow Ghee/Tuppa, 500 ml	variant
+q	amul ghee 1 l	Amul Pure Ghee Tin, 1 L	exact
+q	amul butter 500 g	Amul Pasteurised Salted Butter, 500 g	exact
+q	amul butter 500 g	Amul Pasteurised Butter, 500 g	exact
+q	tata sampann toor dal 1 kg	Tata Sampann Toor Dal/Togari Bele, 1 kg	exact
+q	tata sampann toor dal 1 kg	Tata Sampann Toor Dal/Togari Bele, 500 g	size
+q	tata sampann toor dal 1 kg	Tata Sampann Unpolished Toor/Arhar Dal, 500 g	size
+q	taj mahal tea 500 g	Taj Mahal Rich And Flavourful Tea, 500 g	exact
+q	taj mahal tea 500 g	Taj Mahal Rich And Flavourful Tea, 250 g	size
+q	taj mahal tea 500 g	Taj Mahal Deccan Rose Flavoured Tea, 250 g	variant
+q	taj mahal tea 500 g	Taj Mahal Deccan Rose Rose, Cardamom Black Tea Box, 500 g	variant
+q	taj mahal tea 500 g	Taj Mahal Tea, 25 pcs	different
+q	tata salt 1 kg	Tata Salt Vacuum Evaporated Iodised Salt, 1 kg	exact
+q	tata salt 1 kg	Tata Salt Crystal Iodized Salt, 1 kg	variant
+q	tata tea gold 500 g	Tata Tea Gold Tea With Gently Rolled Long Leaves, 500 g	exact
+q	tata tea gold 500 g	Tata Tea Chakra Gold Gemini Black Tea, Strong Assam Tea, Rich Aroma, Premium Dust Tea Pouch, 500 g	variant
+q	tata tea gold 500 g	Tata Tea Gold Gold Tea Pouch Black Tea Pouch, 500 g	exact
+q	kelloggs corn flakes 875 g	Kellogg's Corn Flakes Original 900g | Power Breakfast | 7 Vitamins & Protein Pouch	size
+q	kelloggs corn flakes 875 g	Kellogg's Real Almonds & Honey Corn Flakes Power Breakfast With 7 Vitamins, 168 g	variant
+q	fortune kachi ghani mustard oil 1 l	Fortune Premium Kachi Ghani Pure Mustard Oil, 1 L	exact
+q	fortune kachi ghani mustard oil 1 l	FORTUNE Premium Kachi Ghani Pure Mustard Oil, 910 g	exact
+q	fortune kachi ghani mustard oil 1 l	FORTUNE Kachi Ghani Mustard Oil, 455 g	size
+q	saffola gold 5 l	Saffola Gold Sunflower & Rice Bran Refined Blended Oil, 910 g	size
+q	maggi 2 minute noodles pack of 12	Maggi 2-Minute Instant Masala Noodles, 3x70 g	size
+q	maggi 2 minute noodles pack of 12	Maggi 2-Minute Masala Instant Noodles, 12 x 70 g	exact
+q	maggi 2 minute noodles pack of 12	Maggi 2-Minute Special Masala Instant Noodles, 3x70 g	variant
+q	lays classic salted	Lay's Classic Salted Potato Chips, 48 g	exact
+q	lays classic salted	Lay's Classic Salted Chips, 40 g	exact
+q	kurkure masala munch	Kurkure Masala Munch Namkeen, 75 g	exact
+q	kurkure masala munch	KURKURE Masala Munch | Multigrain Snacks Namkeen, 80 g	exact
+q	haldiram bhujia 1 kg	Haldiram's Shing Bhujia Tasty Nuts Coated Peanuts, 200 g	different
+q	haldiram bhujia 1 kg	Haldiram's Aloo Bhujia, 200 g	variant
+q	bru instant coffee 200 g	BRU Instant Coffee Power, 200 g	variant
+q	bru instant coffee 200 g	BRU New Rich Aroma Instant Coffee, 200 g	variant
+q	bru instant coffee 200 g	BRU Green Label Filter Coffee, 200 g	variant
+q	bru instant coffee 200 g	BRU Instant Coffee, 100 g	size
+q	nescafe classic 100 g	Nescafe Classic Black Roast Coffee, 90 g	variant
+q	nescafe classic 100 g	Nescafe Classic Instant Coffee, 60 g	size
+q	red label tea 1 kg	Red Label Tea Pouch, 1 kg	exact
+q	red label tea 1 kg	Red Label Tea Box, 500 g	size
+q	dabur honey 1 kg	Dabur Honey 1kg | Convenient Pack | Ideal for Everyday Use, 1 kg	exact
+q	mother dairy paneer 200 g	Mother Dairy Paneer, 200 g	exact
+q	mother dairy paneer 200 g	Amul Malai Paneer, 200 g	different
+q	quaker oats 1 kg	Quaker Oats Pouch, 1 kg	exact
+q	quaker oats 1 kg	Quaker Rolled Oats, 400 g	variant
+q	saffola oats	Saffola Masala Oats|Veggie Twist |Anytime Snack	fits
+q	cadbury dairy milk silk	Cadbury Dairy Milk Silk Chocolate Bar, 60 g	exact
+q	kissan tomato ketchup 950 g	Kissan Fresh Tomato Ketchup, 800 g	size
+q	parle g 800 g	PARLE G Original Gluco Cookies, 800 g	exact
+q	parle g 800 g	Parle-G Gold Biscuits, 187.5 g	variant
+q	amul taaza toned milk 500 ml	Amul Taaza Toned Milk, 500 ml	exact
+q	amul taaza toned milk 500 ml	Amul Taaza Homogenised Toned Milk, 200 ml	size
