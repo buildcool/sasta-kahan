@@ -2,6 +2,7 @@
 // background price checker (runner/background.ts) both use this with their own fetch.
 import { dedupe, extractJsonBlobs, getPath, stockOf } from './extract.ts';
 import { effectivePrice } from './effectivePrice.ts';
+import { decodeEntities, metaContent } from './html.ts';
 import { hasNeed, locationVars, type UserLocation } from './location.ts';
 import { extractQuantity, fallbackQuery, label, median, normalize, pickBest, sameQuantity, scoreListings, unitPrice, type Reference } from './matcher.ts';
 import { harvestOffers } from './offers.ts';
@@ -260,7 +261,8 @@ export function productFacts(html: string, blobs: unknown[] = extractJsonBlobs(h
       facts.inStock ??= stockOf(o);
     }
   }
-  facts.title ??= html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i)?.[1];
+  const og = metaContent(html, 'og:title');
+  facts.title ??= og && decodeEntities(og);
   const packSize = html.match(/"(?:packSize|pack_size|netQuantity|net_quantity)"\s*:\s*"([^"]{2,20})"/)?.[1];
   if (packSize && facts.title && !extractQuantity(facts.title)) facts.title += ` ${packSize}`;
   return facts;

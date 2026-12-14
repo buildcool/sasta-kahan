@@ -1,5 +1,6 @@
 import { getConfig } from './config.ts';
 import { fetchText } from './fetcher.ts';
+import { decodeEntities, metaContent } from './html.ts';
 import { locationKey, locationVars, type UserLocation } from './location.ts';
 import { condenseTitle, fallbackQuery, makeReference, type Reference } from './matcher.ts';
 import { dedupeOffers } from './offers.ts';
@@ -296,30 +297,6 @@ export async function titleFromUrl(url: string): Promise<string | undefined> {
   return isProductTitle(title) ? title : undefined;
 }
 
-/** A <meta> tag's content, whichever order its attributes are in ("Levi's" keeps its apostrophe). */
-function metaContent(html: string, property: string): string | undefined {
-  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
-    const attr = (name: string) => tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'));
-    const p = attr('property') ?? attr('name');
-    if ((p?.[1] ?? p?.[2])?.toLowerCase() !== property) continue;
-    const c = attr('content');
-    const v = (c?.[1] ?? c?.[2])?.trim();
-    if (v) return v;
-  }
-  return undefined;
-}
-
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&amp;/g, '&');
-}
 
 /** Turn whatever the user gave us (words, link, shared text) into a search. */
 export async function resolveInput(text: string): Promise<{ query: string; ref: Reference; from: 'text' | 'link' }> {
