@@ -36,6 +36,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (run 10 health / Croma / Reliance review) | 653 | 100 % | 99.5 % | 100 % |
 | 2026-12-14 (run 11 review, 616 new searches) | 684 | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (runs 13–14 review) | 726 (+ 443 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-14 (runs 14–15 review) | 726 (+ 487 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -135,6 +136,24 @@ error found in them was fixed; they stay as regression checks.
       nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
     - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
       "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
+24. Run 14 shard 0 (Croma 67 ok, Netmeds 29 ok; Amazon blocked 331/337, Meesho all): a model code the search
+    didn't give is one of the products it asks for ("IdeaPad Slim 3 15IRH10"); "Intel Core i5" = i5; "240 FPS",
+    "5.3K", "Eau De Parfum", "Personal Air Cooler", "Microwave Oven" are descriptions; 1 TB = "1000 GB" drives;
+    "Black Edition", "Momentum True Wireless" are other lines; "Black & Tri-color" ink is a combo.
+23. Run 15 (`seeds-3.txt`, 420 shared titles; shards 1–2: Flipkart 266 ok, Poorvika 73, Tata CLiQ 78, Nykaa 75,
+    Ajio 69; Decathlon 4). Of 224 "same product" picks, 15 were wrong; fixed:
+    - slim ≠ straight / regular / relaxed fit; "Go Walk 7 - Daley 2" ≠ "Go Walk 7 - Easy On 2" (the name after
+      the dash); Ocean Fish ≠ Tuna pet food; Sugar Free ≠ plain; "F Pro" ≠ "X Pro";
+    - model codes with dashes or region suffixes (HWM80-310BK ≠ HWM80-316BK, T70VBMB4ZD.ABMQEIL ≠ T70VBMB1Z);
+      ACs: any other code is another model (IC318ZXU ≠ IC318GXU, FTKM50TV ≠ FTKM50XV, Lloyd GLS18I3A…);
+    - "2 in 1 Moisturizer & Sunscreen" ≠ the sunscreen; "Serum Cream" ≠ the serum; "2 x 30 Tablets" = 60;
+      "10 Test Strips" ≠ "Test Strips - 50";
+    - shared electronics: brand, line and model found ("JBL Tune 770NC", "Sony WF-C510") is the product, however
+      many feature words the two sites add.
+22. Brand-only guard: any shared word beyond the brand (not colour, size, number, audience, RAM, 4K…) makes a
+    similar product, so two TRESemme conditioners are similar but a Samsung fridge and Galaxy Buds 3, or a
+    Motorola phone and tablet, aren't. Reliance drops "Galaxy" / "Tab" ("Samsung M36", "Lenovo M11");
+    Google / Android TVs are smart TVs. Offers: a card offer for any card no longer skips membership offers.
 21. Run 13 shard 0 (Croma, Netmeds) and run 14 (337 new 2026 searches; Flipkart, Poorvika, Reliance, PharmEasy, Nykaa,
     Tata CLiQ, Ajio):
     - part numbers of the same shape that differ before their last number are other models (AR50F19D1XH ≠
@@ -208,7 +227,9 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 13 shard 0 reviewed (Croma 65 ok, Netmeds 33 ok; Amazon blocked 369/430, Meesho all, Instamart needs a location): Done 21.
 - [x] Run 14 (`typed-5.txt`, 337 searches) shards 1–3 reviewed (Flipkart 243 ok, Poorvika 72, Reliance 88, PharmEasy 25,
       Nykaa 43, Tata CLiQ 54, Ajio 45; Decathlon 0; Myntra blocked; Zepto/DMart need a location): Done 20–21.
-- [ ] Run 14 shard 0 (Amazon / Croma / Netmeds): review when done.
+- [x] Run 14 shard 0 (Croma 67 ok, Netmeds 29 ok; Amazon blocked 331/337): Done 24.
+- [x] Run 15 shards 1–2 reviewed: Done 23.
+- [ ] Run 15 shards 0 and 3 (Amazon / Croma / Netmeds, Reliance / PharmEasy / Myntra): review when done.
 - [x] Amazon discover shard (run 49203996985): Amazon blocked 140 of 142 searches from the runners, so no seeds; Amazon stays phone-checked.
 - [x] Ajio / Tata CLiQ no-match review (run 10): no missed matches; they mostly don't stock the item. Croma: see Done 14. Myntra works only from phones (check `npm run live`).
 - [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
