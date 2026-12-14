@@ -887,7 +887,7 @@ function sizeStatus(ref: Quantity | undefined, l: Quantity | undefined, title: s
 const NAME_DROP = /[\s,|(]+(?:(?:loved by )?fans,? of|alternative (?:to|for)|similar to|better than|inspired by|compared? (?:to|with))\b.*$/i;
 
 export function analyze(ref: Reference, title: string, qty = extractQuantity(title)): { score: number; why: MatchWhy } {
-  title = title.replace(NAME_DROP, '');
+  title = title.replace(NAME_DROP, '').replace(/(\b[A-Za-z]+-?[A-Za-z]*\d+[A-Za-z0-9]*)\/[A-Z]{2,5}\b/g, '$1'); // "SRS-XB100/HZIN": a region suffix
   const rt = tokens(ref.text).filter((t) => !isSizeToken(t));
   const titleNorm = normalize(title);
   const tp = prepare(title);
@@ -906,10 +906,15 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // name ("Wireless Noise Cancelling Headphones") are just how each site describes it.
   const partFound = !!need && refName.some((t) => isPartNumber(t) && (tp.set.has(t) || tp.joins.has(t)));
   const techName = ref.cats.includes('electronics') && !ref.cats.some((c) => c === 'fashion' || c === 'beauty' || c === 'grocery');
+  // "2.5W" the listing doesn't state: a spec, not the name (a different wattage is a model clash above).
+  const unitOf = (t: string) => t.match(/^\d+(?:\.\d+)?(w|mah)$/)?.[1];
+  // Only once the listing has the model itself ("SRS-XB100", "Go 4"): for "Inalsa 500 W … Robot Inox 500" the watts are the model.
+  const modelHit = rt.some((t) => /^(?:ii|iii|iv)$/.test(t) && tp.set.has(t)) || rt.some((t) => isModelToken(t) && !/^\d+(?:\.\d+)?(?:w|mah)$/.test(t) && !/^\d+$/.test(t) && hitIn(t, tp)) || rt.some((t, i) => /^\d{1,2}$/.test(t) && i > 0 && !GENERIC.has(rt[i - 1]) && tp.list.some((w, j) => w === t && tp.list[j - 1] === rt[i - 1]));
+  const unstated = (t: string) => modelHit && !!unitOf(t) && !tp.list.some((w) => unitOf(w) === unitOf(t));
   rt.forEach((t, i) => {
     // Product mode: the name's type words ("Portable Bluetooth Speaker", "TWS Earbuds") are how each site
     // describes it; the brand, line and model are what make it this product.
-    const w = weight(t, i) * (need && !need.has(t) ? 0.1 : partFound && GENERIC.has(t) ? 0.2 : need && techName && GENERIC.has(t) && !/^(?:wireless|wired|smart)$/.test(t) ? 0.4 : 1);
+    const w = weight(t, i) * ((need && !need.has(t)) || (need && unstated(t)) ? 0.1 : partFound && GENERIC.has(t) ? 0.2 : need && techName && GENERIC.has(t) && !/^(?:wireless|wired|smart)$/.test(t) ? 0.4 : 1);
     total += w;
     if (hitIn(t, tp, rt[i + 1]) || (i > 0 && tp.set.has(rt[i - 1] + t))) {
       hit += w;
@@ -1024,7 +1029,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     why.variant = extra.find((w) => isVariant(w, ref)) ?? extra[0];
   }
   // A missing word that isn't just a description ("shampoo" for a conditioner) means another product.
-  const important = partNumberOnly ? [] : missing.filter((t) => !partFound || isModelToken(t)).filter((t) => (!need || need.has(t)) && !DESCRIBE.has(t) && !(GENERIC.has(t) && found.some((f) => isModelToken(f) && f.length >= 2)));
+  const important = partNumberOnly ? [] : missing.filter((t) => !partFound || isModelToken(t)).filter((t) => !unstated(t)).filter((t) => (!need || need.has(t)) && !DESCRIBE.has(t) && !(GENERIC.has(t) && found.some((f) => isModelToken(f) && f.length >= 2)));
   if (important.length && found.length >= 1) {
     if (ref.mode === 'query') {
       // Every word of a search counts ("shampoo" for a conditioner); a long search may have one the site writes differently.
