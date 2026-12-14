@@ -272,6 +272,9 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
       Bump it again with every later sites.json change that should reach installed apps.
 - [x] Run 16 (grocery with a location) reviewed: Done 26.
 - [x] Run 17 (`seeds-4.txt`, 420 new shared titles) reviewed: Done 29.
-- [ ] Next coverage run: fashion and beauty shared titles from Myntra-free sites (Ajio, Nykaa, Tata CLiQ, Flipkart).
+- [ ] Run 18 (`seeds-5.txt`, 382 fashion and beauty titles shared from Ajio, Nykaa, Flipkart, Tata CLiQ, Reliance;
+      run 49391134521): review when done.
+- [ ] Run 19: `typed-6.txt` (200 new everyday searches: home, kitchen, gaming, cameras, watches, bags, sports, tools,
+      stationery, toys, baby, nutrition, grooming) is ready as `lab/jobs/typed-6.json`; start it after run 18.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
