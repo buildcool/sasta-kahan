@@ -1,0 +1,19 @@
+# Second probe: public search pages of candidate sites, each with a query it sells.
+# Brand stores on Shopify: the standard public product search (search/suggest.json).
+https://www.boat-lifestyle.com/search/suggest.json?q=airdopes%20141&resources[type]=product&resources[limit]=10 Accept:application/json
+https://www.gonoise.com/search/suggest.json?q=colorfit%20pro%206&resources[type]=product&resources[limit]=10 Accept:application/json
+https://www.minimalist.co.in/search/suggest.json?q=niacinamide&resources[type]=product&resources[limit]=10 Accept:application/json
+https://www.thedermaco.com/search/suggest.json?q=sunscreen&resources[type]=product&resources[limit]=10 Accept:application/json
+https://www.tirabeauty.com/search?q=lakme%20sunscreen
+https://www.decathlon.in/search?query=yoga%20mat
+https://www.pepperfry.com/site_product/search?q=study%20table
+https://www.1mg.com/search/all?name=dolo%20650
+https://www.netmeds.com/products?q=dolo%20650
+https://www.apollopharmacy.in/search-medicines/dolo%20650
+https://pharmeasy.in/search/all?name=whey%20protein
+https://www.firstcry.com/search?q=pampers%20pants
+https://www.purplle.com/search?q=lakme%20sunscreen
+https://www.shoppersstop.com/search?text=levis%20jeans
+https://www.bewakoof.com/search/oversized%20tshirt
+https://www.mamaearth.in/search?q=onion%20hair%20oil
+https://www.zomato.com/bangalore/meghana-foods-koramangala-bangalore/order
