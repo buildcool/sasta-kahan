@@ -31,6 +31,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (later) | 454 (316 hand + 138 from live lab results) | 100 % | 95.2 % | 100 % |
 | 2026-12-14 (run 3 + run 7 review) | 495 (+ 22 product-mode cases) | 100 % | 96.7 % | 100 % |
 | 2026-12-14 (runs 3/7/8/9 review, sports) | 568 (+ `lab-sports.tsv`) | 100 % | 99.4 % | 100 % |
+| 2026-12-14 (run 10 review, 668 new searches) | 618 (+ `lab-run10.tsv`) | 100 % | 99.5 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -79,6 +80,25 @@ error found in them was fixed; they stay as regression checks.
     Apollo Pharmacy, Pepperfry, FirstCry. Shoppers Stop answers 403. Tata CLiQ's "empty" rows are real:
     it doesn't sell most phones.
 
+12. Lab run 10 (`lab/queries/typed-2.txt`, 668 new searches over phones, audio, laptops, TVs, appliances,
+    kitchen, beauty, health, grocery, fashion, shoes, toys, pets). All ~555 "same product" picks of the first
+    two shards were read by hand; wrong ones fixed:
+    - titles that name other products ("Loved by Fans of … Xbox Series X", "Inspired by …") no longer match them;
+    - spare mixer jars, makeup brushes are accessories; "EOS R50 V" ≠ "EOS R50"; "Airdopes 141 Gen 2" ≠ "141";
+    - other kinds: "Shampoo Hair Colour", "Perfume Body Lotion", "Coffee Candy", "Makeup Fixer Spray";
+    - gift sets / hampers / rakhi packs / trial packs and "A 50g + B 50g" sets are combos;
+    - a search naming a flavour ("pringles original") wants that flavour; more grocery brands;
+    - "All Out" is one brand; "boost 500 g" isn't Gytree's "Nutrition Boost";
+    - **packs**: a search without a size or pack wants one item, so "Pack of 3" / "3 x 141 g" is "other size"
+      (its price isn't set against single items); `pickBest` now ranks other size above lookalikes, like the
+      rest of the app; appliances' other capacities are other models ("similar"), and the searched capacity
+      wins among lookalikes;
+    - missed matches: spec words after the name ("50 HRS Playback", "Massive Bass", "Direct Cool", Poorvika's
+      "Boom Headset"), Epson ink bottles, D-Link "Single Band", Domex "Fresh Guard", "Tab A9+", Oreo cookies
+      for biscuits, "Trolley Bag" for a suitcase, "Facial Wash", "Tava".
+    - Poorvika answers searches for things it doesn't sell with HTTP 404: now "not sold here" (`emptyStatus`,
+      config version 6).
+
 Amazon from GitHub's US runners: 104 of 142 searches blocked (run 3), so Amazon is only checked from phones
 (`npm run live` on an Indian connection) and from saved fixtures.
 
@@ -91,9 +111,12 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Lab run 7 shards 0 and 1 reviewed (`lab-nearmiss.ts`); remaining near misses are listings without a
       size in the title (Nykaa/Ajio; the product-page check settles those) or real other shades/lines.
 - [x] Lab run 8 price check: no stale search prices found.
-- [ ] A bigger typed run for coverage: grow `lab/queries/typed.txt` towards 1000+ searches across all
-      categories and review picks with `lab-rescore.ts --all` plus the price-outlier check (exact picks far
-      from the median exact price of the same search are usually wrong items).
+- [x] A bigger typed run for coverage: run 10 (668 new searches, `typed-2.txt`); shards 1–2 (Flipkart, Ajio,
+      Poorvika, Nykaa, Tata CLiQ, Decathlon, brand stores) reviewed by hand, see Done 12.
+- [ ] Run 10 shards 0 and 3 (Amazon, Myntra, Meesho, Croma, Reliance, health sites): review the same way
+      (`node scripts/lab-fetch.ts 49241027016 <dir>`, then `lab-rescore.ts <dir> --all`).
+- [ ] Next coverage run: another ~600 searches (more brands per category, regional grocery, stationery,
+      auto accessories, baby), so the total typed corpus passes 1,600.
 - [ ] Amazon discover shard (run 49203996985) → Amazon seeds for product mode.
 - [ ] Ajio / Croma / Tata CLiQ nomatch review; Myntra works only from phones (check `npm run live`).
 - [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
