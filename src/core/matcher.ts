@@ -887,8 +887,11 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // Product mode: when the listing has the product's part number ("WH1000XM5"), the generic words of the
   // name ("Wireless Noise Cancelling Headphones") are just how each site describes it.
   const partFound = !!need && refName.some((t) => isPartNumber(t) && (tp.set.has(t) || tp.joins.has(t)));
+  const techName = ref.cats.includes('electronics') && !ref.cats.some((c) => c === 'fashion' || c === 'beauty' || c === 'grocery');
   rt.forEach((t, i) => {
-    const w = weight(t, i) * (need && !need.has(t) ? 0.1 : partFound && GENERIC.has(t) ? 0.2 : 1);
+    // Product mode: the name's type words ("Portable Bluetooth Speaker", "TWS Earbuds") are how each site
+    // describes it; the brand, line and model are what make it this product.
+    const w = weight(t, i) * (need && !need.has(t) ? 0.1 : partFound && GENERIC.has(t) ? 0.2 : need && techName && GENERIC.has(t) && !/^(?:wireless|wired|smart)$/.test(t) ? 0.4 : 1);
     total += w;
     if (hitIn(t, tp, rt[i + 1]) || (i > 0 && tp.set.has(rt[i - 1] + t))) {
       hit += w;
