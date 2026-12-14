@@ -42,6 +42,7 @@ export function normalize(s: string): string {
     .replace(/\b([a-z]{3,})\/[a-z]{3,}\b/g, '$1') // BigBasket's bilingual names: "Atta/Godihittu", "Ghee/Tuppa"
     .replace(/\bhigh\s+protein\b/g, 'highprotein')
     .replace(/\bmicro\s?sd(?:xc|hc)?\b/g, 'microsd') // microSDXC, Micro SD
+    .replace(/\b\d+\s*atm\b/g, ' ') // "5 ATM" water resistance
     .replace(/\b(?:class\s?\d+|uhs\s?-?\s?i{1,3})\b/g, ' ') // memory card speed classes
     .replace(/\b(?:up\s?to\s+)?\d+(?:\.\d+)?\s*(?:mb|gb)\s*(?:\/\s*s(?:ec)?|ps)\b/g, ' ') // "100 MB/s": a speed, not a model number
     .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1') // "Air" here isn't the MacBook Air variant
@@ -448,9 +449,23 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
     const mine = codes.get(m[1]);
     if (mine && !mine.has(m[2])) return t;
   }
+  // A number after a name word: "Bip 6" for "amazfit bip 5", "Slim 5" for "ideapad slim 3".
+  for (let i = 1; i < refP.list.length; i++) {
+    const [w, n] = [refP.list[i - 1], refP.list[i]];
+    if (!/^\d{1,3}$/.test(n) || !/^[a-z]{2,}$/.test(w) || GENERIC.has(w)) continue;
+    for (let j = 0; j < title.list.length - 1; j++) {
+      const other = title.list[j + 1];
+      if (title.list[j] === w && /^\d{1,3}$/.test(other) && other !== n && !title.list.some((t, k) => t === n && title.list[k - 1] === w)) return `${w} ${other}`;
+    }
+  }
   return undefined;
 }
 
+// Things sold for a sport, vehicle or device, named after it: "Football Shoes", "Cycle Bottle".
+const FOR_NOUNS = 'shoes?|boots?|sandals?|slippers?|socks?|jersey|bottles?|bags?|covers?|gloves?|helmets?|pumps?|locks?|lights?|bells?|stickers?|posters?|keychains?|mugs?|caps?|mats?|toys?';
+const CONSOLE = /\b(xbox|playstation|ps[45]|nintendo|switch)\b/i;
+// Storage and controllers sold for a console are listed as "Xbox Series X|S SSD", "PS5 DualSense Wireless Controller".
+const STORAGE = /\b(ssd|solid state|hard (?:drive|disk)|hdd|expansion card|memory card|micro ?sd|controller|dualsense|gamepad|joystick|charging (?:station|dock))\b/i;
 // Searches for something that goes on a device ("iphone 15 case"): the device is what it fits.
 const COVER_SEARCH = /\b(case|cover|protector|guard|tempered|glass|strap|skin|pouch|stand|holder|mount|band)\b/i;
 // Searches that start with a product word, not a brand.
@@ -558,7 +573,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     why.variant = extra.find((w) => isVariant(w, ref)) ?? extra[0];
   }
   // A missing word that isn't just a description ("shampoo" for a conditioner) means another product.
-  const important = partNumberOnly ? [] : missing.filter((t) => (!need || need.has(t)) && !DESCRIBE.has(t) && !(GENERIC.has(t) && found.some(isModelToken)));
+  const important = partNumberOnly ? [] : missing.filter((t) => (!need || need.has(t)) && !DESCRIBE.has(t) && !(GENERIC.has(t) && found.some((f) => isModelToken(f) && f.length >= 2)));
   if (important.length && found.length >= 1) {
     if (ref.mode === 'query') {
       // Every word of a search counts ("shampoo" for a conditioner); a long search may have one the site writes differently.
@@ -573,6 +588,14 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     }
   }
   if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
+  // "Seagate 512 GB Xbox Series X S Portable SSD", "DualSense Wireless Controller": made for a console.
+  else if (s >= 0.5 && CONSOLE.test(ref.text) && !STORAGE.test(ref.text) && STORAGE.test(title)) why.accessory = true;
+  // The search's last word naming what the listing is for: "Football Shoes" for "nivia football",
+  // "Cycle Water Bottle" for "decathlon cycle".
+  else if (s >= 0.5 && ref.mode === 'query' && rt.length >= 2) {
+    const m = titleNorm.match(new RegExp(`\\b${rt[rt.length - 1]}\\s+(?:water\\s+)?(${FOR_NOUNS})\\b`));
+    if (m && !rt.includes(m[1]) && !rt.includes(m[1].replace(/s$/, ''))) why.accessory = true;
+  }
   return { score: s, why };
 }
 
