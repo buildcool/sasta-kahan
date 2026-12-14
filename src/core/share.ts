@@ -9,7 +9,7 @@ export function cleanStoreTitle(t: string): string {
   return t
     .replace(/\s+/g, ' ')
     .replace(/\s+-\s+Buy\s.*$/i, '') // Flipkart: "X - Buy X Online at Best Price - … | Flipkart.com"
-    .replace(new RegExp(`\\s*[:|@-]\\s*(${STORES})\\b.*$`, 'i'), '') // "| Myntra", "@ Tata CLiQ"
+    .replace(new RegExp(`\\s*[:|@–—-]\\s*(${STORES})\\b.*$`, 'i'), '') // "| Myntra", "@ Tata CLiQ"
     .replace(/^Buy\s+/i, '')
     .replace(/\s*-\s*Price in India.*$/i, '')
     .replace(/\s+(Online )?at (Best|Lowest) Price.*$/i, '')

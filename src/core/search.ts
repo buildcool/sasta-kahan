@@ -6,6 +6,7 @@ import { decodeEntities, metaContent } from './html.ts';
 import { hasNeed, locationVars, type UserLocation } from './location.ts';
 import { extractQuantity, fallbackQuery, label, median, normalize, pickBest, sameQuantity, scoreListings, unitPrice, type Reference } from './matcher.ts';
 import { harvestOffers } from './offers.ts';
+import { cleanStoreTitle } from './share.ts';
 import { buildRequest, fill, parseResponse, templateRequest, type HtmlParser, type SiteRequest, type Vars } from './parse.ts';
 import type { Listing, MatchWhy, Offer, ScoredListing, SiteConfig, SiteResult, SiteStatus, Wallet } from './types.ts';
 
@@ -267,7 +268,7 @@ export function productFacts(html: string, blobs: unknown[] = extractJsonBlobs(h
     if (meta > 0) facts.price = meta;
   }
   const og = metaContent(html, 'og:title');
-  facts.title ??= og && decodeEntities(og);
+  facts.title ??= og && cleanStoreTitle(decodeEntities(og)); // "Buy X Online - Croma" → "X"
   const packSize = html.match(/"(?:packSize|pack_size|netQuantity|net_quantity)"\s*:\s*"([^"]{2,20})"/)?.[1];
   if (packSize && facts.title && !extractQuantity(facts.title)) facts.title += ` ${packSize}`;
   return facts;
