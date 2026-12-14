@@ -471,6 +471,15 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 18
+    ['L\'Occitane Shea Butter Cream Hand Wash', 'L\'Occitane Shea Butter Hand Cream: Nourishes Very Dry Hands', 'similar'],
+    ['Maybelline New York Colossal Kajal - Black', 'Maybelline New York Colossal Kajal, Eyeliner, and Mascara Set - Black (0.35g, 3g, 10.7ml)', 'different'],
+    ['Pond\'s Bright Beauty Spot Less Glow Face Wash', 'Bright Beauty Spot-less Glow Face Wash With Vitamins, All Skin Types, 100g & Pond\'s Natural Glow Face Powder, BB Glow - 30G', 'different'],
+    ['boAt Rockerz 550 Bluetooth Headset', 'boAt Rockerz 550 Bluetooth Headset with 50mm Drivers & boAt Signature Sound', 'exact'],
+    ['L\'Oréal Paris Infallible Matte Resistance Liquid Lipstick, Lazy Sunday 150, 5 ml', 'L\'Oreal Paris Infallible Matte Resistance Liquid Lipstick - Nude 635, 5ml', 'similar'],
+    ['Faces Canada Ultime Pro HD Intense Matte Lips + Primer - Tea Rose 10, 9HR Long Stay, 1.4g', 'FACES CANADA Ultime Pro HD Intense Matte Lips + Primer - Bloodmoon 20, 1.4g | 9HR Long Stay', 'similar'],
+    ['L\'Oréal Paris Infallible 24H Tinted Foundation (4-5 Medium), 30 ml', 'L\'Oreal Paris Infallible 24H Tinted Serum Foundation, Dewy & Radiant Finish, 0.5-2 Very Light - 30ml', 'similar'],
+    ['OAKLEY Men Polarized Grey Lens Round Sunglasses - 0OO944094400956', 'Oakley Men Polarized Lens Round Sunglasses - 0OO928', 'similar'],
+    ['The Souled Store TSS Originals: Hear My Meow Women Oversized T-Shirt', 'The Souled Store Women TSS Originals: The Wanderer Oversized T-Shirt', 'similar'],
     ['Nike Men Free Metcon 7 Grey Training Shoes', 'Nike Men Free Metcon 7 Grey Training & Gym Shoes', 'exact'],
     ['Maybelline Colossal Bold Eyeliner', 'Maybelline NY Colossal Bold Eyeliner', 'exact'],
     ['SUGAR Stroke Of Genius Kohl', 'Sugar Cosmetics Stroke Of Genius Kohl', 'exact'],

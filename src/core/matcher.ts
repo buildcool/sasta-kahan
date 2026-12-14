@@ -60,6 +60,7 @@ export function normalize(s: string): string {
     .replace(/\bm\.a\.c\b\.?/g, 'mac') // M.A.C
     .replace(/\b(?:eon\s*|e)(marvel|impress|vibe|regalis|inspire|valor)\b/g, '$1') // Godrej's "RD EMARVEL 207B", "EONREGALIS": the Marvel, Regalis lines
     .replace(/\bzeb[\s-]+(?=[a-z])/g, '').replace(/\barmor\b/g, 'armour') // Zebronics' "Zeb-Sound Feast" is the "Sound Feast"; US spelling
+    .replace(/\bsignature\s+sound\b/g, 'sound') // boAt's "Signature Sound" is a tagline, not an edition
     .replace(/\bair\s+conditioners?\b/g, 'ac').replace(/\bblood\s+pressure\b/g, 'bp').replace(/\bgeneration\b/g, 'gen') // the same thing, spelt out
     .replace(/\bmicro\s?sd(?:xc|hc)?\b/g, 'microsd') // microSDXC, Micro SD
     .replace(/\b(?:usb[\s-]*)?type[\s-]*c\b|\busb[\s-]*c\b/g, 'typec') // Type-C, USB-C: a port, not a model
@@ -337,6 +338,7 @@ const COLORS = new Set(
 export function namePart(title: string): string {
   const parts = title
     .replace(/ I /g, ' | ') // "Tomato I Rich & Smooth I No Artificial Color"
+    .replace(/\b(originals?)\s*:\s*/i, '$1 ') // "TSS Originals: Hear My Meow T-Shirt": the design's name follows
     .replace(/^\s*(\d+\s+(?:years?|yrs?|months?))\s+[-–—]\s+/i, '$1 ') // "2 Year - resQ Care Plan": the plan's length, then its name
     .replace(/^\s*([A-Za-z][\w&'.]*)\s*\|\s*/, '$1 ') // "Durex | Air Ultra Thin | Box": the brand, then the name
     .replace(/\s*\(([A-Z]{2,4})\)\s+(?=[\w%])/g, ' $1 ') // "Optimum Nutrition (ON) 100% Whey Gold Standard": an initialism, not the end of the name
@@ -678,7 +680,7 @@ function codesOf(text: string): string[] {
     .toLowerCase()
     .split(/[\s,()[\]|:;]+/)
     .map((w) => w.replace(/\.[a-z]{3,}$/, '').replace(/[-/]/g, ''))
-    .filter((w) => w.length >= 7 && (/^[a-z]{1,6}\d/.test(w) || /^0[a-z]{1,3}\d{4}/.test(w)) && /\d[a-z0-9]*[a-z]/.test(w) && !/^[a-z]{1,6}[\d.]+(?:mah|gb|tb|mm|cm|ml|kg|hz|mp|inch|watts?)$/.test(w));
+    .filter((w) => (w.length >= 7 || /^0[a-z]{1,3}\d{3}/.test(w)) && (/^[a-z]{1,6}\d/.test(w) || /^0[a-z]{1,3}\d{3}/.test(w)) && /\d[a-z0-9]*[a-z]/.test(w) && !/^[a-z]{1,6}[\d.]+(?:mah|gb|tb|mm|cm|ml|kg|hz|mp|inch|watts?)$/.test(w));
 }
 // TV model codes start with the screen size ("43UA82006LA", "55Q7F"); Samsung and Sony put a letter or two before it
 // ("QA55S85HAELXL", "K-55XR80M2").
@@ -760,6 +762,7 @@ const CARE_KINDS: [string, RegExp][] = [
   ['serum', /\bserums?\b(?!\s+bars?)/],
   ['face wash', /\bface\s*wash\b|\bcleanser\b|\bcleansing\s+(?:gel|foam|milk)\b/],
   ['body wash', /\bbody\s*wash\b|\bshower\s+gel\b/],
+  ['hand wash', /\bhand\s*wash\b/],
   ['soap', /\bsoaps?\b|\b(?:bathing|beauty|serum|cream|moisturi[sz]ing|soap)\s+bars?\b/],
   ['lotion', /\blotions?\b/],
   ['cream', /\bcreams?\b|\bcreme\b/],
@@ -793,6 +796,20 @@ function careKindClash(ref: Reference, title: string): string | undefined {
 }
 
 /** "Non Padded Bra" isn't the "Padded Bra": a "non-" word against the plain word. */
+// Makeup: a shade number is another shade ("Tea Rose 10" / "Bloodmoon 20", "Lazy Sunday 150" / "Nude 635").
+const MAKEUP = /\b(?:lipsticks?|lip\s*(?:liners?|gloss|tint|crayon|stain)|lips|foundation|concealer|kajal|kohl|eye\s*liner|nail\s+(?:polish|paint|enamel|lacquer)|blush)\b/i;
+function shadesOf(text: string): string[] {
+  const t = text.toLowerCase().replace(/\b(?:spf|pa|of|upto|up\s+to|pack|set|step|vol|no)\s*:?\s*\d+(?:\.\d+)?/g, ' ');
+  return [...t.matchAll(/(?<![\w.+-])(\d{1,3}(?:\.\d)?)(?![\w.%+]|-?\s*(?:ml|g|gm|gms|grams?|hrs?|hours?|h|x|in\b|in\s*1|pcs|pieces|shades?|colou?rs?|days?|years?|sprays?|mins?|minutes?|steps?|-?\s*in\b))/g)]
+    .map((m) => String(parseFloat(m[1])));
+}
+function shadeClash(ref: Reference, title: string): string | undefined {
+  if (!MAKEUP.test(ref.text) || !MAKEUP.test(title) || ref.cats.includes('electronics')) return undefined;
+  const [mine, theirs] = [shadesOf(ref.text), shadesOf(title.split('|')[0])];
+  if (!mine.length || !theirs.length || theirs.some((n) => mine.includes(n))) return undefined;
+  return `shade ${theirs[0]}`;
+}
+
 function nonClash(refText: string, title: string): string | undefined {
   const [r, t] = [refText.toLowerCase(), title.toLowerCase()];
   const plain = (x: string, w: string) => new RegExp(`(?<!non[\\s-]?)\\b${w}\\b`).test(x);
@@ -1195,6 +1212,16 @@ function isCombo(refText: string, title: string): boolean {
   if (plus && !new RegExp(`\\b${plus[1].split(/\s+/).pop()!.replace(/e?s$/, '')}`, 'i').test(refText)) return true;
   const parts = head.split(/\s*[,(]\s*/)[0].split(/\s*[+&]\s*/);
   if (parts.length >= 2 && parts.filter((p) => SIZED_PART.test(p.replace(/\b(?:pack|set) of \d+\b/i, ''))).length >= 2 && !/[+&]/.test(refText)) return true;
+  // "Face Wash … 100g & Pond's Night Cream", "Lip Liner Pencil Set … & Swiss Beauty Kajal": another of the brand's products.
+  const brand = tokens(refText)[0];
+  const again = brand && brand.length > 2 && new RegExp(`\\d\\s*(?:g|gm|gms|grams?|ml|kg|l|ltr|pcs)\\s*(?:&|\\+)\\s*${brand}\\b`, 'i');
+  const flat = (x: string) => x.toLowerCase().replace(/['’]/g, '').replace(/[^\w&+.]+/g, ' ');
+  if (again && again.test(flat(title)) && !again.test(flat(refText))) return true;
+  // "Colossal Kajal, Eyeliner, and Mascara Set": other makeup in the set.
+  if (/\bset\b/i.test(head) && !/\bset\b/i.test(refText)) {
+    const ck = careKinds(head, true);
+    if (ck.length >= 2 && ck.some((k) => !careKinds(refText, true).includes(k))) return true;
+  }
   const mine = typesOf(refText);
   mine.delete('oil'); // "Argan Oil & Lavender Shampoo": oil is an ingredient there
   if (!mine.size) return false;
@@ -1431,7 +1458,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
