@@ -38,6 +38,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (runs 13–14 review) | 726 (+ 443 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (runs 14–15 review) | 726 (+ 487 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (runs 15–16 review) | 726 (+ 532 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-14 (run 17 review) | 726 (+ 546 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -137,6 +138,17 @@ error found in them was fixed; they stay as regression checks.
       nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
     - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
       "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
+29. Run 17 (`seeds-4.txt`, 420 titles shared from Croma, Reliance, Flipkart, Poorvika, Tata CLiQ, Nykaa, BigBasket,
+    PharmEasy, Netmeds, searched on every other site): Flipkart 236 ok, Poorvika 121, Reliance 107, Croma 102,
+    Ajio 25, Tata CLiQ 24, Nykaa 21, PharmEasy 13, Netmeds 11; Amazon blocked 405/420, Myntra and Meesho all.
+    Of 284 "same product" picks, 7 were wrong; fixed: TV model codes that start with the screen size
+    (43UA82006LA vs 43UA83006LA, 55Q7F vs QA55S85HAELXL; another size of the same code stays "other size"),
+    QLED vs OLED, a code ending in "…TB" (FHD1207STB) read as a storage size, "Food Processor" for a mixer grinder,
+    "2 Year - resQ Care Plan … Water Purifier" for a smartwatch plan, "Xcel Lumo" for the "Xcel Edge" AC,
+    "Transformer-M" for the "Transformer". Missed matches now found: "Air Conditioner" no longer puts an AC into
+    beauty (it was read as hair conditioner), "Zeb-Sound Feast", "Armor"/"Armour", "New Launch", "Vertical" geyser.
+    Tata CLiQ no longer sells most appliances and many phones (its search returns other items); its price
+    filters ("₹1,001-₹2,000") were read as listings and are now dropped.
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -259,6 +271,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] `config/sites.json` version 3 (new sites, health category, brand stores): phones pick it up after merge.
       Bump it again with every later sites.json change that should reach installed apps.
 - [x] Run 16 (grocery with a location) reviewed: Done 26.
-- [ ] Run 17 (`seeds-4.txt`, 420 new shared titles: appliances, electronics, beauty, grocery, health): review when done.
+- [x] Run 17 (`seeds-4.txt`, 420 new shared titles) reviewed: Done 29.
+- [ ] Next coverage run: fashion and beauty shared titles from Myntra-free sites (Ajio, Nykaa, Tata CLiQ, Flipkart).
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).

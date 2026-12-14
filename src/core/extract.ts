@@ -428,10 +428,14 @@ export function couponFromText(text: string, price: number): number | undefined 
   return undefined;
 }
 
+// A price filter of the search page ("₹1,001-₹2,000", "Under ₹500", "₹5,000 & Above") read as a product.
+const PRICE_FILTER = /^\s*(?:under|below|above)?\s*(?:₹|rs\.?)\s*[\d,]+\s*(?:(?:-|–|to)\s*(?:₹|rs\.?)?\s*[\d,]+)?\s*(?:(?:&|and)\s*(?:above|below|more|less))?\s*$/i;
+
 /** Remove duplicates (same URL, or same title at same price) and junk. */
 export function dedupe(list: Listing[]): Listing[] {
   const byKey = new Map<string, Listing>();
   for (const l of list) {
+    if (PRICE_FILTER.test(l.title)) continue;
     const key = canonicalUrl(l.url);
     const prev = byKey.get(key);
     // Prefer the organic (non-sponsored) entry and the one with more info.
