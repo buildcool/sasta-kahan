@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { UserLocation } from '../core/location.ts';
-import { LANGS, useT } from '../i18n.ts';
+import { LANGS, defaultLang, useT } from '../i18n.ts';
 import { clearCookies, openLogin, openUrl, shareText } from '../native.ts';
 import { exportBackup, importBackup, type Settings } from '../storage.ts';
 import { checkForUpdate, releasesUrl, type Update } from '../update.ts';
@@ -19,7 +19,8 @@ const REPO = import.meta.env.VITE_CONFIG_REPO as string | undefined;
 
 interface Props {
   settings: Settings;
-  onSettings: (s: Settings) => void;
+  /** A new value, or a change to the latest one (for after an await). */
+  onSettings: (s: Settings | ((latest: Settings) => Settings)) => void;
   version: { version: string; build: number };
   onRestored: () => void;
   location?: UserLocation;
@@ -43,7 +44,7 @@ export function More({ settings, onSettings, version, onRestored, location, onEd
       <h3>{t('more.lang')}</h3>
       <div className="chips">
         {LANGS.map((l) => (
-          <button key={l.id} className={`chip ${(settings.lang ?? 'en') === l.id ? 'on' : ''}`} onClick={() => onSettings({ ...settings, lang: l.id })}>
+          <button key={l.id} className={`chip ${(settings.lang ?? defaultLang()) === l.id ? 'on' : ''}`} onClick={() => onSettings({ ...settings, lang: l.id })}>
             {l.name}
           </button>
         ))}
@@ -100,7 +101,8 @@ export function More({ settings, onSettings, version, onRestored, location, onEd
                 className="chip small"
                 onClick={async () => {
                   await openLogin(s.url, s.name);
-                  if (!on) onSettings({ ...settings, logins: [...logins, s.id] });
+                  // The login screen can take a while: add to the settings as they are now.
+                  onSettings((cur) => ({ ...cur, logins: [...new Set([...(cur.logins ?? []), s.id])] }));
                 }}
               >
                 {t('more.login')}
@@ -110,7 +112,7 @@ export function More({ settings, onSettings, version, onRestored, location, onEd
                   className="chip small"
                   onClick={async () => {
                     await clearCookies(s.site, s.domain);
-                    onSettings({ ...settings, logins: logins.filter((x) => x !== s.id) });
+                    onSettings((cur) => ({ ...cur, logins: (cur.logins ?? []).filter((x) => x !== s.id) }));
                   }}
                 >
                   {t('more.logout')}

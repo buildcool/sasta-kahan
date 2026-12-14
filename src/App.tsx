@@ -198,9 +198,11 @@ export default function App() {
     };
   }, [search]);
 
-  const updateSettings = (s: Settings) => {
-    setSettings(s);
-    saveSettings(s);
+  const updateSettings = (s: Settings | ((latest: Settings) => Settings)) => {
+    const next = typeof s === 'function' ? s(live.current.settings) : s;
+    live.current.settings = next;
+    setSettings(next);
+    saveSettings(next);
   };
 
   const updateWallet = (w: Wallet) => {
