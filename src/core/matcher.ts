@@ -679,6 +679,32 @@ function codeClash(refText: string, title: string): string | undefined {
     const r = mine.find((x) => x.slice(0, 3) === t.slice(0, 3));
     if (r && (nums(r) !== nums(t) || ac)) return t;
   }
+  // A large appliance has one model code; two listings with unrelated codes ("MJEN326SFW" vs "MC3286BLU",
+  // "US-Q18DNXE" vs "AS-Q19XNXE") are two models.
+  if (BIG_APPLIANCE.test(refText) && BIG_APPLIANCE.test(title) && !theirs.some((t) => mine.some((r) => r.slice(0, 3) === t.slice(0, 3)))) return theirs[0];
+  return undefined;
+}
+const BIG_APPLIANCE = /\b(?:refrigerator|fridge|washing machine|front load|top load|split ac|window ac|\d(?:\.\d)?\s*ton|microwave|dishwasher|chimney|geyser|water heater)\b/i;
+
+/** Model names the code rules miss: "Nothing Phone (3)" vs "Phone (4a)", "SERENA SXN 7012" vs "SERENA MBN 7012K", LG OLED "C5" vs "(G6)". */
+function modelNameClash(ref: Reference, title: string): string | undefined {
+  const r = ref.text.toLowerCase();
+  const t = title.toLowerCase();
+  const paren = (x: string) => x.match(/\bphone\s*\(\s*(\d{1,2}[a-z]?)\s*\)/)?.[1];
+  const [pm, pt] = [paren(r), paren(t)];
+  if (pm && pt && pm !== pt) return `phone (${pt})`;
+  if (BIG_APPLIANCE.test(r)) {
+    // IFB's "SXN 8012K": the letters and the number both name the model.
+    const series = (x: string) => [...x.matchAll(/\b([a-z]{3})\s+(\d{4})[a-z]{0,2}\b/g)].map((m) => `${m[1]} ${m[2]}`);
+    const [sm, st] = [series(r), series(t)];
+    if (sm.length && st.length && !st.some((x) => sm.includes(x))) return st[0].split(' ')[0];
+  }
+  if (ref.mode === 'product' && ref.cats.includes('electronics')) {
+    // "C5", "G6", "M3": a letter and a digit naming the model; CPUs ("i5") and Bluetooth ("v5") aside.
+    const short = (x: string) => tokens(x).filter((w) => /^[a-hj-uw-z]\d{1,2}$/.test(w));
+    const [sm, st] = [short(r), short(t)];
+    if (sm.length && st.length && !st.some((w) => sm.includes(w))) return st[0];
+  }
   return undefined;
 }
 
@@ -709,6 +735,9 @@ function sugarFreeClash(refText: string, title: string): string | undefined {
   const sf = /\b(?:sugar[\s-]*free|zero\s+sugar|diabetic)\b/i;
   if (sf.test(refText) && !sf.test(title)) return 'with sugar';
   // "Amul Sugar Free Dark Chocolate" for "amul dark chocolate": the sugar-free line is its own product.
+  // "Vicks Vaporub Xtra Strong" is its own product next to the plain one.
+  const strong = /\b(?:e?xtra|maximum|max)\s+strong(?:th)?\b/i;
+  if (strong.test(refText) !== strong.test(title)) return strong.test(title) ? 'extra strong' : 'not extra strong';
   // Medicines often just say they are sugar free ("Digene … Sugar Free | Antacid Gel").
   if (sf.test(title) && !sf.test(refText) && !/\b(?:sugar|sweetener|stevia)\b/i.test(refText) && !/\b(?:syrup|suspension|gel|tablets?|lozenges?|antacid)\b/i.test(title)) return 'sugar free';
   return undefined;
@@ -791,7 +820,7 @@ function letterSuffix(refText: string, refP: Prepared, titleNorm: string): strin
 
 // Flavours: a search that names one ("pringles original", "lays classic salted") wants that one.
 const FLAVOURS = new Set(
-  'original classic plain salted pizza barbeque barbecue bbq cheese cheddar sour cream onion masala peri chilli chili tomato pepper mint chocolate vanilla strawberry mango orange lemon lime butterscotch caramel elaichi kesar pista badam almond almonds hazelnut cola guava litchi lychee pineapple grape banana jalapeno tangy spicy honey ginger garlic jeera pudina unflavoured unflavored'.split(' '),
+  'original classic plain salted pizza barbeque barbecue bbq cheese cheddar sour cream onion masala peri chilli chili tomato pepper mint chocolate vanilla strawberry mango orange lemon lime butterscotch caramel elaichi kesar pista badam almond almonds hazelnut cola guava litchi lychee pineapple grape banana jalapeno tangy spicy honey ginger garlic jeera pudina nimbu regular unflavoured unflavored'.split(' '),
 );
 // Pet food: the meat or fish is the variant ("Whiskas Ocean Fish" isn't the Tuna one).
 const PET_FOOD = /\b(?:cat|dog|pet|kitten|puppy)\s+food\b/i;
@@ -1283,7 +1312,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), inOneClash(ref, title), formMissing(ref, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
@@ -1440,7 +1469,7 @@ const CATEGORY_WORDS: { re: RegExp; cats: Category[]; weak?: true }[] = [
   { cats: ['fashion'], re: /\b(top|cap|bag|ring)\b/i, weak: true },
   {
     cats: ['grocery'],
-    re: /\b(atta|rice|basmati|dal|ghee|sugar|salt|tea|coffee|biscuits?|cookies|chocolates?|maggi|noodles|pasta|snacks?|chips|namkeen|masala|spices?|milk|butter|cheese|paneer|bread|juice|cold drink|honey|jam|ketchup|sauce|cornflakes|oats|muesli|dry fruits|almonds|cashews?|detergent|washing powder|dishwash|toilet cleaner|floor cleaner|cooking oil|sunflower oil|mustard oil|surf|tide|ariel|harpic|dettol|lizol|vim|colgate|pepsodent|aashirvaad|fortune|saffola|amul|britannia|parle|haldiram|kelloggs|nescafe|bru|tata tea|red label|horlicks|bournvita|complan|kissan|sunfeast|cadbury|lays|kurkure|india gate|daawat|mdh|everest|pringles|bingo|frooti|maaza|tang|rasna|nutella|pintola|veeba|funfoods|knorr|chings|yippee|unibic|mcvities|ferrero|kitkat|dairy milk|oreo|bikaji|epigamia|bisleri|kinley|thums up|sprite|coca cola|pepsi|red bull|paper boat|tropicana|catch|badshah|eastern|mother dairy)\b/i,
+    re: /\b(atta|rice|basmati|dal|ghee|sugar|salt|tea|coffee|biscuits?|cookies|chocolates?|maggi|noodles|pasta|snacks?|chips|namkeen|masala|spices?|milk|butter|cheese|paneer|bread|juice|cold drink|honey|jam|ketchup|sauce|cornflakes|oats|muesli|dry fruits|almonds|cashews?|detergent|washing powder|dishwash|toilet cleaner|floor cleaner|cooking oil|sunflower oil|mustard oil|surf|tide|ariel|harpic|dettol|lizol|vim|colgate|pepsodent|aashirvaad|fortune|saffola|amul|britannia|parle|haldiram|kelloggs|nescafe|bru|tata tea|red label|horlicks|bournvita|complan|kissan|sunfeast|cadbury|lays|kurkure|india gate|daawat|mdh|everest|pringles|bingo|frooti|maaza|tang|rasna|nutella|pintola|veeba|funfoods|knorr|chings|yippee|unibic|mcvities|ferrero|kitkat|dairy milk|oreo|bikaji|epigamia|bisleri|kinley|thums up|sprite|coca cola|pepsi|red bull|paper boat|tropicana|catch|badshah|eastern|mother dairy|glucon-?d|electral|enerzal|dates)\b/i,
   },
   { cats: ['grocery', 'beauty'], re: /\b(oil)\b/i, weak: true },
   {
