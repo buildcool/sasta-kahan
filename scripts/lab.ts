@@ -31,7 +31,9 @@ const outDir = arg('out') ?? 'lab-out';
 const shard = arg('shard'); // "i/n": this runner takes sites i, i+n, …
 
 interface Job {
-  mode: 'query' | 'product';
+  /** probe: just fetch the URLs in `input` (one per line, "{q}" filled from `probeQuery`) and keep the raw answers. */
+  mode: 'query' | 'product' | 'probe';
+  probeQuery?: string;
   input: string;
   sites?: string[];
   allSites?: boolean;
@@ -191,8 +193,32 @@ async function runSite(site: SiteConfig) {
   }
 }
 
-console.log(`lab: ${inputs.length} inputs × ${sites.length} sites (${sites.map((s) => s.id).join(', ')})`);
-await Promise.all(sites.map(runSite));
+async function probe() {
+  const net = makeNet(() => {});
+  const [si, sn] = (shard ?? '0/1').split('/').map(Number);
+  for (let i = 0; i < inputs.length; i++) {
+    if (i % sn !== si) continue;
+    const [url, ...hdr] = inputs[i].text.split(' ');
+    const full = url.replace(/\{q\}/g, encodeURIComponent(job.probeQuery ?? 'boat airdopes 141'));
+    const headers = Object.fromEntries(hdr.filter((h) => h.includes(':')).map((h) => [h.slice(0, h.indexOf(':')), h.slice(h.indexOf(':') + 1)]));
+    const t0 = Date.now();
+    const r = await net.fetch({ url: full, method: 'GET', headers });
+    const isJson = /^\s*[[{]/.test(r.body);
+    const raw = `raw/probe-${i}.${isJson ? 'json' : 'html'}.gz`;
+    writeFileSync(`${outDir}/${raw}`, gzipSync(r.body.slice(0, 3_000_000)));
+    const title = r.body.match(/<title[^>]*>([^<]{0,120})/i)?.[1]?.trim();
+    appendFileSync(resultsFile, JSON.stringify({ i, url: full, http: r.status, bytes: r.body.length, ms: Date.now() - t0, title, raw }) + '\n');
+    await sleep(delay);
+  }
+}
+
+if (job.mode === 'probe') {
+  console.log(`probe: ${inputs.length} urls`);
+  await probe();
+} else {
+  console.log(`lab: ${inputs.length} inputs × ${sites.length} sites (${sites.map((s) => s.id).join(', ')})`);
+  await Promise.all(sites.map(runSite));
+}
 
 const summary = ['| Site | ' + 'results |', '|---|---|', ...[...stats].map(([id, st]) => `| ${id} | ${Object.entries(st).map(([k, v]) => `${k}: ${v}`).join(', ')} |`)].join('\n');
 console.log(summary);

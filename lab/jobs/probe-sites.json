@@ -1,0 +1,1 @@
+{ "mode": "probe", "input": "lab/queries/probe-sites.txt", "probeQuery": "boat airdopes 141", "delayMs": 1500 }
