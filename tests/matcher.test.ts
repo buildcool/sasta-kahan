@@ -348,5 +348,10 @@ describe('run 10: brands, supplies and appliances', () => {
     ['becosules', "Becosules Capsule 20's", 'exact'],
     ['neurobion forte', 'Neurobion Forte RF Injection 2ml', 'similar'],
     ['redmi pad 2', 'Redmi Pad 2 Wi-Fi+4G Android Tablet (11 Inch, 4GB RAM, 128GB ROM, Sky Blue)', 'exact'],
+    ['havells ceiling fan 1200 mm', 'Reo by Havells Vaayu with 2 Year Warranty Energy Saving 1200 mm Ceiling Fan, 1 Star', 'exact'],
+    ['racold geyser 15 l', 'Racold BUONO NXG 15V 2KW WH 15 L Storage Water Geyser | 5 Star BEE Energy Rating', 'exact'],
+    ['orient electric fan', 'Orient Electric Orient Glint Fan Heater 2000 W', 'different'],
+    ['philips one blade', 'PHILIPS OneBlade Intimate Trimmer for Woman', 'similar'],
+    ['amul ghee 1 l', 'Amul Cow Ghee 1 L', 'similar'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });

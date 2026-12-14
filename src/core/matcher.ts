@@ -465,6 +465,12 @@ const ramOf = (title: string) => title.toLowerCase().match(/(\d+)\s*gb\s*(?:ram|
 // A part number ("SDCZ48", "MLY33HN", "UA43U8100F"): at least 6 characters with 2+ letters and 2+ digits.
 const PART_NUMBER = /^(?=(?:[^a-z]*[a-z]){2})(?=(?:\D*\d){2})[a-z0-9]{6,}$/;
 
+/** Home appliances and kitchenware: "havells ceiling fan 1200 mm" is any Havells ceiling fan of that size. */
+const APPLIANCE_NOUN =
+  /\b(?:fan|geyser|water heater|kettle|iron|pressure cooker|cooker|mixer|grinder|juicer|purifier|cooler|chimney|gas stove|stove|water bottle|bottle|lunch box|tiffin|flask|tawa|kadai|kadhai|frying pan|bulb|batten|ac|air conditioner|refrigerator|fridge|washing machine|air ?fryer|induction|cooktop|toaster|otg|vacuum cleaner|dinner set)\b/;
+const applianceSearch = (ref: Reference) =>
+  APPLIANCE_NOUN.test(normalize(ref.text)) && !ref.cats.some((c) => c === 'beauty' || c === 'grocery' || c === 'fashion');
+
 function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
   const name = prepare(namePart(title));
   const refName = prepare(namePart(ref.text));
@@ -474,6 +480,15 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
   const lastHit = hits.lastIndexOf(true);
   const out: string[] = [];
   let ended = false;
+  // The listing's head must name the same appliance ("Car Cleaning Kit with Mini Vacuum" isn't a vacuum cleaner).
+  const noun = normalize(ref.text).match(APPLIANCE_NOUN)?.[0];
+  const brandOnly =
+    ref.mode === 'query' &&
+    !!noun &&
+    applianceSearch(ref) &&
+    new RegExp(`\\b(?:${/geyser|water heater/.test(noun) ? 'geyser|water heater' : noun})`).test(normalize(title)) &&
+    !COMBO_WORD.test(title) &&
+    refName.list.filter((w) => !GENERIC.has(w) && !COLORS.has(w) && !isSizeToken(w) && !/^\d/.test(w)).length <= 1;
   name.list.forEach((t, i) => {
     if (firstHit < 0 || i < firstHit || ended) return;
     if (isVariant(t, ref) && !hits[i]) {
@@ -501,6 +516,8 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
     // Covered by the reference, also as part of a joined word ("airdopes141") or the other way round.
     if (hitIn(t, refP, name.list[i + 1]) || (i > 0 && refP.set.has(name.list[i - 1] + t))) return;
     if (ref.mode === 'query' && !isVariant(t, ref) && !isModelToken(t) && refName.list.length <= 2) return;
+    // "havells ceiling fan 1200 mm": a brand and an appliance type; any of its lines and models fits.
+    if (brandOnly && !isVariant(t, ref)) return;
     out.push(t);
   });
   return out;
@@ -677,6 +694,8 @@ const TYPE_GROUPS: [string, RegExp][] = [
   ['pressurecooker', /\bpressure cookers?\b/],
   ['airfryer', /\bairfryers?\b/],
   ['kettle', /\bkettles?\b/],
+  ['fan', /\bfans?\b(?!\s+heaters?)/],
+  ['roomheater', /\b(?:fan|room|oil filled|halogen|quartz|blower|convector)\s+heaters?\b/],
   ['mixer', /\b(?:mixer|grinder|blender|juicer)s?\b/],
   ['refrigerator', /\b(?:refrigerators?|fridge)\b/],
   ['washer', /\bwashing machines?\b/],
