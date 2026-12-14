@@ -253,3 +253,14 @@ describe('baby, stationery and bike oil wording', () => {
     ['maggi masala noodles 12 pack', 'MAGGI 2-Minute Masala Instant Noodles, 70g (Pack of 4)', 'size'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
+
+describe('kits and cases that are the product', () => {
+  const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
+  it.each([
+    ['bosch gsb 500 re', 'Bosch GSB 500 RE Professional Impact Drill Kit', 'similar'],
+    ['lakme absolute foundation', 'Lakme Absolute Skin Care Kit Foundation + Primer', 'different'],
+    ['play doh 10 pack', 'Play-Doh Modeling Compound 10-Pack Case of Colors', 'similar'],
+    ['iphone 15', 'Spigen case of iPhone 15', 'different'],
+    ['fevicol mr 50 g', 'Fevicol MR White Adhesive Glue 50g', 'exact'],
+  ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
+});

@@ -263,7 +263,7 @@ const GENERIC = new Set(
     'biscuits biscuit cookies noodles chocolate coffee tea rice atta flour ghee butter milk salt sugar honey juice drink ketchup sauce ' +
     'jeans shirt shirts tshirt tee shoes shoe running walking sports sneakers sneaker casual formal cotton regular fit slim mid rise ' +
     'original genuine latest edition model series version with without combo pack charger cable ' +
-    'dog cat food dry wet diaper diapers nappy nappies size ball engine synthetic api 4t scientific calculator non programmable ' +
+    'dog cat food dry wet diaper diapers nappy nappies size ball engine synthetic api 4t scientific calculator non programmable adhesive glue wall paint edible ' +
     'trolley bag luggage suitcase check cabin hard soft sided shell medium large small polypropylene polycarbonate ' +
     'gb ram rom storage expandable memory ssd console noise cancelling over ear in one gps ' +
     'razor shaving trimmer beard cordless rechargeable purifying pasteurised pasteurized refined iodised iodized evaporated shudh chakki ' +
@@ -401,6 +401,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     // A bag search: "Trolley Bag", "Satchel Bag with Detachable Sling Strap" are the bag itself.
     if (/^(?:bags?|straps?|pouch|sleeve)$/.test(m[0]) && /\b(?:bags?|handbags?|backpacks?|suitcases?|trolley|luggage|wallets?|sling|tote|satchel|duffel)\b/.test(refNorm)) continue;
     if (/^cables?$/.test(m[0]) && /^cables?\s+broadband\b/.test(main.slice(m.index))) continue; // a router's connection type
+    if (/^cases?$/.test(m[0]) && /^case\s+of\s+(?:\d+|colou?rs)\b/.test(main.slice(m.index))) continue; // "10-Pack Case of Colors" is how it's sold
     return true;
   }
   return false;
@@ -661,7 +662,9 @@ function isCombo(refText: string, title: string): boolean {
   if (/\b2\s*-?\s*in\s*-?\s*1\b|\b2in1\b/i.test(head)) return false; // "2-in-1 Shampoo & Conditioner" is one bottle
   // "Combo Pack of 2 … Shampoo", "Star Combo - Lay's … (Pack of 2)": more of the same thing, a size question.
   const multipack = /\b(?:pack|combo|set)\s+of\s+\d|\b\d+\s*(?:x|pcs|pieces|units)\b/i.test(head) && !/[+&]/.test(head);
-  if (COMBO_WORD.test(head) && !COMBO_WORD.test(refText) && !multipack) return true;
+  // A drill or tool kit is one product: the tool with its bits.
+  const toolKit = /\b(?:drill|tool|tools|repair|screwdriver|socket|bits?|first aid|cricket|starter|cleaning|lens|building|soldering)\s+kit\b/i;
+  if (COMBO_WORD.test(head.replace(toolKit, ' ')) && !COMBO_WORD.test(refText) && !multipack) return true;
   if (ASSORTED.test(head) && !ASSORTED.test(refText)) return true;
   const parts = head.split(/\s*[,(]\s*/)[0].split(/\s*[+&]\s*/);
   if (parts.length >= 2 && parts.filter((p) => SIZED_PART.test(p.replace(/\b(?:pack|set) of \d+\b/i, ''))).length >= 2 && !/[+&]/.test(refText)) return true;
