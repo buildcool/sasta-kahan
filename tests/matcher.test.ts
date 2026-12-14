@@ -282,3 +282,23 @@ describe('baby products', () => {
     ['johnsons shampoo', "Johnson's Baby Shampoo 200 ml", 'similar'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
+
+describe('run 10: brands, supplies and appliances', () => {
+  const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
+  it.each([
+    ['boost 500 g', 'MOIZ XL HYDRO BOOST Cream 500gm', 'different'],
+    ['boost 500 g', 'Baidyanath Asli Ayurved Chyawanprash Special Pack 500 Gm | Immunity Booster, 500g', 'different'],
+    ['boost 500 g', 'Boost Nutrition Drink, 500 g', 'exact'],
+    ['rasna', 'Jiva Ayurveda Rasna Saptak Kwath 150 gm', 'different'],
+    ['accu-chek instant glucometer', 'Accu-Chek Instant | 25 Test Strips, 25 Glucometer Test Strips(s)', 'different'],
+    ['accu-chek instant glucometer', 'Accu-Chek Instant Glucometer with Free 10 Test Strips', 'exact'],
+    ['canon pg 47 cartridge', 'Canon PG-47 Ink Cartridge, Black', 'exact'],
+    ['dyson v8', 'Dyson V8 Absolute Cord-Free Vacuum Cleaner, Yellow/Nickel', 'exact'],
+    ['atomberg renesa ceiling fan', 'atomberg Renesa 5 Star 1200mm 3 Blade BLDC Motor Smart Ceiling Fan with Remote', 'exact'],
+    ['hp smart tank 580', 'HP Smart Tank 580 AIO Wi-Fi Colour Wireless Solid Ink Printers with 1 Extra Black Ink Bottle', 'exact'],
+    ['playstation 5 digital edition', 'SONY PlayStation 5 825GB SSD Digital Edition Slim Gaming Console (White)', 'similar'],
+    ['gillette mach3 razor', 'GILLETTE Mach 3 Manual Shaving Razor Blades Cartridge', 'different'],
+    ['oneplus pad go', 'ONEPLUS Pad Go 2 Wi-Fi Android Tablet (12.1 Inch, 8GB RAM)', 'similar'],
+    ['whirlpool 7 kg top load', 'Whirlpool 7 kg Top Load, 6th Sense technology, 8 Wash Program', 'exact'],
+  ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
+});
