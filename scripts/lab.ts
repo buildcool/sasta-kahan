@@ -175,6 +175,7 @@ async function runSite(site: SiteConfig) {
       i: i + (job.offset ?? 0),
       site: site.id,
       input: text,
+      mode: job.mode,
       from,
       query,
       http: last?.status,

@@ -1,11 +1,13 @@
 // Re-score saved lab listings with the current matcher: what would the app pick now?
-// Usage: node scripts/lab-rescore.ts <dir from lab-fetch.ts> [--site=id] [--all]
+// Usage: node scripts/lab-rescore.ts <dir from lab-fetch.ts> [--site=id] [--all] [--product]
+// (--product: rows from a product-mode job, for runs from before rows recorded their mode)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { makeReference, pickBest, scoreListings } from '../src/core/matcher.ts';
 
 const dir = process.argv[2];
 const siteArg = process.argv.find((a) => a.startsWith('--site='))?.slice(7);
 const all = process.argv.includes('--all');
+const productArg = process.argv.includes('--product');
 const rows = readdirSync(dir)
   .filter((d) => existsSync(`${dir}/${d}/results.jsonl`))
   .flatMap((d) => readFileSync(`${dir}/${d}/results.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l)))
@@ -13,7 +15,7 @@ const rows = readdirSync(dir)
   .sort((a, b) => a.i - b.i || a.site.localeCompare(b.site));
 let changed = 0;
 for (const r of rows) {
-  const ref = makeReference(r.input, r.mode === 'product' ? 'product' : 'query');
+  const ref = makeReference(r.input, r.mode === 'product' || productArg ? 'product' : 'query');
   const scored = scoreListings(ref, r.listings.map((l: any) => ({ ...l, url: l.url ?? '' })));
   const best = pickBest(scored);
   const was = r.best ? `${r.best.match} ${r.best.title}` : 'none';

@@ -508,8 +508,11 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // Recall: how much of the reference does the listing contain?
   let hit = 0;
   let total = 0;
+  // Product mode: when the listing has the product's part number ("WH1000XM5"), the generic words of the
+  // name ("Wireless Noise Cancelling Headphones") are just how each site describes it.
+  const partFound = !!need && refName.some((t) => isPartNumber(t) && (tp.set.has(t) || tp.joins.has(t)));
   rt.forEach((t, i) => {
-    const w = weight(t, i) * (need && !need.has(t) ? 0.1 : 1);
+    const w = weight(t, i) * (need && !need.has(t) ? 0.1 : partFound && GENERIC.has(t) ? 0.2 : 1);
     total += w;
     if (hitIn(t, tp, rt[i + 1]) || (i > 0 && tp.set.has(rt[i - 1] + t))) {
       hit += w;
