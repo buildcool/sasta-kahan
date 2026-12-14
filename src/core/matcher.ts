@@ -49,6 +49,8 @@ export function normalize(s: string): string {
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
     .replace(/\bspf\s*(\d+)\s*\+/g, 'spf$1') // "SPF 50+" is SPF 50, not a Plus model
+    .replace(/\b([45])g\s*\+/g, '$1g') // "GT 30 Pro 5G+": the network, not a Plus model
+    .replace(/\bno\s+gas\b/g, 'nogas').replace(/\bnon[\s-]+foaming\b/g, 'nonfoaming')
     .replace(/\blong[\s-]*lasting\b/g, 'longlasting')
     .replace(/\b2[\s-]*min(?:ute)?s?\b/g, ' ') // Maggi's "2-Minute" is a slogan, not a model
     .replace(/\bblack\s+tea\b/g, 'tea') // plain tea is black tea ("Tata Tea Gold … Black Tea Pouch")
@@ -300,7 +302,7 @@ const GENERIC = new Set(
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
     'typec fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
-    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins travel weight rust diameter ghz multifunction arm numbers capacity balanced inear ' +
+    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins travel weight rust diameter ghz multifunction arm numbers capacity balanced inear nogas nonfoaming acid port ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -509,6 +511,8 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
   const lastHit = hits.lastIndexOf(true);
   const out: string[] = [];
   let ended = false;
+  // "CMF by Nothing", "Diwas by Manyavar", "Interio by Godrej": the parent brand, not a variant.
+  const byBrand = new Set([...title.toLowerCase().matchAll(/\bby\s+([a-z][a-z0-9]*)/g)].map((m) => m[1]));
   // The listing's head must name the same appliance ("Car Cleaning Kit with Mini Vacuum" isn't a vacuum cleaner).
   const noun = normalize(ref.text).match(APPLIANCE_NOUN)?.[0];
   const brandOnly =
@@ -520,6 +524,7 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
     refName.list.filter((w) => !GENERIC.has(w) && !COLORS.has(w) && !isSizeToken(w) && !/^\d/.test(w) && !noun.split(' ').includes(w)).length <= 1;
   name.list.forEach((t, i) => {
     if (firstHit < 0 || i < firstHit || ended) return;
+    if (byBrand.has(t) && !hits[i]) return;
     if (isVariant(t, ref) && !hits[i]) {
       // A part number already names the exact model: "WH-1000XM5 … Noise Cancelling" is just a description.
       if (t === 'anc' && refP.list.some((w) => isPartNumber(w) && hitIn(w, name))) return;
