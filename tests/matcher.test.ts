@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { condenseTitle, detectCategories, extractQuantity, makeReference, normalize, pickBest, score, scoreListings, unitPrice } from '../src/core/matcher.ts';
+import { condenseTitle, detectCategories, extractQuantity, label, makeReference, normalize, pickBest, score, scoreListings, unitPrice } from '../src/core/matcher.ts';
 import type { Listing } from '../src/core/types.ts';
 
 const match = (query: string, title: string, mode: 'query' | 'product' = 'query') => scoreListings(makeReference(query, mode), [{ site: 's', title, price: 100, url: 'u' }])[0];
@@ -363,4 +363,20 @@ describe('run 10: brands, supplies and appliances', () => {
     ['listerine cool mint', 'Listerine Coolmint Mouthwash 250 ml', 'exact'],
     ['dabur chyawanprash 500 g', 'Dabur Chyawanprash Awaleha 500 gm', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
+});
+
+describe('run 13: shared products', () => {
+  const lab = (ref: string, title: string) => {
+    const r = makeReference(ref, 'product');
+    const s = match(ref, title, 'product');
+    return label(r, s.score, s.why);
+  };
+  it.each([
+    ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
+    ['ADIDAS Men Ultraboost 5 Running Shoes', 'adidas Women White ULTRABOOST 5 Running Shoes', 'similar'],
+    ['Skechers ARCH FIT - TAKAR Sneakers For Men, Black , 7', 'SKECHERS Arch Fit - Brightest Day Sandals', 'different'],
+    ['Axe Dark Temptation 3 In 1 Body, Face & Hair Wash For Men', "AXE Dark Temptation Men's Deodorant, 150ml", 'different'],
+    ['Pigeon 1.5 Litres Electric Hot Kettle', 'Pigeon Kettle+Water Bottle Electric Kettle with Bottle, 1.5 L, Silver', 'different'],
+    ['Pigeon 1.5 Litres Electric Hot Kettle', 'Pigeon Favourite Electric Kettle, 1.5 L, Silver, Black', 'similar'],
+  ])('%s ← %s', (ref, title, want) => expect(lab(ref, title)).toBe(want));
 });

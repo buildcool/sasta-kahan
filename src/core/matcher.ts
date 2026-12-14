@@ -528,6 +528,19 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
   return out;
 }
 
+const MALE = /\b(?:men|man|mens|male|gents|boys?)\b/;
+const FEMALE = /\b(?:women|woman|womens|female|ladies|girls?)\b/;
+/** "Skechers Women Go Walk 6" isn't the men's shoe: a listing only for the other sex is another product. */
+function genderClash(refText: string, title: string): string | undefined {
+  const r = refText.toLowerCase().replace(/['’]s\b/g, 's');
+  const t = title.toLowerCase().replace(/['’]s\b/g, 's');
+  if (/\bunisex\b/.test(t) || /\bunisex\b/.test(r)) return undefined;
+  const rm = MALE.test(r), rf = FEMALE.test(r), tm = MALE.test(t), tf = FEMALE.test(t);
+  if (rm && !rf && tf && !tm) return 'women';
+  if (rf && !rm && tm && !tf) return 'men';
+  return undefined;
+}
+
 /** A variant word right after the reference's words, anywhere in the title: "Phone (2a) Plus", "Galaxy S24 FE". */
 function variantAfter(ref: Reference, refP: Prepared, title: Prepared): string | undefined {
   for (let i = 0; i < title.list.length; i++) {
@@ -677,7 +690,7 @@ const TYPE_GROUPS: [string, RegExp][] = [
   ['soap', /\b(?:soaps?|(?:bathing|beauty|serum|cream|moisturising) bars?)\b/], // Dove "Serum Bar" is a soap
   ['facewash', /\b(?:face ?wash(?:es)?|cleansers?|facewash)\b/],
   ['handwash', /\bhand ?wash\b/],
-  ['bodywash', /\b(?:body ?wash|shower gel)\b/],
+  ['bodywash', /\b(?:body ?wash|shower gel)\b|\bbody\b.{0,24}\bhair wash\b/], // "3 In 1 Body, Face & Hair Wash"
   ['lotion', /\b(?:lotions?|body milk|moisturiser)\b/],
   ['cream', /\b(?:creams?|moisturiser)\b/],
   ['serum', /\bserums?\b/],
@@ -721,6 +734,10 @@ const TYPE_GROUPS: [string, RegExp][] = [
   ['shuttle', /\bshuttle(?:cock)?s?\b/],
   ['tent', /\btents?\b/],
   ['sleepingbag', /\bsleeping bags?\b/],
+  // Footwear: sneakers aren't sandals or slides.
+  ['shoe', /\b(?:shoes?|sneakers?|trainers?|boots?|loafers?)\b/],
+  ['sandal', /\b(?:sandals?|floaters?)\b/],
+  ['slipper', /\b(?:slippers?|flipflops|slides?|clogs?)\b/],
 ];
 function typesOf(text: string): Set<string> {
   const t = normalize(text);
@@ -736,7 +753,9 @@ const DOMINANT: [RegExp, string, RegExp?][] = [
   [/\b(?:fixer|fixing|setting) sprays?\b|\bmakeup fixer\b/, 'fixer'],
 ];
 function otherType(refText: string, title: string): boolean {
-  const theirs = typesOf(namePart(title));
+  let theirs = typesOf(namePart(title));
+  // "Skechers Arch Fit - Brightest Day Sandals": the type can come after the dash.
+  if (!theirs.size) theirs = typesOf(title.split(/\s*[,(\[|]\s*/)[0]);
   const mine = typesOf(refText);
   if (!theirs.size) return false;
   const head = normalize(namePart(title));
@@ -762,6 +781,9 @@ function isCombo(refText: string, title: string): boolean {
   if (ASSORTED.test(head) && !ASSORTED.test(refText)) return true;
   // "Racquet & Smart Machine + 45ml Refill" for "mortein refill": the refill comes with the device.
   if (/\brefills?\b/i.test(refText) && /\b(?:machine|racquet|bat|device)\b/i.test(head) && !/\b(?:machine|racquet|bat|device)\b/i.test(refText)) return true;
+  // "Pigeon Kettle+Water Bottle Electric Kettle": another product thrown in.
+  const plus = head.match(/\+\s*((?:[a-z]+\s+){0,2}(?:bottles?|mugs?|cups?|tumblers?|flasks?|bags?|pouch|jars?|bowls?|glass(?:es)?|towels?|combs?|mirrors?|wallets?|belts?|caps?|socks|kettles?))\b/i);
+  if (plus && !new RegExp(`\\b${plus[1].split(/\s+/).pop()!.replace(/e?s$/, '')}`, 'i').test(refText)) return true;
   const parts = head.split(/\s*[,(]\s*/)[0].split(/\s*[+&]\s*/);
   if (parts.length >= 2 && parts.filter((p) => SIZED_PART.test(p.replace(/\b(?:pack|set) of \d+\b/i, ''))).length >= 2 && !/[+&]/.test(refText)) return true;
   const mine = typesOf(refText);
@@ -937,6 +959,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   }
   const gen = ref.mode === 'query' && ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? generationAfter(rt, title) : undefined;
   if (gen && !extra.includes(gen)) extra.push(gen);
+  const sex = genderClash(ref.text, title);
+  if (sex && !extra.includes(sex)) extra.push(sex);
   const nappy = diaperClash(ref.text, title);
   if (nappy) extra.push(nappy);
   // Refurbished / renewed units and combos or bundles are other offers than the product itself.
