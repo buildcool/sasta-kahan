@@ -434,7 +434,8 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     // Beauty / grocery: "bottle", "refill", "pouch" describe packaging, not an accessory.
     if (/^(bottle|refills?|pouch|ink|skins?)$/.test(m[0]) && (!ref.cats.includes('electronics') || ref.cats.includes('beauty') || ref.cats.includes('grocery'))) continue; // "Garnier Skin Naturals"
     if (m[0] === 'bottle' && /\b(?:ink|toner)\b/.test(refNorm)) continue; // "Epson 003 … Ink Bottle" for "epson 003 ink"
-    if (/^guards?$/.test(m[0]) && !ref.cats.includes('electronics')) continue; // "Domex Fresh Guard" is a toilet cleaner
+    if (/^guards?$/.test(m[0]) && !ref.cats.includes('electronics')) continue;
+    if (/^whistles?$/.test(m[0]) && !/\bcookers?\b/.test(refNorm)) continue; // "PIC 20.0 Whistle … Induction Cooktop": a feature // "Domex Fresh Guard" is a toilet cleaner
     // A bag search: "Trolley Bag", "Satchel Bag with Detachable Sling Strap" are the bag itself.
     if (/^(?:bags?|straps?|pouch|sleeve)$/.test(m[0]) && /\b(?:bags?|handbags?|backpacks?|suitcases?|trolley|luggage|wallets?|sling|tote|satchel|duffel)\b/.test(refNorm)) continue;
     if (/^cables?$/.test(m[0]) && /^cables?\s+broadband\b/.test(main.slice(m.index))) continue; // a router's connection type
