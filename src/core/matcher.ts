@@ -41,6 +41,9 @@ export function normalize(s: string): string {
     .replace(/(\d)\s*%/g, '$1pct') // 10% → 10pct
     .replace(/\b([a-z]{3,})\/[a-z]{3,}\b/g, '$1') // BigBasket's bilingual names: "Atta/Godihittu", "Ghee/Tuppa"
     .replace(/\bhigh\s+protein\b/g, 'highprotein')
+    .replace(/\bmicro\s?sd(?:xc|hc)?\b/g, 'microsd') // microSDXC, Micro SD
+    .replace(/\b(?:class\s?\d+|uhs\s?-?\s?i{1,3})\b/g, ' ') // memory card speed classes
+    .replace(/\b(?:up\s?to\s+)?\d+(?:\.\d+)?\s*(?:mb|gb)\s*(?:\/\s*s(?:ec)?|ps)\b/g, ' ') // "100 MB/s": a speed, not a model number
     .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1') // "Air" here isn't the MacBook Air variant
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
@@ -254,14 +257,14 @@ const GENERIC = new Set(
     'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition ' +
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
-    'fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable ' +
+    'fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
 
 // Words that only describe (never name a product type): a listing may leave them out.
 const DESCRIBE = new Set(
-  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable'.split(' '),
+  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp'.split(' '),
 );
 
 // Colours never make a different product here (they rarely change the price).
@@ -532,7 +535,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // The first word is usually the brand: another brand's serum isn't "similar" to this one.
   if (rt.length >= 2 && missing[0] === rt[0]) s = Math.min(s, 0.5);
   // The brand only in a shade or flavour name ("Matte Lipstick - Sugar Kisses" for "sugar matte lipstick").
-  else if (ref.mode === 'query' && rt.length >= 2 && !BRANDLESS.test(ref.text) && !COVER_SEARCH.test(ref.text) && brandOutsideName(rt[0], title)) s = Math.min(s, 0.5);
+  else if (ref.mode === 'query' && rt.length >= 2 && !BRANDLESS.test(ref.text) && !COVER_SEARCH.test(ref.text) && !titleNorm.includes(`${rt[0]} ${rt[1]}`) && brandOutsideName(rt[0], title)) s = Math.min(s, 0.5);
   // "Wall Charger … Compatible for Samsung": the brand is only who it fits.
   else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}\\b`).test(titleNorm)) s = Math.min(s, 0.5);
 
