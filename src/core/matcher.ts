@@ -129,7 +129,7 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
     }
     if (value > 0) found.push({ value: Math.round(value * 100) / 100, unit });
   }
-  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels)\)?|strip of (\d+)|combo of (\d+)|buy (?:1|one) get (?:1|one)/);
+  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels)\)?|strip of (\d+)|\b(\d+)\s*['’]s\b|combo of (\d+)|buy (?:1|one) get (?:1|one)/);
   let pack = 1;
   if (packM) pack = /buy (1|one) get/.test(packM[0]) ? 2 : parseInt(packM.slice(1).find(Boolean) ?? '1', 10);
   if (!(pack >= 1 && pack <= 200)) pack = 1;

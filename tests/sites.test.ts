@@ -193,3 +193,19 @@ describe('Brand stores (Shopify search suggest)', () => {
     expect(siteWanted(site('amazon'), q('the derma co sunscreen'))).toBe(true);
   });
 });
+
+describe('Netmeds (Dec 2026)', () => {
+  const { status, listings } = parseResponse(site('netmeds'), fixture('search-netmeds'), parseHtml);
+  it('reads the selling price and MRP from the page state, without the platform "brand"', () => {
+    expect(status).toBe('ok');
+    const dolo = listings.find((l) => /^Dolo 650/.test(l.title))!;
+    expect(dolo.price).toBe(25.18);
+    expect(dolo.mrp).toBe(32.28);
+    expect(dolo.url).toBe('https://www.netmeds.com/product/dolo-650-tablet-15s-lui1wb-8231049');
+    expect(listings.some((l) => /^Netmeds /.test(l.title))).toBe(false);
+  });
+  it('a strip of 15 here is the same size as PharmEasy\'s "Strip Of 15 Tablets"', async () => {
+    const { extractQuantity, sameQuantity } = await import('../src/core/matcher.ts');
+    expect(sameQuantity(extractQuantity("Dolo 650 Tablet 15's"), extractQuantity('Dolo 650Mg Strip Of 15 Tablets'))).toBe(true);
+  });
+});

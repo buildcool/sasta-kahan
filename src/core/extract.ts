@@ -269,7 +269,9 @@ export function findProducts(root: unknown, site: SiteConfig): Listing[] {
       const mrp = scaled(pickPrice(o, mrpKeys));
       const brandRaw = site.json?.brand ? pick(o, site.json.brand) : o.brand;
       const brand = typeof brandRaw === 'string' ? brandRaw : pickString((brandRaw as Record<string, unknown>) ?? {}, ['name']);
-      let fullTitle = brand && !title.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${title}` : title;
+      // A "brand" that is the store itself (Netmeds' own platform field) isn't the product's brand.
+      const ownBrand = !!brand && brand.toLowerCase() === site.name.toLowerCase();
+      let fullTitle = brand && !ownBrand && !title.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${title}` : title;
       // Some sites keep the pack size in a separate subtitle field ("30 g").
       for (const k of site.json?.extra ?? []) {
         const extra = getPath(o, k);
