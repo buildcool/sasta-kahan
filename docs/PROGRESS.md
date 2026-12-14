@@ -33,6 +33,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (runs 3/7/8/9 review, sports) | 568 (+ `lab-sports.tsv`) | 100 % | 99.4 % | 100 % |
 | 2026-12-14 (run 10 review, 668 new searches) | 618 (+ `lab-run10.tsv`) | 100 % | 99.5 % | 100 % |
 | 2026-12-14 (new categories, offline) | 634 | 100 % | 99.5 % | 100 % |
+| 2026-12-14 (run 10 health / Croma / Reliance review) | 653 | 100 % | 99.5 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -109,6 +110,17 @@ error found in them was fixed; they stay as regression checks.
     - pens ("Ball Pen"), bike oil ("4T … Synthetic Engine Oil"), calculators ("Scientific"), glue, paint,
       fans ("BLDC"), "PIC 20.0" = "PIC 20";
     - a drill or tool kit is one product (not a combo); cooker valves and whistles are spares.
+14. Run 10 shards 0 and 3 (Croma, Reliance, Netmeds, PharmEasy, Amazon) reviewed. Fixed:
+    - one-word brands that are everyday words (boost, rasna, tang, vim, surf…) must open the title:
+      "MOIZ XL Hydro Boost Cream", "… Immunity Booster", "Jiva Ayurveda Rasna Saptak Kwath" are other products;
+    - glucometer test strips / lancets alone are consumables, not the meter;
+    - real products that were read as accessories: "3 Blade … Ceiling Fan", "Cord-Free Vacuum", "PS5 825GB SSD …
+      Console", "PG-47 Ink Cartridge" (for a cartridge search), a printer "with 1 Extra Ink Bottle",
+      "Razor & 8 Cartridges";
+    - "Air Conditioner" = AC, "Blood Pressure" = BP, "2nd Gen" = "2nd Generation"; Wi-Fi, AIO, colour describe;
+    - "OnePlus Pad Go 2" is the next model after "oneplus pad go" (a generation number after an electronics name);
+    - "JioBharat B2 … Locked for Jio Network" is Jio's own phone.
+    Croma's and Reliance's other no-match rows are models they no longer stock (Croma lists current phones only).
 
 Amazon from GitHub's US runners: 104 of 142 searches blocked (run 3), so Amazon is only checked from phones
 (`npm run live` on an Indian connection) and from saved fixtures.
@@ -124,13 +136,12 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Lab run 8 price check: no stale search prices found.
 - [x] A bigger typed run for coverage: run 10 (668 new searches, `typed-2.txt`); shards 1–2 (Flipkart, Ajio,
       Poorvika, Nykaa, Tata CLiQ, Decathlon, brand stores) reviewed by hand, see Done 12.
-- [ ] Run 10 shards 0 and 3 (Amazon, Myntra, Meesho, Croma, Reliance, health sites): review the same way
-      (`node scripts/lab-fetch.ts 49241027016 <dir>`, then `lab-rescore.ts <dir> --all`).
+- [x] Run 10 shards 0 and 3 reviewed (see Done 14). Amazon blocked 489 of 668, Myntra and Meesho all: phone-only.
 - [x] Next coverage run: run 11 (`typed-3.txt`, 616 searches, started) and `typed-4.txt` (357 searches:
       baby, stationery, car and bike, pets, toys, tools, regional grocery) ready as `lab/jobs/typed-4.json`.
 - [ ] Review run 11 (49257159986) the same way; then start typed-4 (`lab/trigger.json`) and review it.
 - [x] Amazon discover shard (run 49203996985): Amazon blocked 140 of 142 searches from the runners, so no seeds; Amazon stays phone-checked.
-- [x] Ajio / Tata CLiQ no-match review (run 10): no missed matches; they mostly don't stock the item. Croma is in shard 3 (pending). Myntra works only from phones (check `npm run live`).
+- [x] Ajio / Tata CLiQ no-match review (run 10): no missed matches; they mostly don't stock the item. Croma: see Done 14. Myntra works only from phones (check `npm run live`).
 - [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
 - [x] `config/sites.json` version 3 (new sites, health category, brand stores): phones pick it up after merge.
       Bump it again with every later sites.json change that should reach installed apps.
