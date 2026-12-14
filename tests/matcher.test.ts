@@ -471,6 +471,9 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 18
+    ['Nike Men Free Metcon 7 Grey Training Shoes', 'Nike Men Free Metcon 7 Grey Training & Gym Shoes', 'exact'],
+    ['Maybelline Colossal Bold Eyeliner', 'Maybelline NY Colossal Bold Eyeliner', 'exact'],
+    ['SUGAR Stroke Of Genius Kohl', 'Sugar Cosmetics Stroke Of Genius Kohl', 'exact'],
     ['Mamaearth Onion Shampoo for Anti Hair Fall & Hair Growth with Onion Oil & Plant Keratin 250ml', 'MAMAEARTH Onion Hair Oil for Hair Regrowth & Hair Fall Control - 250 ml', 'similar'],
     ['CETAPHIL Moisturising Cream', 'Cetaphil Moisturising Lotion For 48-Hour Hydration Restores Moisture Barrier In 1 Week', 'similar'],
     ['Bella Vita Oud White Deo Parfum', 'BELLAVITA White Oud, Long Lasting , Unisex Eau de Parfum  -  20 ml, For Men & Women', 'similar'],
