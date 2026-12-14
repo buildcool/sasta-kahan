@@ -43,7 +43,7 @@ export function normalize(s: string): string {
     .replace(/\bhigh\s+protein\b/g, 'highprotein')
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
-    .replace(/\b([a-z]+\d+[a-z]*)\/\d{2}\b/g, '$1') // HD9252/90, BT3211/15: regional SKU suffix
+    .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
     .replace(/[®™©]/g, ' ')
     .replace(/([a-z0-9])\+(?=\s|$|[^a-z0-9])/g, '$1 plus') // Pro+ → pro plus
@@ -66,10 +66,12 @@ export function normalize(s: string): string {
 }
 
 export function tokens(s: string): string[] {
+  // "Nothing Ear (a)", "nothing ear a": here "a" is the model, not the article.
+  const keepA = /\(\s*a\s*\)/i.test(s) || /\s[aA]$/.test(s.trim());
   return normalize(s)
     .split(' ')
     .map((t) => t.replace(/^\.+|\.+$/g, ''))
-    .filter((t) => t && !STOP.has(t));
+    .filter((t) => t && (!STOP.has(t) || (keepA && t === 'a')));
 }
 
 const SIZE_TOKEN = /^(\d+(?:\.\d+)?)(ml|l|g|kg|gb|tb|cm|inch|ton|pack)$/;
@@ -81,7 +83,8 @@ const isModelToken = (t: string) => /\d/.test(t) && !isSizeToken(t);
 const NETWORK_CONTEXT =
   /\b(phones?|mobile|smartphone|router|dongle|hotspot|sim|lte|volte|tablet|wi-?fi|ram|storage|\d+\s*gb|iphone|galaxy|redmi|oneplus|realme|vivo|oppo|iqoo|poco|moto|motorola|pixel|nokia|lava|infinix|tecno|itel|nothing|narzo|nord|jiofi|jio)\b/i;
 
-export function extractQuantity(title: string): Quantity | undefined {
+/** The size in a title. `prefer`: the unit to read when there are several ("256 GB … 13.6 inch"). */
+export function extractQuantity(title: string, prefer?: Quantity['unit']): Quantity | undefined {
   const networkG = NETWORK_CONTEXT.test(title);
   const found: { value: number; unit: Quantity['unit'] }[] = [];
   const t = title.toLowerCase();
@@ -137,7 +140,9 @@ export function extractQuantity(title: string): Quantity | undefined {
   const mass = found.filter((f) => f.unit === 'ml' || f.unit === 'g');
   const tons = found.filter((f) => f.unit === 'ton');
   let pickQ: { value: number; unit: Quantity['unit'] };
-  if (tons.length) pickQ = tons[0];
+  const preferred = prefer && prefer !== 'pcs' ? found.find((f) => f.unit === prefer) : undefined;
+  if (preferred) pickQ = preferred;
+  else if (tons.length) pickQ = tons[0];
   else if (gb.length) pickQ = gb.sort((a, b) => b.value - a.value)[0];
   else if (mass.length) {
     const eachQ = each ? extractQuantity(each) : undefined;
@@ -169,7 +174,8 @@ function quantityStatus(a?: Quantity, b?: Quantity, oil = false): 'same' | 'diff
   // "pack of 12" vs "840 g": the 840 g may be the whole pack.
   if (a.unit === 'pcs' || b.unit === 'pcs') return (a.unit === 'pcs' ? b : a).pack === 1 ? 'unknown' : a.pack === b.pack ? 'same' : 'different';
   if (!comparableUnits(a.unit, b.unit)) return 'unknown';
-  const close = (x: number, y: number) => Math.abs(x - y) / Math.max(x, y) < 0.012; // 225 g = 225.5 g, but 875 g ≠ 900 g
+  // 225 g = 225.5 g, but 875 g ≠ 900 g. Screens: 80 cm = 32\", 13.6\" = 13\", but 42\" ≠ 43\".
+  const close = (x: number, y: number) => (a.unit === 'inch' ? Math.abs(x - y) <= 0.7 : Math.abs(x - y) / Math.max(x, y) < 0.012);
   return close(a.value, b.value) && a.pack === b.pack ? 'same' : 'different';
 }
 
@@ -198,6 +204,7 @@ export function makeReference(text: string, mode: Reference['mode']): Reference 
 const SYNONYM_GROUPS = [
   ['xiaomi', 'mi', 'redmi'],
   ['moto', 'motorola'],
+  ['charger', 'adapter'],
   ['tv', 'television', 'led', 'smarttv'],
   ['mobile', 'smartphone', 'phone'],
   ['pendrive', 'pen', 'flash', 'drive', 'usb'],
@@ -244,6 +251,8 @@ const GENERIC = new Set(
     'tablets capsule capsules softgels strip strips syrup suspension drops ointment injection medicine ' +
     'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition ' +
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
+    'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
+    'fast faster cooling heating energy saving efficient powerful ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -333,6 +342,8 @@ const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charg
 function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: string): boolean {
   const refNorm = normalize(ref.text);
   const refAcc = new Set([...refNorm.matchAll(new RegExp(ACCESSORY_RE.source, 'g'))].map((m) => m[0].replace(/s$/, '')));
+  // A charger is sold as an "adapter" too.
+  if (refAcc.has('charger')) refAcc.add('adapter').add('adaptor');
   const f = titleNorm.match(FOR_RE);
   if (f && coverage(rt, titleNorm.slice(0, f.index).trim()) < 0.5 && coverage(rt, titleNorm) >= 0.5 && !refAcc.size) return true;
   // An accessory word in the listing's name the reference doesn't have: "Spigen iPhone 15 Case", "Gasket for…".
@@ -366,6 +377,9 @@ const ramOf = (title: string) => title.toLowerCase().match(/(\d+)\s*gb\s*(?:ram|
  * Words in the listing's name (or, in product mode, anywhere in it) that the reference doesn't have
  * and that make it another product: "ANC", "Cow", "Zero Sugar", "Shield".
  */
+// A part number ("SDCZ48", "MLY33HN", "UA43U8100F"): at least 6 characters with 2+ letters and 2+ digits.
+const PART_NUMBER = /^(?=(?:[^a-z]*[a-z]){2})(?=(?:\D*\d){2})[a-z0-9]{6,}$/;
+
 function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
   const name = prepare(namePart(title));
   const refName = prepare(namePart(ref.text));
@@ -387,6 +401,7 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
       return;
     }
     if (/^\d+(\.\d+)?(w|mah|hz|mp|mm|pct)$/.test(t) || /^\d+\.\d+$/.test(t) || /^20[1-3]\d$/.test(t) || t.length === 1) return;
+    if (PART_NUMBER.test(t) && !refP.list.some(isModelToken)) return; // seller part numbers: "SDCZ48", "UA43U8100F"
     // Covered by the reference, also as part of a joined word ("airdopes141") or the other way round.
     if (hitIn(t, refP, name.list[i + 1]) || (i > 0 && refP.set.has(name.list[i - 1] + t))) return;
     if (ref.mode === 'query' && !isVariant(t, ref) && !isModelToken(t) && refName.list.length <= 2) return;
@@ -424,10 +439,14 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
   return undefined;
 }
 
+// Searches for something that goes on a device ("iphone 15 case"): the device is what it fits.
+const COVER_SEARCH = /\b(case|cover|protector|guard|tempered|glass|strap|skin|pouch|stand|holder|mount|band)\b/i;
 const OILY = /\b(oil|ghee|vanaspati)\b/i;
 
-function sizeStatus(ref?: Quantity, l?: Quantity, oil = false): MatchWhy['size'] {
+function sizeStatus(ref: Quantity | undefined, l: Quantity | undefined, title: string, oil = false): MatchWhy['size'] {
   if (!ref) return 'none';
+  // Compare like with like: "13 inch" against the listing's inches, not its 256 GB.
+  if (l && l.unit !== ref.unit && !comparableUnits(l.unit, ref.unit)) l = extractQuantity(title, ref.unit) ?? l;
   if (!l) return 'unknown';
   const s = quantityStatus(ref, l, oil);
   return s === 'unknown' ? 'unknown' : s;
@@ -484,8 +503,10 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (ref.mode === 'query' && rt.length >= 3 && coverage(rt, titleNorm, 1) < 0.5) s = Math.min(s, 0.5);
   // The first word is usually the brand: another brand's serum isn't "similar" to this one.
   if (rt.length >= 2 && missing[0] === rt[0]) s = Math.min(s, 0.5);
+  // "Wall Charger … Compatible for Samsung": the brand is only who it fits.
+  else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}\\b`).test(titleNorm)) s = Math.min(s, 0.5);
 
-  const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty, OILY.test(ref.text)) };
+  const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty, title, OILY.test(ref.text)) };
   // Phones: another RAM is another variant (and another price).
   const rr = ramOf(ref.text);
   const lr = ramOf(title);
@@ -496,6 +517,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   const clash = modelConflict(refP, tp);
   if (clash && !extra.includes(clash)) extra.push(clash);
   if (after && !extra.includes(after)) extra.push(after);
+  // "Tune 760NC Active Noise Cancelling": the model already says noise cancelling.
+  if (refP.list.some((t) => /\dnc$/.test(t))) extra.splice(0, extra.length, ...extra.filter((w) => w !== 'anc'));
   if (rr && lr && rr !== lr) extra.push(`${lr}gb ram`);
   if (extra.length) {
     why.extra = extra;
