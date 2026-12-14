@@ -471,6 +471,8 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 18
+    ['CASIO B640WMR-5ADF Vintage Dial Rose Gold Stainless Steel Mesh Band Digital Watch', 'Casio Unisex-Adults Vintage B640WMR-5ADF Rose Gold Digital Dial Rose Gold Stainless Steel Mesh Band D216', 'exact'],
+    ["L'Oréal Paris Collagen Lifter Shampoo 1000 ml", "L'Oréal Paris Collagen Lifter Volumizing Shampoo with Collagen Peptides, 1000ml", 'exact'],
     ['L\'Occitane Shea Butter Cream Hand Wash', 'L\'Occitane Shea Butter Hand Cream: Nourishes Very Dry Hands', 'similar'],
     ['Maybelline New York Colossal Kajal - Black', 'Maybelline New York Colossal Kajal, Eyeliner, and Mascara Set - Black (0.35g, 3g, 10.7ml)', 'different'],
     ['Pond\'s Bright Beauty Spot Less Glow Face Wash', 'Bright Beauty Spot-less Glow Face Wash With Vitamins, All Skin Types, 100g & Pond\'s Natural Glow Face Powder, BB Glow - 30G', 'different'],

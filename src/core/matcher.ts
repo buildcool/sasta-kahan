@@ -296,7 +296,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'eos assn memory plain launch vertical gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'eos assn memory plain launch vertical volumizing gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -1473,6 +1473,9 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (BABY_ONLY.test(ref.text)) extra.splice(0, extra.length, ...extra.filter((w) => w !== 'baby'));
   // "HP LaserJet Pro MFP M126a" for "HP M126a": a word before the shared model code ("M126a") is the line's name,
   // not a variant; one after it ("Buds 3 Pro") still is.
+  // "Casio … B640WMR-5ADF … D216": with a long model code shared, a short code beside it is the maker's other number.
+  if (refP.list.some((t) => t.length >= 8 && /^[a-z]{1,6}\d/.test(t) && /\d[a-z0-9]*[a-z]/.test(t) && tp.set.has(t)))
+    extra.splice(0, extra.length, ...extra.filter((w) => !/^[a-z]{1,2}\d{3,4}$/.test(w)));
   const codeAt = refP.list.filter((t) => /^[a-z]{1,4}\d{2,5}[a-z]{0,3}$/.test(t) && t.length >= 4 && !isSizeToken(t)).map((t) => tp.list.indexOf(t)).filter((i) => i > 0);
   if (codeAt.length) {
     const first = Math.min(...codeAt);

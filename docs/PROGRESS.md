@@ -39,6 +39,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (runs 14–15 review) | 726 (+ 487 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (runs 15–16 review) | 726 (+ 532 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (run 17 review) | 726 (+ 546 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-14 (run 18 review) | 726 (+ 575 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -149,6 +150,16 @@ error found in them was fixed; they stay as regression checks.
     beauty (it was read as hair conditioner), "Zeb-Sound Feast", "Armor"/"Armour", "New Launch", "Vertical" geyser.
     Tata CLiQ no longer sells most appliances and many phones (its search returns other items); its price
     filters ("₹1,001-₹2,000") were read as listings and are now dropped.
+30. Run 18 (`seeds-5.txt`, 382 fashion and beauty titles shared from Ajio, Nykaa, Flipkart, Tata CLiQ, Reliance,
+    searched on every other site): Amazon answered again (367 searches, 135 matched), Flipkart 68 of 271,
+    Nykaa 51 of 280, Tata CLiQ 37 of 308, Ajio 28 of 291, Decathlon 1 of 160 (it sells little of this).
+    Wrong "same product" picks fixed: another makeup shade number ("Tea Rose 10" / "Bloodmoon 20", "4-5 Medium" /
+    "0.5-2 Very Light"), bundles with a second product of the brand ("Face Wash … 100g & Pond's Face Powder"),
+    "Kajal, Eyeliner and Mascara Set" for the kajal, hand wash vs hand cream, shampoo vs hair oil, cream vs lotion,
+    perfume vs deo, non-padded vs padded bra, kurta set vs kurta, short Luxottica codes (0OO928), "TSS Originals:"
+    design names. Missed matches now found: "Gym", "NY", "Cosmetics", "Finish", "Volumizing" as descriptions,
+    a Casio code beside the shared model code (D216 with B640WMR-5ADF), boAt's "Signature Sound" tagline.
+    Left as they are: shade names without numbers, colour differences in fashion (same product, other colour).
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -272,9 +283,8 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
       Bump it again with every later sites.json change that should reach installed apps.
 - [x] Run 16 (grocery with a location) reviewed: Done 26.
 - [x] Run 17 (`seeds-4.txt`, 420 new shared titles) reviewed: Done 29.
-- [ ] Run 18 (`seeds-5.txt`, 382 fashion and beauty titles shared from Ajio, Nykaa, Flipkart, Tata CLiQ, Reliance;
-      run 49391134521): review when done.
+- [x] Run 18 (`seeds-5.txt`, 382 shared fashion and beauty titles) reviewed: Done 30.
 - [ ] Run 19: `typed-6.txt` (200 new everyday searches: home, kitchen, gaming, cameras, watches, bags, sports, tools,
-      stationery, toys, baby, nutrition, grooming) is ready as `lab/jobs/typed-6.json`; start it after run 18.
+      stationery, toys, baby, nutrition, grooming), started after run 18: review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
