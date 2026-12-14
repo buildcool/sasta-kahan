@@ -29,6 +29,11 @@ for (const job of jobs) {
   const dir = `${outDir}/${name}`;
   mkdirSync(dir, { recursive: true });
   writeFileSync(`${dir}.tgz`, Buffer.from(b64, 'base64'));
-  execFileSync('tar', ['xzf', `${dir}.tgz`, '-C', dir]);
-  console.log(`${name}: ${dir}`);
+  try {
+    execFileSync('tar', ['xzf', `${dir}.tgz`, '-C', dir], { stdio: 'pipe' });
+    console.log(`${name}: ${dir}`);
+  } catch {
+    // The log can lose the archive's tail; what came before it (results.jsonl first) is still there.
+    console.log(`${name}: ${dir} (archive cut short, partial)`);
+  }
 }

@@ -53,6 +53,7 @@
         "ratingCount": ["rating.count"]
       },
       "blockedMarkers": ["Are you a human", "recaptcha"],
+      "emptyMarkers": ["Sorry, no results found", "No results found", "did not match any products"],
       "fees": { "note": "Flipkart may add a platform fee and a delivery charge on small orders; they are shown at checkout.", "verified": "2026-10-22" }
     },
     {

@@ -209,3 +209,24 @@ describe('Netmeds (Dec 2026)', () => {
     expect(sameQuantity(extractQuantity("Dolo 650 Tablet 15's"), extractQuantity('Dolo 650Mg Strip Of 15 Tablets'))).toBe(true);
   });
 });
+
+describe('Flipkart widget layout (Dec 2026 A/B test)', () => {
+  const { status, listings } = parseResponse(site('flipkart'), fixture('search-flipkart-widgets'), parseHtml);
+  it('reads cards: name, selling price, MRP, product link, image', () => {
+    expect(status).toBe('ok');
+    expect(listings.length).toBeGreaterThanOrEqual(8);
+    const fe = listings.find((l) => /Buds3 FE/.test(l.title))!;
+    expect(fe.title).toBe('Samsung Galaxy Buds3 FE Bluetooth Headset Black, True Wireless');
+    expect(fe.price).toBe(10999);
+    expect(fe.mrp).toBe(14999);
+    expect(fe.url).toMatch(/^https:\/\/www\.flipkart\.com\/samsung-galaxy-buds3-fe-bluetooth\/p\/itm/);
+    expect(fe.image).toMatch(/^https:\/\/rukminim1\.flixcart\.com\/image\/312\/312\//);
+  });
+  it('puts the brand label in front of names that leave it out', () => {
+    expect(listings.some((l) => l.title.startsWith('Samsung Galaxy Buds4 Pro'))).toBe(true);
+  });
+  it('a page with neither products nor "no results" is a failed check, not "not sold here"', () => {
+    expect(parseResponse(site('flipkart'), '<html><body><div id="container"></div></body></html>', parseHtml)).toMatchObject({ status: 'blocked', reason: 'empty-page' });
+    expect(parseResponse(site('flipkart'), '<html><body>Sorry, no results found!</body></html>', parseHtml).status).toBe('empty');
+  });
+});

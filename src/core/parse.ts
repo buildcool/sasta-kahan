@@ -1,4 +1,4 @@
-import { dedupe, extractJsonBlobs, extractWithSelectors, findProducts } from './extract.ts';
+import { dedupe, extractJsonBlobs, extractWithSelectors, findProducts, findWidgetCards } from './extract.ts';
 import type { HttpMethod, Listing, RequestTemplate, SiteConfig, SiteStatus } from './types.ts';
 
 export interface SiteRequest {
@@ -94,7 +94,11 @@ export function parseResponse(site: SiteConfig, body: string, parseHtml: HtmlPar
     }
   } else {
     if (site.selectors) listings = extractWithSelectors(parseHtml(body), site);
-    if (!listings.length) listings = extractJsonBlobs(body).flatMap((b) => findProducts(b, site));
+    if (!listings.length) {
+      const blobs = extractJsonBlobs(body);
+      listings = blobs.flatMap((b) => findProducts(b, site));
+      if (!listings.length) listings = blobs.flatMap((b) => findWidgetCards(b, site));
+    }
   }
   listings = dedupe(listings);
   if (listings.length) return { status: 'ok', listings };

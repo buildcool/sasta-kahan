@@ -305,6 +305,69 @@ export function findProducts(root: unknown, site: SiteConfig): Listing[] {
 }
 
 /** Cheap CSS-selector fallback for sites that render results in HTML only. */
+/**
+ * Server-driven "widget" cards (Flipkart's 2026 search layout): each card is an object whose child has
+ * `action.url` to a product page ("/…/p/itm…"), with the name and prices in `label_N.value.text` entries.
+ */
+export function findWidgetCards(root: unknown, site: SiteConfig): Listing[] {
+  const found: Listing[] = [];
+  const PRICE_TEXT = /^₹\s?[\d,]+(?:\.\d+)?$/;
+  const BADGE = /^(sponsored|bestseller|best seller|assured|new|trending|hot deal|ad)$/i;
+  const labels = (node: unknown, out: { key: string; text: string; parent: object }[], depth: number) => {
+    if (!node || typeof node !== 'object' || depth > 12) return;
+    for (const [k, v] of Object.entries(node)) {
+      const text = /^label_\d+$/.test(k) ? (v as { value?: { text?: unknown } })?.value?.text : undefined;
+      if (typeof text === 'string' && text.trim()) out.push({ key: k, text: text.trim(), parent: node });
+      else labels(v, out, depth + 1);
+    }
+  };
+  const imageIn = (node: unknown): string | undefined => {
+    const m = JSON.stringify(node).match(/"dynamicImageUrl":"([^"]*\/image\/[^"]*)"/);
+    return m?.[1];
+  };
+  const visit = (node: unknown, depth: number) => {
+    if (!node || typeof node !== 'object' || depth > 60) return;
+    if (Array.isArray(node)) {
+      for (const n of node) visit(n, depth + 1);
+      return;
+    }
+    const o = node as Record<string, unknown>;
+    const link = Object.values(o)
+      .map((c) => (c as { action?: { url?: unknown } } | null)?.action?.url)
+      .find((u): u is string => typeof u === 'string' && /\/p\/itm/.test(u));
+    if (link) {
+      const ls: { key: string; text: string; parent: object }[] = [];
+      labels(o, ls, 0);
+      const prices = ls.filter((l) => PRICE_TEXT.test(l.text)).map((l) => toNumber(l.text)!).filter(Boolean);
+      const words = ls.filter((l) => !PRICE_TEXT.test(l.text) && !/^\d+%/.test(l.text) && !BADGE.test(l.text));
+      const titleL = words.reduce<(typeof words)[number] | undefined>((b, l) => (!b || l.text.length > b.text.length ? l : b), undefined);
+      if (titleL && prices.length && titleL.text.split(' ').length >= 2) {
+        // The most repeated price is the selling price (it's shown again in the deal tag); a higher one is the MRP.
+        const count = new Map<number, number>();
+        for (const p of prices) count.set(p, (count.get(p) ?? 0) + 1);
+        const price = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+        const mrp = Math.max(...prices);
+        const brandL = words.find((l) => l.parent === titleL.parent && l.key === 'label_0' && l !== titleL);
+        const brand = brandL && /^[^\d₹]{2,30}$/.test(brandL.text) && brandL.text.split(' ').length <= 3 ? brandL.text : undefined;
+        const title = brand && !titleL.text.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${titleL.text}` : titleL.text;
+        const image = imageIn(o)?.replace('{@width}', '312').replace('{@height}', '312').replace('{@quality}', '70');
+        found.push({
+          site: site.id,
+          title,
+          price,
+          mrp: mrp > price ? mrp : undefined,
+          url: absolutize(link, site.base)!,
+          image: absolutize(image, site.base),
+        });
+        return;
+      }
+    }
+    for (const k in o) visit(o[k], depth + 1);
+  };
+  visit(root, 0);
+  return found;
+}
+
 export function extractWithSelectors(doc: Document, site: SiteConfig): Listing[] {
   const s = site.selectors;
   if (!s) return [];
