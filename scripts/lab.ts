@@ -113,6 +113,7 @@ const short = (l: ScoredListing) => ({
 
 mkdirSync(`${outDir}/raw`, { recursive: true });
 const resultsFile = `${outDir}/results.jsonl`;
+writeFileSync(resultsFile, ''); // a shard whose sites all skip still uploads a (empty) results file
 
 let sites = config.sites.filter((s) => s.fetch !== false && (!job.sites || job.sites.includes(s.id)));
 if (shard) {
