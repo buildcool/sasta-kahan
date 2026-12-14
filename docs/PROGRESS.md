@@ -35,6 +35,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (new categories, offline) | 634 | 100 % | 99.5 % | 100 % |
 | 2026-12-14 (run 10 health / Croma / Reliance review) | 653 | 100 % | 99.5 % | 100 % |
 | 2026-12-14 (run 11 review, 616 new searches) | 684 | 100 % | 99.6 % | 100 % |
+| 2026-12-14 (runs 13–14 review) | 726 (+ 443 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -134,6 +135,23 @@ error found in them was fixed; they stay as regression checks.
       nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
     - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
       "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
+21. Run 13 shard 0 (Croma, Netmeds) and run 14 (337 new 2026 searches; Flipkart, Poorvika, Reliance, PharmEasy, Nykaa,
+    Tata CLiQ, Ajio):
+    - part numbers of the same shape that differ before their last number are other models (AR50F19D1XH ≠
+      AR60F19D13W, ID312NNU ≠ IA311ZXU, RT40H28U2PHL ≠ RT40H28W2PNL); a colour letter after it is the same model;
+    - Wi-Fi vs SIM tablets and watches ("Tab S10 FE 5G" ≠ Wi-Fi), star rating ("3 Star … 5 Step" ≠ 5 star),
+      "12gb 256gb" in a search is the RAM, a twin-lens camera kit isn't the one-lens kit, "4 Compact" isn't the 4;
+    - "Durex | Air Ultra Thin |": a brand before the first "|" keeps the name; PharmEasy's "| Xtra Strong |" is
+      the variant; "10 Condoms", "20 Pads", wipes are counts; "Works with JioAirFiber" is an accessory;
+    - a shared title's specs that the listing doesn't state ("Emberton II 20W", "5 Star … 3 Blade" fan) no
+      longer lower it; "Truly Wireless in-Ear" = TWS; "Digital" is a feature (only "Digital Edition" is another
+      console); a listing with only the brand in common isn't "similar" (a Crompton iron for a Crompton cooler).
+20. Description words aren't variants: "Travel Adapter", "Rust-Proof", "Multi-function … Ink Tank" (and A4 on
+    a printer), "Covers 355 Sq Ft", "… Carbon Filter Air Purifier", Flipkart's "Room/Personal" cooler; "Air Cooler"
+    and "Air Purifier" name the cooler and purifier; adapter = charger; racket = racquet; a camera "with 18-45 mm"
+    is the kit; "Set of 2 Baby Lotion and Baby Wash" is a combo; arm vs wrist BP monitors; whey in pounds;
+    "Gold Standard Isolate", gainers and creatine are other lines; a MagSafe power bank needs MagSafe; Switch games
+    aren't the console. Share text puts the same-product prices first and labels the rest.
 19. Run 13 shard 3 and run 12 shard 0 (Reliance, PharmEasy, Croma, Netmeds):
     - AC part numbers with the same number and other letters are other models (ATKM50XV ≠ FTKM50TV,
       IA518NXUS ≠ IE518QNURS); the same start is the same model (FTKC35XV = FTKC35XV16WAA);
@@ -187,8 +205,10 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 12 shard 0 reviewed (Croma 45 ok, Netmeds 20 ok; Amazon blocked 280/357, Meesho all): Done 19.
 - [x] Run 13 shards 1–2 reviewed (Flipkart 233 ok of 300, Poorvika 77, Nykaa 70, Tata CLiQ 102; Ajio blocked): Done 18.
 - [x] Run 13 shard 3 reviewed (Reliance 69 ok, PharmEasy 35 ok; Myntra blocked): Done 19.
-- [ ] Run 13 shard 0: review when done. (Run 13 = `seeds-2.txt`: 430 titles from Flipkart, Nykaa, Tata CLiQ, Reliance,
-      Ajio, Croma, Poorvika, Decathlon, PharmEasy, Netmeds): review exact picks and near misses.
+- [x] Run 13 shard 0 reviewed (Croma 65 ok, Netmeds 33 ok; Amazon blocked 369/430, Meesho all, Instamart needs a location): Done 21.
+- [x] Run 14 (`typed-5.txt`, 337 searches) shards 1–3 reviewed (Flipkart 243 ok, Poorvika 72, Reliance 88, PharmEasy 25,
+      Nykaa 43, Tata CLiQ 54, Ajio 45; Decathlon 0; Myntra blocked; Zepto/DMart need a location): Done 20–21.
+- [ ] Run 14 shard 0 (Amazon / Croma / Netmeds): review when done.
 - [x] Amazon discover shard (run 49203996985): Amazon blocked 140 of 142 searches from the runners, so no seeds; Amazon stays phone-checked.
 - [x] Ajio / Tata CLiQ no-match review (run 10): no missed matches; they mostly don't stock the item. Croma: see Done 14. Myntra works only from phones (check `npm run live`).
 - [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
