@@ -249,3 +249,11 @@ describe('Decathlon (Dec 2026)', () => {
     expect(mat.image).toMatch(/^https:\/\/contents\.mediadecathlon\.com\//);
   });
 });
+
+describe('Ajio app shell (Dec 2026)', () => {
+  it('a page from the new storefront with no products is "could not check", not "not sold here"', () => {
+    const r = parseResponse(site('ajio'), fixture('search-ajio-shell'), parseHtml);
+    expect(r.status).toBe('blocked');
+    expect(r.reason).toBe('empty-page');
+  });
+});

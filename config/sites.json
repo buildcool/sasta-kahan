@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updated": "2026-12-14",
   "sites": [
     {
@@ -132,7 +132,8 @@
         "mrp": ["wasPriceData.value", "mrp"],
         "price": ["price.value", "price"],
         "coupon": ["offerPrice.value"]
-      }
+      },
+      "emptyMarkers": ["Best Offers on"]
     },
     {
       "id": "tatacliq",

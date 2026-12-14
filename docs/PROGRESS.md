@@ -100,4 +100,4 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] `config/sites.json` version 3 (new sites, health category, brand stores): phones pick it up after merge.
       Bump it again with every later sites.json change that should reach installed apps.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
-- [ ] Ajio "empty" pages for some searches (no listings, no empty marker): get a raw page and add the marker.
+- [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
