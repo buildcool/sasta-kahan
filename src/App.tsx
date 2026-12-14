@@ -235,12 +235,17 @@ export default function App() {
     try {
       const code = await scanBarcode();
       if (!code) return;
+      // Stop the comparison on screen: its results would come back under "looking up the barcode".
+      abort.current?.abort();
+      const ctrl = new AbortController();
+      abort.current = ctrl;
       setTab('search');
       setResults([]);
       setBusy(true);
       setCurrent({ query: '', label: t('scan.lookup', { code }), pending: true });
       const amazon = config.sites.find((s) => s.id === 'amazon')!;
       const name = (await nameForBarcode(code)) ?? (await nameFromAmazon(code, (body) => parseResponse(amazon, body).listings));
+      if (ctrl.signal.aborted) return; // Back, or another search meanwhile
       if (!name) {
         setBusy(false);
         setCurrent(undefined);
