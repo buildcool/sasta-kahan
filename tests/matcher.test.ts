@@ -372,6 +372,8 @@ describe('run 10: brands, supplies and appliances', () => {
     ['coway airmega 150', 'Coway AP-1019C Replacement Filter for Airmega 150 Air Purifier', 'different'],
     ['canon eos r50 kit', 'Canon EOS R50 Mirrorless Camera Body with RF - S 18 - 45 mm f/4.5 - 6.3 IS STM, Black', 'exact'],
     ['canon eos r50 kit', 'Canon EOS R50 Mirrorless Camera Body Only, Black', 'different'],
+    ['ps5 slim', 'Sony PlayStation 5 Slim Digital Edition Console', 'similar'],
+    ['ps5 slim digital edition', 'Sony PlayStation 5 Slim Console (Disc Edition)', 'different'],
     ['canon eos r50 kit', 'Canon EOS R50 Mirrorless Camera with RF-S 18-45mm IS STM and RF-S 55-210mm IS STM Kit', 'similar'],
     ['nikon z50 twin lens kit', 'Nikon Z50 Mirrorless Camera with 16-50mm and 50-250mm Lens', 'exact'],
     ['yonex nanoray badminton racket', 'YONEX Nanoray Light 18 I Black Strung Badminton Racquet Pack of: 1, 77 g', 'exact'],
@@ -450,5 +452,14 @@ describe('run 13: shared products', () => {
     ['Durex | Air Ultra Thin | Box | 10 Condoms', 'Durex Condoms - Extra Time 10\'s', 'similar'],
     ['Durex | Air Ultra Thin | Box | 10 Condoms', 'Durex Condoms - Air 3\'s', 'size'],
     ['Durex | Air Ultra Thin | Box | 10 Condoms', 'Durex Condoms - Air 10\'s', 'exact'],
+    // Specs the reference doesn't state, "Truly Wireless" = TWS, "Digital Inverter" is a feature; codes that differ early.
+    ['Marshall Emberton II Bluetooth Speaker, Black and Steel', 'Marshall Emberton II 20W Portable Bluetooth Speaker (IP67 Water Proof, True Stereophonic 360Degree Sound, Stereo, Black and Steel)', 'exact'],
+    ['Atomberg Renesa Smart BLDC Motor with Remote 1200 mm Ceiling Fan ( Misty Teal )', 'atomberg Renesa Smart 5 Star 1200mm 3 Blade BLDC Motor Smart Ceiling Fan with Remote (Boost Mode, Misty Teal)', 'exact'],
+    ['boAt Airdopes 91 Truly Wireless in-Ear Earbuds with 45 hrs Playtime, Beast Mode with 50 ms Low Latency', 'boAt Airdopes 91 TWS Earbuds with Environmental Noise Cancellation (IPX5 Water Resistant, ASAP Charge, Starry Blue)', 'exact'],
+    ['Samsung 7 kg Fully Automatic Front Load Washing Machine Black, WW70FG4S02ABTL', 'Samsung 7 kg 5 Star Fully Automatic Front Load Washing Machine (WW70FG4S02ABTL, Digital Inverter Technology, Black)', 'exact'],
+    ['Samsung 236 L 2 Star Frost Free Double Door Refrigerator, RT40H28W2PNL, Elegant Inox', 'Samsung 236 Litres 2 Star Frost Free Double Door Convertible Refrigerator with Digital Inverter Compressor (RT40H28U2PHL, Elegant Inox) (2026 Model)', 'similar'],
+    ['Samsung 236 L 2 Star Frost Free Double Door Refrigerator, RT40H28W2PNL, Elegant Inox', 'Samsung 236 L Frost Free Double Door 2 Star Refrigerator  with Digital Inverter, 2026 Model, GRAY SILVER, RT40H28W2QHL', 'exact'],
+    // Only the brand in common.
+    ['Crompton 40 L Room/Personal Air Cooler, White, Maroon, Marvel 40 Liter Personal Cooler', 'Crompton Brio 1000 W Dry Iron ( Blue )', 'different'],
   ])('%s ← %s', (ref, title, want) => expect(lab(ref, title)).toBe(want));
 });

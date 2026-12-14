@@ -62,7 +62,7 @@ export function normalize(s: string): string {
     .replace(/\b\d+\s*atm\b/g, ' ') // "5 ATM" water resistance
     .replace(/\b(?:class\s?\d+|uhs\s?-?\s?i{1,3})\b/g, ' ') // memory card speed classes
     .replace(/\b(?:up\s?to\s+)?\d+(?:\.\d+)?\s*(?:mb|gb)\s*(?:\/\s*s(?:ec)?|ps)\b/g, ' ') // "100 MB/s": a speed, not a model number
-    .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1').replace(/\bmulti[\s-]*function(?:al)?\b/g, 'multifunction') // "Air" here isn't the MacBook Air variant
+    .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1').replace(/\bmulti[\s-]*function(?:al)?\b/g, 'multifunction').replace(/\btru(?:e|ly)\s+wireless(?:\s+stereo)?\b/g, 'tws').replace(/\bin[\s-]+ear\b/g, 'inear') // "Air" here isn't the MacBook Air variant
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/\b(\d{1,3})\s*-?\s*packs?\b/g, '$1pack') // "12 pack" too
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
@@ -300,7 +300,7 @@ const GENERIC = new Set(
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
     'typec fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
-    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins travel weight rust diameter ghz multifunction arm numbers capacity balanced ' +
+    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins travel weight rust diameter ghz multifunction arm numbers capacity balanced inear ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -468,7 +468,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
 // Words that make a different model / variant next to the product's own words:
 // "iPhone 15 Plus", "Galaxy S24 FE", "Tata Salt Lite", "Himalayan Pink Salt".
 const VARIANT_WORDS = new Set(
-  'pro max plus ultra mini lite fe neo prime air slim se edge fold flip nano turbo anc cellular elite shield signature digital deluxe duo rock sendha low diet zero sugarfree gold care classic select lil junior kids baby puppy kitten ds vet forte'.split(' '),
+  'pro max plus ultra mini lite fe neo prime air slim se edge fold flip nano turbo anc cellular elite shield signature deluxe duo rock sendha low diet zero sugarfree gold care classic select lil junior kids baby puppy kitten ds vet forte'.split(' '),
 );
 // Grocery: a colour word is another product ("Pink Salt", "Black Salt", "Black Tea").
 const GROCERY_VARIANTS = new Set(['pink', 'black', 'brown', 'red', 'green', 'white', 'himalayan', 'multigrain', 'multigrains', 'highprotein', 'crystal', 'khapli', 'sharbati', 'unsalted', 'ragi', 'millet', 'millets', 'jowar', 'bajra', 'garlic', 'kesar', 'elaichi', 'broken', 'mogra', 'tibar', 'dubar', 'sella', 'steam', 'parboiled']); // rice grades: "Mogra/Broken" is the cheap one
@@ -559,7 +559,7 @@ const KINDS: [RegExp, RegExp, string][] = [
 // Features that make another product even when they're only in the feature list: a MagSafe power bank.
 const MUST_FEATURES: [RegExp, string][] = [[/\bmag[\s-]*safe\b/i, 'no magsafe']];
 // Other lines of a brand that only the listing names: "Gold Standard - Primary Source Isolate" isn't the Gold Standard whey.
-const OTHER_LINES: [RegExp, string][] = [[/\bisolate\b/i, 'isolate'], [/\b(?:mass|weight)\s+gainers?\b/i, 'gainer'], [/\bcreatine\b/i, 'creatine']];
+const OTHER_LINES: [RegExp, string][] = [[/\bisolate\b/i, 'isolate'], [/\b(?:mass|weight)\s+gainers?\b/i, 'gainer'], [/\bcreatine\b/i, 'creatine'], [/\bdigital\s+edition\b/i, 'digital edition']];
 function kindClash(refText: string, title: string): string | undefined {
   // Tablets and watches come as Wi-Fi only or with a SIM: "Tab S10 FE 5G" isn't the "Tab S10 FE Wi-Fi".
   const CELL = /\b(?:lte|cellular|4g|5g)\b/i;
@@ -730,14 +730,21 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
       if (mineLong.some((r) => r[2] === m[2])) return t;
     }
   }
-  // Same shape, other numbers: an "AR50F19D1XH" isn't the "AR60F19D13W" AC, an "ID312NNU" isn't the "IA311ZXU".
-  // Colour codes keep the numbers ("SM-S938BZKC" / "SM-S938BZBC"), so they still match.
+  // Same shape, another code before its last number: an "AR50F19D1XH" isn't the "AR60F19D13W" AC, an "ID312NNU"
+  // isn't the "IA311ZXU", an "RT40H28U2PHL" isn't the "RT40H28W2PNL" fridge. Colour and region letters come after
+  // the last number ("SM-S938BZKC" / "SM-S938BZBC"), so those still match.
   const shape = (t: string) => t.replace(/[a-z]+/g, 'L').replace(/\d+/g, 'D');
   const nums = (t: string) => t.replace(/\D+/g, ' ').trim();
   const isPart = (t: string) => PART_NUMBER.test(t) && t.length >= 7 && /^[a-z]/.test(t);
   const mineParts = refP.list.filter(isPart);
   if (mineParts.length && !title.list.some((t) => mineParts.some((r) => r === t || (t.length >= 6 && r.startsWith(t)) || t.startsWith(r)))) {
-    for (const t of title.list) if (isPart(t) && mineParts.some((r) => r[0] === t[0] && shape(r) === shape(t) && nums(r) !== nums(t))) return t;
+    const lastDigit = (t: string) => t.search(/\d(?!.*\d)/);
+    const differsEarly = (r: string, t: string) => {
+      let i = 0;
+      while (i < r.length && r[i] === t[i]) i++;
+      return i < Math.min(lastDigit(r), lastDigit(t));
+    };
+    for (const t of title.list) if (isPart(t) && mineParts.some((r) => r[0] === t[0] && shape(r) === shape(t) && (nums(r) !== nums(t) || differsEarly(r, t)))) return t;
   }
   // Power and capacity: a 1200 W dryer isn't the 1400 W one, a 20000 mAh power bank isn't the 10000 mAh one.
   for (const unit of ['w', 'mah']) {
@@ -995,14 +1002,25 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     const head = tokens(namePart(title)).filter((t) => !isSizeToken(t));
     let pHit = 0;
     let pTotal = 0;
+    const refUnits = new Set(refP.list.map(unitOf).filter(Boolean));
     head.forEach((t, i) => {
       if (GENERIC.has(t) || COLORS.has(t) || /^20[1-3]\d$/.test(t)) return;
+      // Specs the reference doesn't state: "Emberton II 20W", "5 Star 1200mm 3 Blade … Ceiling Fan".
+      const u = unitOf(t);
+      if (u && !refUnits.has(u)) return;
+      if (/^\d{1,2}$/.test(t) && /^(?:star|blades?)$/.test(head[i + 1] ?? '') && !refP.list.some((w, j) => w === t && refP.list[j + 1] === head[i + 1])) return;
+      if (/^(?:star|blades?)$/.test(t) && /^\d{1,2}$/.test(head[i - 1] ?? '') && !refP.set.has(t)) return;
       const w = weight(t, i);
       pTotal += w;
       if (hitIn(t, refP, head[i + 1]) || (i > 0 && refP.set.has(head[i - 1] + t))) pHit += w;
     });
     const precision = pTotal ? pHit / pTotal : 1;
     s = precision ? (2 * s * precision) / (s + precision) : 0;
+  }
+  // Product mode: only the brand in common ("Crompton Brio Dry Iron" for a "Crompton 40 L Air Cooler") isn't a similar product.
+  if (need) {
+    const own = [...need].filter((t, i) => i > 0 && t !== rt[0] && !GENERIC.has(t) && !COLORS.has(t) && !isSizeToken(t) && !/^\d+(?:\.\d+)?$/.test(t));
+    if (own.length >= 2 && !own.some((t) => found.includes(t))) s = Math.min(s, 0.45);
   }
 
   // Brand plus one common word ("Prestige … Cooker") isn't the product when the words that
