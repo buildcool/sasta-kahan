@@ -300,5 +300,9 @@ describe('run 10: brands, supplies and appliances', () => {
     ['gillette mach3 razor', 'GILLETTE Mach 3 Manual Shaving Razor Blades Cartridge', 'different'],
     ['oneplus pad go', 'ONEPLUS Pad Go 2 Wi-Fi Android Tablet (12.1 Inch, 8GB RAM)', 'similar'],
     ['whirlpool 7 kg top load', 'Whirlpool 7 kg Top Load, 6th Sense technology, 8 Wash Program', 'exact'],
+    ['carrier 1.5 ton ac', 'Carrier 1.5 Ton 3 Star Inverter Split Air Conditioner, Xcel Edge GXI', 'exact'],
+    ['dr morepen bp monitor', "Dr. Morepen Blood Pressure Monitor Fully Automatic (BP-14) 1's", 'exact'],
+    ['apple airpods pro 2nd generation', 'Apple AirPods Pro 2nd Gen With MagSafe USB-C Charging Case ( White )', 'exact'],
+    ['jio bharat b2', 'JioBharat B2 4G Keypad Phone with 6 Months FREE Recharge, Black, Locked for Jio Network', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });

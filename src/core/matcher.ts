@@ -54,6 +54,7 @@ export function normalize(s: string): string {
     .replace(/(\d)\s*%/g, '$1pct') // 10% → 10pct
     .replace(/\b([a-z]{3,})\/[a-z]{3,}\b/g, '$1') // BigBasket's bilingual names: "Atta/Godihittu", "Ghee/Tuppa"
     .replace(/\bhigh\s+protein\b/g, 'highprotein')
+    .replace(/\bair\s+conditioners?\b/g, 'ac').replace(/\bblood\s+pressure\b/g, 'bp').replace(/\bgeneration\b/g, 'gen') // the same thing, spelt out
     .replace(/\bmicro\s?sd(?:xc|hc)?\b/g, 'microsd') // microSDXC, Micro SD
     .replace(/\b(?:usb[\s-]*)?type[\s-]*c\b|\busb[\s-]*c\b/g, 'typec') // Type-C, USB-C: a port, not a model
     .replace(/\b\d+\s*atm\b/g, ' ') // "5 ATM" water resistance
@@ -839,7 +840,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // a longer word ("Immunity Booster"), is another product.
   else if (ref.mode === 'query' && rt.length === 1 && WORD_BRANDS.test(rt[0]) && ![0, 1].includes(titleNorm.split(' ').indexOf(rt[0]))) s = Math.min(s, 0.5);
   // "Wall Charger … Compatible for Samsung": the brand is only who it fits.
-  else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}\\b`).test(titleNorm)) s = Math.min(s, 0.5);
+  else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}`).test(titleNorm)) s = Math.min(s, 0.5); // "JioBharat B2 … Locked for Jio Network"
   // "25W Samsung Compatible Charger": a third-party part, not the brand's own.
   else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && !/\bcompatible\b/.test(ref.text) && new RegExp(`\\b${rt[0]}\\s+compatible\\b`).test(titleNorm)) s = Math.min(s, 0.5);
 
