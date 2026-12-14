@@ -267,3 +267,18 @@ describe('kits and cases that are the product', () => {
     ['atomberg renesa ceiling fan', 'atomberg Renesa 1200mm BLDC Ceiling Fan with Remote', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
+
+describe('baby products', () => {
+  const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
+  it.each([
+    ['pigeon feeding bottle 240 ml', 'Pigeon Feeding Bottle Nipple Pack of 2', 'different'],
+    ['cerelac wheat apple 300 g', 'Nestle Cerelac Baby Cereal with Milk, Wheat Apple, From 6 Months, 300g', 'exact'],
+    ['cerelac wheat apple 300 g', 'Nestle Cerelac Baby Cereal with Milk, Wheat Apple Cherry, 300g', 'similar'],
+    ['nan pro 1 400 g', 'Nestle NAN PRO 1 Infant Formula Powder 400g', 'exact'],
+    ['similac advance 1 400 g', 'Similac Advance Stage 2 Infant Formula 400 g', 'different'],
+    ['mamypoko pants standard large 64', 'MamyPoko Pants Standard Diaper L 64 Pieces', 'exact'],
+    ['mamypoko pants standard large 64', 'MamyPoko Pants Standard Diaper M 76 Pieces', 'different'],
+    ['dabur lal tail 200 ml', 'Dabur Lal Tail Ayurvedic Baby Massage Oil 200 ml', 'exact'],
+    ['johnsons shampoo', "Johnson's Baby Shampoo 200 ml", 'similar'],
+  ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
+});

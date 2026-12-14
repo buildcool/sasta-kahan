@@ -29,7 +29,13 @@ function canonicalUnit(u: string): string {
   return u;
 }
 
+const DIAPER = /\b(?:diapers?|nappy|nappies|pampers|huggies|mamypoko|baby pants)\b/i;
+// Brands that only make baby products: "Baby", "Infant Formula" in their titles add nothing.
+const BABY_ONLY = /\b(?:cerelac|lactogen|nan pro|similac|dexolac|farex|nestogen|avent|lal tail|pampers|huggies|mamypoko|feeding bottles?|diapers?)\b/i;
+
 export function normalize(s: string): string {
+  // Diapers: "Large" and "L" are the same size on the pack.
+  if (DIAPER.test(s)) s = s.replace(/\bextra[\s-]+large\b/gi, 'xl').replace(/\bsmall\b/gi, 's').replace(/\bmedium\b/gi, 'm').replace(/\blarge\b/gi, 'l');
   return s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '') // Lakmé → Lakme
@@ -263,7 +269,7 @@ const GENERIC = new Set(
     'biscuits biscuit cookies noodles chocolate coffee tea rice atta flour ghee butter milk salt sugar honey juice drink ketchup sauce ' +
     'jeans shirt shirts tshirt tee shoes shoe running walking sports sneakers sneaker casual formal cotton regular fit slim mid rise ' +
     'original genuine latest edition model series version with without combo pack charger cable ' +
-    'dog cat food dry wet diaper diapers nappy nappies size ball engine synthetic api 4t scientific calculator non programmable adhesive glue paint edible bldc ' +
+    'dog cat food dry wet diaper diapers nappy nappies size ball engine synthetic api 4t scientific calculator non programmable adhesive glue paint edible bldc infant formula cereal stage follow up massage feeding ' +
     'trolley bag luggage suitcase check cabin hard soft sided shell medium large small polypropylene polycarbonate ' +
     'gb ram rom storage expandable memory ssd console noise cancelling over ear in one gps ' +
     'razor shaving trimmer beard cordless rechargeable purifying pasteurised pasteurized refined iodised iodized evaporated shudh chakki ' +
@@ -362,7 +368,7 @@ function coverage(rt: string[], text: string, from = 0): number {
 const FOR_RE = /\b(?:for|compatible with|compatible for|compatible|suitable for|designed for|fits|fit for|works with|made for)\b/;
 // Accessory words: parts and add-ons sold for a product rather than the product itself.
 const ACCESSORY_RE =
-  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle|brush|brushes|sponge|sponges|jar|jars|valve|valves|whistle|whistles)\b/g;
+  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle|brush|brushes|sponge|sponges|jar|jars|valve|valves|whistle|whistles|nipple|nipples|teats?)\b/g;
 // "Aluminium Case" (Apple Watch), "Charging Case" (earbuds), "without charger" are part of the product.
 const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water|single|dual|tri)\s$/;
 
@@ -481,6 +487,25 @@ function variantAfter(ref: Reference, refP: Prepared, title: Prepared): string |
   return undefined;
 }
 
+/**
+ * Searched words that only show up after the listing's name ("Cerelac Baby Cereal, Wheat Apple Cherry"):
+ * the word right after them there is part of the variant too.
+ */
+function segmentExtra(refP: Prepared, title: string): string | undefined {
+  const name = prepare(namePart(title));
+  for (const seg of title.split(/\s*[,(\[|:•]\s*/).slice(1)) {
+    const sp = prepare(seg).list;
+    let last = -1;
+    sp.forEach((t, i) => {
+      if (hitIn(t, refP, sp[i + 1]) && !hitIn(t, name)) last = i;
+    });
+    if (last < 0) continue;
+    const next = sp[last + 1];
+    if (next && !GENERIC.has(next) && !COLORS.has(next) && !isSizeToken(next) && !/^\d/.test(next) && !hitIn(next, refP) && next.length > 2) return next;
+  }
+  return undefined;
+}
+
 /** A one-letter model suffix the search doesn't have: "EOS R50 V" is another camera than the "EOS R50". */
 function letterSuffix(refText: string, refP: Prepared, titleNorm: string): string | undefined {
   const refNorm = normalize(refText);
@@ -504,7 +529,6 @@ function otherFlavour(refText: string, title: string): string | undefined {
 }
 
 // Diaper sizes: "Pampers Pants M 76" is not the L pack. Words or the letters on the pack.
-const DIAPER = /\b(?:diapers?|nappy|nappies|pampers|huggies|mamypoko|baby pants)\b/i;
 const DIAPER_SIZE: Record<string, string> = { newborn: 'nb', nb: 'nb', xs: 'xs', small: 's', s: 's', medium: 'm', m: 'm', large: 'l', l: 'l', xl: 'xl', 'extra large': 'xl', xxl: 'xxl', '2xl': 'xxl', xxxl: 'xxxl', '3xl': 'xxxl' };
 function diaperSizes(text: string): Set<string> {
   const t = text.toLowerCase().replace(/\bextra[\s-]+large\b/g, 'xl');
@@ -813,6 +837,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (suffix && !extra.includes(suffix)) extra.push(suffix);
   const flavour = ref.cats.includes('grocery') && !ref.cats.includes('electronics') ? otherFlavour(ref.text, title) : undefined;
   if (flavour && !extra.includes(flavour)) extra.push(flavour);
+  const seg = BABY_ONLY.test(ref.text) || (ref.cats.includes('grocery') && !ref.cats.includes('electronics')) ? segmentExtra(refP, title) : undefined;
+  if (seg && !extra.includes(seg)) extra.push(seg);
   const form = formClash(ref, qty, title);
   if (form && !extra.includes(form)) extra.push(form);
   if (after && !extra.includes(after)) extra.push(after);
@@ -827,6 +853,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // Refurbished / renewed units and combos or bundles are other offers than the product itself.
   if (USED.test(title) && !USED.test(ref.text)) why.offer = 'refurbished';
   else if (isCombo(ref.text, title)) why.offer = 'combo';
+  if (BABY_ONLY.test(ref.text)) extra.splice(0, extra.length, ...extra.filter((w) => w !== 'baby'));
   if (extra.length) {
     why.extra = extra;
     why.variant = extra.find((w) => isVariant(w, ref)) ?? extra[0];
