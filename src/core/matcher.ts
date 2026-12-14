@@ -54,7 +54,7 @@ export function normalize(s: string): string {
     .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1') // "Air" here isn't the MacBook Air variant
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
-    .replace(/\b(\d{1,4})\s*(?:s\b|(?=\s*(?:tablets?|capsules?|softgels?|tabs)\b))/g, '$1pack ') // "15 Tablets", "15's": a count, not a model
+    .replace(/\b(\d{1,4})\s*(?:s\b|nos\b|(?=\s*(?:tablets?|capsules?|softgels?|tabs)\b))/g, '$1pack ') // "15 Tablets", "15's": a count, not a model
     .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
     .replace(/[®™©]/g, ' ')
@@ -245,7 +245,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'earbuds earbud truly naturals smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +

@@ -30,6 +30,7 @@ so a new work session can pick up from here.
 | 2026-12-14 | 301 hand-labelled | 100 % | 95.2 % | 100 % |
 | 2026-12-14 (later) | 454 (316 hand + 138 from live lab results) | 100 % | 95.2 % | 100 % |
 | 2026-12-14 (run 3 + run 7 review) | 495 (+ 22 product-mode cases) | 100 % | 96.7 % | 100 % |
+| 2026-12-14 (runs 3/7/8/9 review, sports) | 568 (+ `lab-sports.tsv`) | 100 % | 99.4 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -60,6 +61,23 @@ error found in them was fixed; they stay as regression checks.
    share text / clipboard links from BigBasket, Blinkit, Zepto, Swiggy, PharmEasy, Netmeds, 1mg, Snapdeal,
    Shopsy, FirstCry, Poorvika. "You save" only between same-product matches.
 7. Product pages report their own price (`productFacts().price`) for the price-correctness check.
+8. Price check (lab run 8, 120 product pages: Flipkart 72, Reliance 27, Tata CLiQ 11, Nykaa 10): the price on
+   the search page equalled the product page's price every time, so search prices are used as they are.
+   Croma's pages carry no price (`productOffers: false`).
+9. Matcher, from the Amazon/Croma/Tata CLiQ review of run 3 and the product-mode runs 7:
+   refurbished/renewed and combos/bundles/kits/trios/gift sets are "different" (`why.offer`), unless searched
+   for; 2-in-1 products and multipacks of the same item stay a size question; "25W Samsung Compatible Charger",
+   "Ink Bottles - Compatible PIXMA G3010", "Metal Strap Compatible with Mi Band", "Replaceable Blade",
+   razor cartridge packs, "Sleeping Bag Liner" are accessories; "for Men" is not "for <product>";
+   "Galaxy A15 (5G) Bumper Case" is a case; appliance litres must match (253 L ≠ 256 L); "120+ modes" no
+   longer makes "Pro" into "Pro Plus"; Poorvika's "4GB-128GB"; descriptions (Truly Wireless, Noise
+   Cancelling after a part number, Smudge Proof, Skin Naturals, Camping) aren't variants.
+10. Sports: new `sports` category and Decathlon (server-rendered search cards: name, price, MRP, link,
+    image). Run 9 (60 sports searches): Decathlon matched 32. Type groups for table tennis tables / bats /
+    shuttlecocks / tents. Config version 4.
+11. Probed and skipped (prices only appear after scripts run, and we don't use private APIs): Tira, 1mg,
+    Apollo Pharmacy, Pepperfry, FirstCry. Shoppers Stop answers 403. Tata CLiQ's "empty" rows are real:
+    it doesn't sell most phones.
 
 Amazon from GitHub's US runners: 104 of 142 searches blocked (run 3), so Amazon is only checked from phones
 (`npm run live` on an Indian connection) and from saved fixtures.
@@ -70,13 +88,15 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 
 ## Next
 
-- [ ] Lab run 7 shards 0 and 1 (run 49207568331): review like shard 2 with
-      `node scripts/lab-nearmiss.ts <dir>` (rows where a same-brand listing scores ≥ 0.6 but isn't "exact").
-- [ ] Lab run 8 (49210271765, `price-check`): compare `best.price` with `page.facts.price` per site;
-      if search prices are stale on a site, prefer the page price there.
+- [x] Lab run 7 shards 0 and 1 reviewed (`lab-nearmiss.ts`); remaining near misses are listings without a
+      size in the title (Nykaa/Ajio; the product-page check settles those) or real other shades/lines.
+- [x] Lab run 8 price check: no stale search prices found.
+- [ ] A bigger typed run for coverage: grow `lab/queries/typed.txt` towards 1000+ searches across all
+      categories and review picks with `lab-rescore.ts --all` plus the price-outlier check (exact picks far
+      from the median exact price of the same search are usually wrong items).
 - [ ] Amazon discover shard (run 49203996985) → Amazon seeds for product mode.
 - [ ] Ajio / Croma / Tata CLiQ nomatch review; Myntra works only from phones (check `npm run live`).
-- [ ] More sites: Tira, Decathlon, Pepperfry (no product data in plain pages: need another way), FirstCry.
+- [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
 - [x] `config/sites.json` version 3 (new sites, health category, brand stores): phones pick it up after merge.
       Bump it again with every later sites.json change that should reach installed apps.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
