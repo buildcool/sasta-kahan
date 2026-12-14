@@ -104,6 +104,8 @@ export interface SiteConfig {
   browser?: BrowserConfig;
   /** Which categories this site is worth querying for. */
   categories: Category[];
+  /** A brand's own store: asked only when the search names one of these brands ("boat", "derma co"). */
+  brands?: string[];
   /** false → never fetched, only shown as a "Check manually" link. */
   fetch?: boolean;
   /** false → don't open product pages for bank offers (site has none / blocks quickly). */

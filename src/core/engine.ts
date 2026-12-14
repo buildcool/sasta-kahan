@@ -16,6 +16,7 @@ import {
   readSearch,
   refineWithPage,
   runSetup,
+  siteWanted,
   sortResults,
   wantsFallback,
   type FetchResult,
@@ -25,7 +26,7 @@ import {
   type SiteCheck,
 } from './search.ts';
 import { cleanSharedText, cleanStoreTitle, isProductTitle } from './share.ts';
-import type { Category, Offer, SiteConfig, SiteResult, Wallet } from './types.ts';
+import type { Offer, SiteConfig, SiteResult, Wallet } from './types.ts';
 
 export { sortResults } from './search.ts';
 
@@ -105,11 +106,8 @@ function noteOk(siteId: string) {
   saveBackoff(b);
 }
 
-export function sitesFor(cats: Category[]): { fetch: SiteConfig[]; manualOnly: SiteConfig[] } {
-  const general = cats.includes('general');
-  const relevant = getConfig().sites.filter((s) =>
-    general ? s.fetch !== false || s.categories.includes('general') : s.categories.some((c) => cats.includes(c)),
-  );
+export function sitesFor(ref: Reference): { fetch: SiteConfig[]; manualOnly: SiteConfig[] } {
+  const relevant = getConfig().sites.filter((s) => siteWanted(s, ref));
   return {
     fetch: relevant.filter((s) => s.fetch !== false),
     manualOnly: relevant.filter((s) => s.fetch === false),
@@ -206,7 +204,7 @@ async function productPage(site: SiteConfig, url: string, fresh?: boolean) {
 export async function runSearch(input: SearchInput): Promise<SiteResult[]> {
   const { query, wallet, onUpdate, signal, fresh, location: loc } = input;
   const ref = input.ref ?? makeReference(query, 'query');
-  const { fetch: toFetch, manualOnly } = sitesFor(ref.cats);
+  const { fetch: toFetch, manualOnly } = sitesFor(ref);
   const config = getConfig();
   const net: Net = { fetch: fetchText, ...input.net };
 

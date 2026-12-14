@@ -221,6 +221,97 @@
       "fees": { "note": "PharmEasy adds a delivery charge on small orders; prescription medicines need a valid prescription.", "verified": "2026-12-14" }
     },
     {
+      "id": "netmeds",
+      "name": "Netmeds",
+      "base": "https://www.netmeds.com",
+      "search": "https://www.netmeds.com/products?q={q}",
+      "categories": ["health"],
+      "productOffers": false,
+      "app": "com.NetmedsMarketplace.Netmeds",
+      "json": {
+        "name": ["name"],
+        "price": ["price.effective.min"],
+        "mrp": ["price.marked.min"],
+        "url": [],
+        "urlTemplate": "/product/{slug}",
+        "image": ["medias.0.url"],
+        "stock": ["sellable"]
+      },
+      "fees": { "note": "Netmeds adds a delivery charge on small orders; prescription medicines need a valid prescription.", "verified": "2026-12-14" }
+    },
+    {
+      "id": "boat",
+      "name": "boAt",
+      "base": "https://www.boat-lifestyle.com",
+      "search": "https://www.boat-lifestyle.com/search/suggest.json?q={q}&resources[type]=product&resources[limit]=10",
+      "categories": [],
+      "brands": ["boat"],
+      "productOffers": false,
+      "json": {
+        "name": ["title"],
+        "price": ["price"],
+        "mrp": ["compare_at_price_max"],
+        "url": ["url"],
+        "image": ["image"],
+        "stock": ["available"]
+      },
+      "emptyMarkers": ["\"products\":[]"]
+    },
+    {
+      "id": "noise",
+      "name": "Noise",
+      "base": "https://www.gonoise.com",
+      "search": "https://www.gonoise.com/search/suggest.json?q={q}&resources[type]=product&resources[limit]=10",
+      "categories": [],
+      "brands": ["noise"],
+      "productOffers": false,
+      "json": {
+        "name": ["title"],
+        "price": ["price"],
+        "mrp": ["compare_at_price_max"],
+        "url": ["url"],
+        "image": ["image"],
+        "stock": ["available"]
+      },
+      "emptyMarkers": ["\"products\":[]"]
+    },
+    {
+      "id": "dermaco",
+      "name": "The Derma Co",
+      "base": "https://www.thedermaco.com",
+      "search": "https://www.thedermaco.com/search/suggest.json?q={q}&resources[type]=product&resources[limit]=10",
+      "categories": [],
+      "brands": ["the derma co", "derma co", "dermaco"],
+      "productOffers": false,
+      "json": {
+        "name": ["title"],
+        "price": ["price"],
+        "mrp": ["compare_at_price_max"],
+        "url": ["url"],
+        "image": ["image"],
+        "stock": ["available"]
+      },
+      "emptyMarkers": ["\"products\":[]"]
+    },
+    {
+      "id": "mamaearth",
+      "name": "Mamaearth",
+      "base": "https://mamaearth.in",
+      "search": "https://mamaearth.in/search/suggest.json?q={q}&resources[type]=product&resources[limit]=10",
+      "categories": [],
+      "brands": ["mamaearth"],
+      "productOffers": false,
+      "json": {
+        "name": ["title"],
+        "price": ["price"],
+        "mrp": ["compare_at_price_max"],
+        "url": ["url"],
+        "image": ["image"],
+        "stock": ["available"]
+      },
+      "emptyMarkers": ["\"products\":[]"]
+    },
+    {
       "id": "vijaysales",
       "name": "Vijay Sales",
       "base": "https://www.vijaysales.com",

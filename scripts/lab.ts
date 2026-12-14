@@ -205,7 +205,7 @@ async function probe() {
     const r = await net.fetch({ url: full, method: 'GET', headers });
     const isJson = /^\s*[[{]/.test(r.body);
     const raw = `raw/probe-${i}.${isJson ? 'json' : 'html'}.gz`;
-    writeFileSync(`${outDir}/${raw}`, gzipSync(r.body.slice(0, 3_000_000)));
+    writeFileSync(`${outDir}/${raw}`, gzipSync(r.body.slice(0, 8_000_000)));
     const title = r.body.match(/<title[^>]*>([^<]{0,120})/i)?.[1]?.trim();
     appendFileSync(resultsFile, JSON.stringify({ i, url: full, http: r.status, bytes: r.body.length, ms: Date.now() - t0, title, raw }) + '\n');
     await sleep(delay);

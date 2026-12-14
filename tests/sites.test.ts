@@ -222,3 +222,56 @@ describe("PharmEasy (Dec 2026)", () => {
     expect(best?.title).toMatch(/^Dolo 650/);
   });
 });
+
+describe("Brand stores (Shopify search suggest)", () => {
+  it("boAt store: Airdopes 141 is exact, Gen 2 / Elite are not, link has no tracking", async () => {
+    const { readSearch } = await import("../src/core/search.ts");
+    const { makeReference } = await import("../src/core/matcher.ts");
+    const r = readSearch(
+      site("boat"),
+      { status: 200, body: fixture("search-boat") },
+      makeReference("boat airdopes 141", "query"),
+    );
+    expect(r.best?.price).toBe(999);
+    expect(r.best?.mrp).toBe(4490);
+    expect(r.best?.url).toBe(
+      "https://www.boat-lifestyle.com/products/airdopes-141",
+    );
+    expect(
+      r.listings
+        .filter((l) => /gen 2|elite/i.test(l.title))
+        .every((l) => l.match !== "exact"),
+    ).toBe(true);
+  });
+  it("The Derma Co titles get the brand back, so they can match", async () => {
+    const { readSearch } = await import("../src/core/search.ts");
+    const { makeReference } = await import("../src/core/matcher.ts");
+    const r = readSearch(
+      site("dermaco"),
+      { status: 200, body: fixture("search-dermaco") },
+      makeReference(
+        "the derma co pore minimizing sunscreen gel spf 50",
+        "query",
+      ),
+    );
+    expect(r.best?.title).toMatch(/^The Derma Co Pore Minimizing/);
+    expect(r.best?.match).toBe("exact");
+    expect(r.best?.price).toBe(449);
+  });
+  it("a brand store is asked only when the search starts with its brand", async () => {
+    const { siteWanted } = await import("../src/core/search.ts");
+    const { makeReference } = await import("../src/core/matcher.ts");
+    const q = (t: string) => makeReference(t, "query");
+    expect(siteWanted(site("noise"), q("noise colorfit pro 6"))).toBe(true);
+    expect(
+      siteWanted(site("noise"), q("sony noise cancelling headphones")),
+    ).toBe(false);
+    expect(siteWanted(site("boat"), q("boAt Airdopes 141"))).toBe(true);
+    expect(siteWanted(site("boat"), q("jbl tune 230nc"))).toBe(false);
+    expect(siteWanted(site("dermaco"), q("the derma co sunscreen"))).toBe(true);
+    expect(
+      siteWanted(site("dermaco"), q("derma co 1% hyaluronic sunscreen")),
+    ).toBe(true);
+    expect(siteWanted(site("amazon"), q("the derma co sunscreen"))).toBe(true);
+  });
+});
