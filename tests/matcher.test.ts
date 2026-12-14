@@ -369,7 +369,7 @@ describe('run 13: shared products', () => {
   const lab = (ref: string, title: string) => {
     const r = makeReference(ref, 'product');
     const s = match(ref, title, 'product');
-    return label(r, s.score, s.why);
+    return label(r, s.score, s.why!);
   };
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
