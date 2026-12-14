@@ -61,6 +61,9 @@ error found in them was fixed; they stay as regression checks.
    Shopsy, FirstCry, Poorvika. "You save" only between same-product matches.
 7. Product pages report their own price (`productFacts().price`) for the price-correctness check.
 
+Amazon from GitHub's US runners: 104 of 142 searches blocked (run 3), so Amazon is only checked from phones
+(`npm run live` on an Indian connection) and from saved fixtures.
+
 Lab run 7 (product mode, shard 2: Nykaa / Ajio / Croma / Netmeds): few exact matches, mostly because the
 Flipkart products aren't sold there (cycles, toys, unbranded items) or the search listing has no size;
 near misses were reviewed and labelled (`bench/lab-product.tsv`).
@@ -74,7 +77,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [ ] Amazon discover shard (run 49203996985) → Amazon seeds for product mode.
 - [ ] Ajio / Croma / Tata CLiQ nomatch review; Myntra works only from phones (check `npm run live`).
 - [ ] More sites: Tira, Decathlon, Pepperfry (no product data in plain pages: need another way), FirstCry.
-- [ ] Bump `config/sites.json` version (currently 2) once the new sites are settled, so phones pick them up
-      after merge.
+- [x] `config/sites.json` version 3 (new sites, health category, brand stores): phones pick it up after merge.
+      Bump it again with every later sites.json change that should reach installed apps.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [ ] Ajio "empty" pages for some searches (no listings, no empty marker): get a raw page and add the marker.
