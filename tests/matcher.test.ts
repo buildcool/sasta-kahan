@@ -470,6 +470,18 @@ describe('run 13: shared products', () => {
   };
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
+    // run 18
+    ['Mamaearth Onion Shampoo for Anti Hair Fall & Hair Growth with Onion Oil & Plant Keratin 250ml', 'MAMAEARTH Onion Hair Oil for Hair Regrowth & Hair Fall Control - 250 ml', 'similar'],
+    ['CETAPHIL Moisturising Cream', 'Cetaphil Moisturising Lotion For 48-Hour Hydration Restores Moisture Barrier In 1 Week', 'similar'],
+    ['Bella Vita Oud White Deo Parfum', 'BELLAVITA White Oud, Long Lasting , Unisex Eau de Parfum  -  20 ml, For Men & Women', 'similar'],
+    ['AJMAL Wisal Dhahab Parfum Deodorant - 200 ml', 'Ajmal Wisal Dhahab Parfum Deo for Men - 200 ml', 'exact'],
+    ['Clovia Women Full Coverage Non Padded Bra, Pink', 'Clovia Padded Non-Wired Full Coverage Bra', 'similar'],
+    ['Clovia Women Full Coverage Non Padded Bra, Pink', 'Clovia Cotton Non-Padded Non-Wired Full Coverage Bra', 'exact'],
+    ['OAKLEY Men Polarized Grey Lens Round Sunglasses - 0OO944094400956', 'Oakley Men Polarized Grey Lens Round Sunglasses - 0OO924292420552', 'similar'],
+    ['AVAASA SET Women Floral Print Straight Kurta with Palazzos', 'Avaasa Floral Print, Embroidered Cotton Rayon Straight Kurta for Women Blue', 'similar'],
+    ['Diwas by Manyavar Men Regular Fit Kurta with Mandarin Collar', 'Diwas By Manyavar Beige Regular Fit Kurta Set With Jacket', 'similar'],
+    ['Jack & Jones Mid Blue Skinny Fit Jeans', 'JACK & JONES Regular Men Blue Jeans', 'similar'],
+    ['Cetaphil Gentle Skin Cleanser Face Wash, 236 ml', 'Cetaphil Gentle Skin Cleanser For Normal, Dry Skin Hydrates And Softens, 236ml', 'exact'],
     // run 17
     ['Godrej Marvel 184 Litres 2 Star Direct Cool Single Door Refrigerator with Advanced Capillary Technology (52141501SD03859, Fossil Steel) (2026 Model)', 'Godrej 184 L Direct Cool Single Door 2 Star Refrigerator, Fossil Steel, RD EMARVEL 207B', 'exact'],
     ['HP M126a Laser Multi-function Monochrome USB Printer', 'HP LaserJet Pro MFP M126a All-in-One Mono Printer ( Black )', 'exact'],

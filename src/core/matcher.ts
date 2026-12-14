@@ -621,7 +621,7 @@ const MALE = /\b(?:men|man|mens|male|gents|boys?)\b/;
 const FEMALE = /\b(?:women|woman|womens|female|ladies|girls?)\b/;
 /** "Skechers Women Go Walk 6" isn't the men's shoe: a listing only for the other sex is another product. */
 // Clothes: a slim fit isn't the straight or regular fit of the same jeans.
-const FIT = /\b(slim|skinny|super\s+skinny|straight|regular|relaxed|tapered|loose|bootcut|boot\s+cut|oversized|baggy|wide\s+leg|carrot|comfort|athletic)(?:[\s-]+fit|\s+(?=jeans|trousers?|track\s*pants?|trackpants|joggers|chinos|shirts?|t-?shirts?))/gi;
+const FIT = /\b(slim|skinny|super\s+skinny|straight|regular|relaxed|tapered|loose|bootcut|boot\s+cut|oversized|baggy|wide\s+leg|carrot|comfort|athletic)(?:[\s-]+fit|\s+(?=jeans|trousers?|track\s*pants?|trackpants|joggers|chinos|shirts?|t-?shirts?)|\s+(?=(?:men|women|mens|womens|boys|girls)\s+(?:[a-z]+\s+)?(?:jeans|trousers?|chinos)\b))/gi; // "Regular Men Blue Jeans"
 function fits(text: string): string[] {
   return [...text.matchAll(FIT)].map((m) => m[1].toLowerCase().replace(/\s+/g, ' '));
 }
@@ -629,6 +629,14 @@ function fitClash(refText: string, title: string): string | undefined {
   const [mine, theirs] = [fits(refText), fits(title)];
   if (!mine.length || !theirs.length || theirs.some((f) => mine.includes(f))) return undefined;
   return `${theirs[0]} fit`;
+}
+
+// Ethnic sets: "Kurta with Palazzos" / "Kurta Set" isn't the kurta alone, and the other way round.
+const SET_PART = /\b(?:palazzos?|pants|trousers|dupatta|pyjamas?|churidars?|salwar|leggings|skirts?|sharara|dhoti|kurta\s+sets?|co-?ord\s+sets?)\b|\bset\b/i;
+function kurtaSetClash(refText: string, title: string): string | undefined {
+  if (!/\bkurt(?:a|i)s?\b/i.test(refText) || !/\bkurt(?:a|i)s?\b/i.test(title)) return undefined;
+  const [mine, theirs] = [SET_PART.test(refText), SET_PART.test(title)];
+  return mine === theirs ? undefined : theirs ? 'kurta set' : 'kurta only';
 }
 
 /**
@@ -670,7 +678,7 @@ function codesOf(text: string): string[] {
     .toLowerCase()
     .split(/[\s,()[\]|:;]+/)
     .map((w) => w.replace(/\.[a-z]{3,}$/, '').replace(/[-/]/g, ''))
-    .filter((w) => w.length >= 7 && /^[a-z]{1,6}\d/.test(w) && /\d[a-z0-9]*[a-z]/.test(w) && !/^[a-z]{1,6}[\d.]+(?:mah|gb|tb|mm|cm|ml|kg|hz|mp|inch|watts?)$/.test(w));
+    .filter((w) => w.length >= 7 && (/^[a-z]{1,6}\d/.test(w) || /^0[a-z]{1,3}\d{4}/.test(w)) && /\d[a-z0-9]*[a-z]/.test(w) && !/^[a-z]{1,6}[\d.]+(?:mah|gb|tb|mm|cm|ml|kg|hz|mp|inch|watts?)$/.test(w));
 }
 // TV model codes start with the screen size ("43UA82006LA", "55Q7F"); Samsung and Sony put a letter or two before it
 // ("QA55S85HAELXL", "K-55XR80M2").
@@ -740,6 +748,56 @@ function inOneClash(ref: Reference, title: string): string | undefined {
   const [mine, theirs] = [n(ref.text), n(title)];
   if (mine && theirs && mine !== theirs) return `${theirs} in 1`;
   if (mine && !theirs && ref.cats.includes('beauty') && !ref.cats.includes('electronics')) return `not ${mine} in 1`;
+  return undefined;
+}
+
+// Personal care: the kind of product in each name ("Onion Shampoo" isn't the "Onion Hair Oil", a "Moisturising Cream"
+// isn't the "Moisturising Lotion", a "Deo Parfum" isn't the "Eau de Parfum"). "Moisturiser" and "gel" go with many kinds.
+const CARE_KINDS: [string, RegExp][] = [
+  ['shampoo', /\bshampoos?\b/],
+  ['conditioner', /\bconditioners?\b/],
+  ['oil', /\b(?:hair|beard|body|essential|massage|coconut|almond|onion|rosemary|bhringraj|amla|argan)\s+(?:growth\s+)?oils?\b/],
+  ['serum', /\bserums?\b(?!\s+bars?)/],
+  ['face wash', /\bface\s*wash\b|\bcleanser\b|\bcleansing\s+(?:gel|foam|milk)\b/],
+  ['body wash', /\bbody\s*wash\b|\bshower\s+gel\b/],
+  ['soap', /\bsoaps?\b|\b(?:bathing|beauty|serum|cream|moisturi[sz]ing|soap)\s+bars?\b/],
+  ['lotion', /\blotions?\b/],
+  ['cream', /\bcreams?\b|\bcreme\b/],
+  ['toner', /\btoners?\b/],
+  ['deo', /\bdeo(?:dorant)?s?\b|\bbody\s+(?:spray|perfume)s?\b|\broll[\s-]?on\b/],
+  ['perfume', /\b(?:eau\s+de\s+(?:parfum|toilette)|edp|edt|perfumes?)\b/],
+  ['body mist', /\bbody\s+mists?\b/],
+  ['hair mask', /\bhair\s+masks?\b/],
+  ['face mask', /\bsheet\s+masks?\b|\bface\s+masks?\b|\bpeel[\s-]off\b/],
+  ['scrub', /\bscrubs?\b/],
+  ['lipstick', /\blipsticks?\b/],
+  ['lip balm', /\blip\s+balms?\b/],
+  ['kajal', /\bkajal\b/],
+  ['eyeliner', /\beye\s*liner\b/],
+  ['mascara', /\bmascara\b/],
+  ['foundation', /\bfoundation\b/],
+  ['primer', /\bprimer\b/],
+  ['compact', /\bcompact\s+powder\b|\bcompact\b(?=\s*(?:spf|$|-))/],
+];
+function careKinds(text: string, whole = false): string[] {
+  const t = normalize(whole ? text : namePart(text)).replace(/\bcream\s+(?:cleanser|hand\s*wash|body\s*wash|shampoo)\b/g, (m) => m.split(/\s+/).slice(1).join(' '));
+  return CARE_KINDS.filter(([, re]) => re.test(t)).map(([k]) => k);
+}
+function careKindClash(ref: Reference, title: string): string | undefined {
+  if (!ref.cats.includes('beauty') || ref.cats.includes('electronics') || ref.cats.includes('fashion')) return undefined;
+  // The kind is often after the name: "BELLAVITA White Oud, Long Lasting, Unisex Eau de Parfum".
+  const kinds = (x: string) => (careKinds(x).length ? careKinds(x) : careKinds(x.replace(/\b(?:with|for)\b.*$/i, ''), true));
+  const [mine, theirs] = [kinds(ref.text), kinds(title)];
+  if (!mine.length || !theirs.length || theirs.some((k) => mine.includes(k))) return undefined;
+  return theirs[0];
+}
+
+/** "Non Padded Bra" isn't the "Padded Bra": a "non-" word against the plain word. */
+function nonClash(refText: string, title: string): string | undefined {
+  const [r, t] = [refText.toLowerCase(), title.toLowerCase()];
+  const plain = (x: string, w: string) => new RegExp(`(?<!non[\\s-]?)\\b${w}\\b`).test(x);
+  for (const m of r.matchAll(/\bnon[\s-]?([a-z]{4,})\b/g)) if (plain(t, m[1]) && !new RegExp(`\\bnon[\\s-]?${m[1]}\\b`).test(t)) return m[1];
+  for (const m of t.matchAll(/\bnon[\s-]?([a-z]{4,})\b/g)) if (plain(r, m[1]) && !new RegExp(`\\bnon[\\s-]?${m[1]}\\b`).test(r)) return `non ${m[1]}`;
   return undefined;
 }
 
@@ -1367,13 +1425,13 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (kind && !extra.includes(kind)) extra.push(kind);
   const sex = genderClash(ref.text, title);
   if (sex && !extra.includes(sex)) extra.push(sex);
-  const fit = ref.cats.includes('fashion') ? fitClash(ref.text, title) : undefined;
+  const fit = ref.cats.includes('fashion') ? fitClash(ref.text, title) ?? kurtaSetClash(ref.text, title) : undefined;
   if (fit && !extra.includes(fit)) extra.push(fit);
   const dash = ref.mode === 'product' && ref.cats.includes('fashion') ? dashModelClash(ref.text, title) : undefined;
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
