@@ -37,7 +37,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (run 11 review, 616 new searches) | 684 | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (runs 13–14 review) | 726 (+ 443 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (runs 14–15 review) | 726 (+ 487 unit tests) | 100 % | 99.6 % | 100 % |
-| 2026-12-14 (runs 15–16 review) | 726 (+ 520 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-14 (runs 15–16 review) | 726 (+ 532 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -137,6 +137,12 @@ error found in them was fixed; they stay as regression checks.
       nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
     - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
       "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
+28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
+    homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
+    Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
+    "Rolled", "low" and "plastic" stay meaningful (Quaker Oats vs Rolled Oats, Jordan 1 Mid vs Low, a mop refill).
+    Dog / cat food vs biscuits and treats (a free bone with the food is still the food); vegetable and rice are
+    pet-food flavours (Pedigree Chicken, Egg & Rice ≠ Chicken & Vegetable).
 27. Run 15 shards 0 and 3 (Croma 98 ok, Reliance 95, Netmeds 28, PharmEasy 32; Amazon blocked 316/407, Meesho and
     Myntra blocked): of 119 "same product" picks, 10 were wrong; fixed: large appliances whose model codes are
     unrelated (LG MJEN326SFW vs MC3286BLU, US-Q18DNXE vs AS-Q19XNXE), IFB series codes (SXN 7012 vs MBN 7012K),
@@ -253,6 +259,6 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] `config/sites.json` version 3 (new sites, health category, brand stores): phones pick it up after merge.
       Bump it again with every later sites.json change that should reach installed apps.
 - [x] Run 16 (grocery with a location) reviewed: Done 26.
-- [ ] Next coverage run: fresh electronics / appliance shared titles (`seeds-4`) to check the new appliance code rules on more models.
+- [ ] Run 17 (`seeds-4.txt`, 420 new shared titles: appliances, electronics, beauty, grocery, health): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
