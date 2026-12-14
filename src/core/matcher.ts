@@ -40,6 +40,8 @@ export function normalize(s: string): string {
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
     .replace(/\bspf\s*(\d+)\s*\+/g, 'spf$1') // "SPF 50+" is SPF 50, not a Plus model
     .replace(/\blong[\s-]*lasting\b/g, 'longlasting')
+    .replace(/\b2[\s-]*min(?:ute)?s?\b/g, ' ') // Maggi's "2-Minute" is a slogan, not a model
+    .replace(/\bblack\s+tea\b/g, 'tea') // plain tea is black tea ("Tata Tea Gold … Black Tea Pouch")
     .replace(/(\d)\s*%/g, '$1pct') // 10% → 10pct
     .replace(/\b([a-z]{3,})\/[a-z]{3,}\b/g, '$1') // BigBasket's bilingual names: "Atta/Godihittu", "Ghee/Tuppa"
     .replace(/\bhigh\s+protein\b/g, 'highprotein')
@@ -50,6 +52,7 @@ export function normalize(s: string): string {
     .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1') // "Air" here isn't the MacBook Air variant
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
+    .replace(/\b(\d{1,4})\s*(?:s\b|(?=\s*(?:tablets?|capsules?|softgels?|tabs)\b))/g, '$1pack ') // "15 Tablets", "15's": a count, not a model
     .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
     .replace(/[®™©]/g, ' ')
@@ -256,7 +259,7 @@ const GENERIC = new Set(
     'gb ram rom storage expandable memory ssd console noise cancelling over ear in one gps ' +
     'razor shaving trimmer beard cordless rechargeable purifying pasteurised pasteurized refined iodised iodized evaporated shudh chakki ' +
     'masala glucose allround protection beauty slimfit regularfit skinnyfit relaxedfit straightfit taperedfit comfortfit dslr camera split star ' +
-    'tablets capsule capsules softgels strip strips syrup suspension drops ointment injection medicine ' +
+    'tablets tablet capsule capsules softgels strip strips syrup suspension drops ointment injection medicine chewable vitamin ' +
     'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition ' +
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
