@@ -1263,6 +1263,16 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
       s = Math.min(s, 0.8);
     }
   }
+  // Electronics shared from another site: brand, line and model ("JBL Tune 770NC", "Sony WF-C510") all there is the
+  // product, however many feature words the two sites add ("Wireless Over Ear ANC … Google Fast Pair").
+  if (need && s >= 0.6 && s < 0.86 && ref.cats.includes('electronics')) {
+    const head = refName.slice(0, 6);
+    const m = head.findIndex((t, i) => i > 0 && /\d/.test(t) && /[a-z]/.test(t) && !isSizeToken(t) && t.length >= 3 && !/^\d+(?:gb|tb|mah|w|hz|mp)$/.test(t));
+    if (m > 0) {
+      const id = refName.slice(0, m + 1).concat(VARIANT_WORDS.has(refName[m + 1]) ? [refName[m + 1]] : []);
+      if (id.every((t) => found.includes(t))) s = 0.86;
+    }
+  }
   // "aquaguard filter": the replacement filter, not a "Water Purifier with … Filter Technology".
   if (ref.mode === 'query' && /\b(?:filters?|cartridges?|candles?|membranes?|spares?|replacement)\b/i.test(ref.text) && /\b(?:purifiers?|vacuum cleaners?|chimneys?|air conditioners?)\b/i.test(namePart(title)) && !/\b(?:purifiers?|vacuum|chimneys?|ac|air conditioners?)\b/i.test(ref.text)) s = Math.min(s, 0.5);
   if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;

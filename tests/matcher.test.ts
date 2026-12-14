@@ -501,6 +501,8 @@ describe('run 13: shared products', () => {
     ['Centrum Women Multivitamin Tablets, 30 tablets', "Centrum Men & Women|Supports Overall Health (Veg) | World's No.1 Multivitamin, 2 x 30 Tablets", 'size'],
     ['Accu-Chek Active | Box | 10 Test Strips, 10 Glucometer Test Strips(s)', 'ACCU-CHEK Strips Active Test Strips - 50 Glucometer, White', 'size'],
     // Same product, other words.
+    ['JBL Tune 770NC Wireless Over Ear ANC Headphones with Upto 70 Hrs Playtime, Google Fast Pair (Blue)', 'JBL Tune 770NC Bluetooth Headset ( Blue )', 'exact'],
+    ['SONY WF-C510 Earbuds Comfortable Lightweight TWS Bluetooth, Black, True Wireless', 'Sony WF-C510 True Wireless ( Black )', 'exact'],
     ['Haier 190 L 3 Star Single Door Refrigerator (HRD-2103BNSA-P, Nickel Steel)', 'Haier 190 L Direct Cool Single Door 3 Star Refrigerator, Brushline Silver, HRD-2103BNSA-P', 'exact'],
     ['Nivea Soft Light Moisturising Cream, 100 ml', 'NIVEA Soft Light Moisturizer for Face, Hand & Body, 100ml', 'exact'],
     ['Daikin 1 Ton 3 Star Inverter Split AC FTKC35UV16W ( 1 Ton,3 Star )', 'Daikin 2025 Model 1 Ton 3 Star Split Inverter AC, FTKC35UV16W, White', 'exact'],
