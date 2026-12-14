@@ -41,6 +41,7 @@ export function normalize(s: string): string {
     .replace(/(\d)\s*%/g, '$1pct') // 10% → 10pct
     .replace(/\b([a-z]{3,})\/[a-z]{3,}\b/g, '$1') // BigBasket's bilingual names: "Atta/Godihittu", "Ghee/Tuppa"
     .replace(/\bhigh\s+protein\b/g, 'highprotein')
+    .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1') // "Air" here isn't the MacBook Air variant
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
     .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
@@ -78,6 +79,8 @@ const SIZE_TOKEN = /^(\d+(?:\.\d+)?)(ml|l|g|kg|gb|tb|cm|inch|ton|pack)$/;
 const isSizeToken = (t: string) => SIZE_TOKEN.test(t);
 /** Tokens that identify a model: contain digits (iphone "15", "181", "spf50") — must match. */
 const isModelToken = (t: string) => /\d/.test(t) && !isSizeToken(t);
+// Letters and at least three digits, six characters or more: a manufacturer's part number.
+const isPartNumber = (t: string) => t.length >= 6 && /[a-z]/.test(t) && /\d{3}/.test(t) && !isSizeToken(t);
 
 // "5G" on a phone is the network, not 5 grams.
 const NETWORK_CONTEXT =
@@ -251,14 +254,14 @@ const GENERIC = new Set(
     'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition ' +
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
-    'fast faster cooling heating energy saving efficient powerful ' +
+    'fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
 
 // Words that only describe (never name a product type): a listing may leave them out.
 const DESCRIBE = new Set(
-  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich'.split(' '),
+  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable'.split(' '),
 );
 
 // Colours never make a different product here (they rarely change the price).
@@ -493,6 +496,17 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
       if (isModelToken(t) && (!need || need.has(t))) hit -= w; // "airdopes 141" must not match "airdopes 181"
     }
   });
+  // A full part number ("HD9252", "SM-A556E") names the product: a listing may leave out the
+  // words around it ("PHILIPS HD9252/90 with Touch Panel" for "philips air fryer hd9252").
+  const partNumberOnly =
+    ref.mode === 'query' &&
+    missing.length > 0 &&
+    found[0] === rt[0] &&
+    found.some(isPartNumber) &&
+    !COVER_SEARCH.test(ref.text) &&
+    !new RegExp(ACCESSORY_RE.source).test(normalize(ref.text)) &&
+    missing.every((t) => !isModelToken(t) && !isVariant(t, ref));
+  if (partNumberOnly) total -= missing.reduce((a, t) => a + weight(t, rt.indexOf(t)), 0);
   let s = rt.length ? Math.max(0, hit / total) : 0;
 
   const refP = prepare(ref.text);
@@ -541,7 +555,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     why.variant = extra.find((w) => isVariant(w, ref)) ?? extra[0];
   }
   // A missing word that isn't just a description ("shampoo" for a conditioner) means another product.
-  const important = missing.filter((t) => (!need || need.has(t)) && !DESCRIBE.has(t) && !(GENERIC.has(t) && found.some(isModelToken)));
+  const important = partNumberOnly ? [] : missing.filter((t) => (!need || need.has(t)) && !DESCRIBE.has(t) && !(GENERIC.has(t) && found.some(isModelToken)));
   if (important.length && found.length >= 1) {
     if (ref.mode === 'query') {
       // Every word of a search counts ("shampoo" for a conditioner); a long search may have one the site writes differently.
