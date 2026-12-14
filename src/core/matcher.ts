@@ -263,14 +263,14 @@ const GENERIC = new Set(
     'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition ' +
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
-    'fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting ' +
+    'fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
 
 // Words that only describe (never name a product type): a listing may leave them out.
 const DESCRIBE = new Set(
-  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting'.split(' '),
+  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite'.split(' '),
 );
 
 // Colours never make a different product here (they rarely change the price).
