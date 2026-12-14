@@ -169,6 +169,7 @@
       "base": "https://www.croma.com",
       "search": "https://api.croma.com/searchservices/v1/search?currentPage=0&query={q}:relevance&fields=FULL&channel=WEB&channelCode=400049",
       "manual": "https://www.croma.com/searchB?q={q}",
+      "productOffers": false,
       "request": {
         "headers": { "Accept": "application/json", "Origin": "https://www.croma.com", "Referer": "https://www.croma.com/" }
       },
