@@ -441,5 +441,14 @@ describe('run 13: shared products', () => {
     ['Bose QuietComfort Earbuds Bluetooth, White Smoke, True Wireless', 'Bose New Quietcomfort Wireless Noise Cancelling Headphones| Bluetooth Over Ear Headphones', 'different'],
     ['Whirlpool 7 kg 5 Star Fully Automatic Top Load Washing Machine', 'Whirlpool 7 kg 5 Star with Ace Wash Station Semi Automatic Top Load Washing Machine', 'similar'],
     ['Hawkins Futura 22cm Tava (AT22), Black (AT22)', 'Hawkins Futura Tava (CIT22) Tawa 22 cm diameter, Cast Iron', 'similar'],
+    // Run 13 shard 0: part numbers of the same shape, Wi-Fi vs SIM, a brand before the first "|", counts of condoms.
+    ['Samsung 1.5 Ton 3 Star Inverter Split AC, AR60F19D13W (WindFree Cooling, 5 step Convertible Mode)', 'SAMSUNG 5 in 1 Convertible 1.5 Ton 3 Star Inverter Split Smart AC with Bespoke AI (Copper Condenser, AR50F19D1XH)', 'similar'],
+    ['BLUESTAR Blue Star 1 Ton 3 Star 5 in 1 Convertible Inverter Split AC, IA311ZXU (AI Pro, 4 Way Swing, 100% Copper, 2026 Launch)', 'Blue Star N Series Convertible 1 Ton 3 Star Inverter Split AC with AI Pro (2025 Model, Copper Condenser, ID312NNU)', 'similar'],
+    ['Samsung Galaxy Tab S10 FE 5G ( Gray, 8GB-128GB )', 'SAMSUNG Galaxy Tab S10 FE Wi-Fi Android Tablet with S Pen (10.9 Inch, 8GB RAM, 128GB ROM, Gray)', 'similar'],
+    ['Samsung Galaxy Tab S10 FE 5G ( Gray, 8GB-128GB )', 'SAMSUNG Galaxy Tab S10 FE Wi-Fi+5G Android Tablet with S Pen (10.9 Inch, 8GB RAM, 128GB ROM, Gray)', 'exact'],
+    ['Samsung Galaxy Watch7 LTE ( Silver,44 mm )', 'SAMSUNG Galaxy Watch7 Wi-Fi+Bluetooth Wear OS Smartwatch (37.3mm Super AMOLED Display, Silver Strap)', 'similar'],
+    ['Durex | Air Ultra Thin | Box | 10 Condoms', 'Durex Condoms - Extra Time 10\'s', 'similar'],
+    ['Durex | Air Ultra Thin | Box | 10 Condoms', 'Durex Condoms - Air 3\'s', 'size'],
+    ['Durex | Air Ultra Thin | Box | 10 Condoms', 'Durex Condoms - Air 10\'s', 'exact'],
   ])('%s ← %s', (ref, title, want) => expect(lab(ref, title)).toBe(want));
 });

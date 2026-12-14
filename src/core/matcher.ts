@@ -169,7 +169,7 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
     }
     if (value > 0) found.push({ value: Math.round(value * 100) / 100, unit });
   }
-  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?\b(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels)\)?|strip of (\d+)|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b|buy (?:1|one) get (?:1|one)/);
+  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?\b(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels|condoms?|condom\(s\)|pads|wipes|napkins|tea\s*bags)\)?|strip of (\d+)|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b|buy (?:1|one) get (?:1|one)/);
   let pack = 1;
   if (packM) pack = /buy (1|one) get/.test(packM[0]) ? 2 : parseInt(packM.slice(1).find(Boolean) ?? '1', 10);
   if (!(pack >= 1 && pack <= 200)) pack = 1;
@@ -300,7 +300,7 @@ const GENERIC = new Set(
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
     'typec fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
-    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins travel weight rust diameter ghz multifunction arm numbers capacity ' +
+    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins travel weight rust diameter ghz multifunction arm numbers capacity balanced ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -319,6 +319,7 @@ const COLORS = new Set(
 export function namePart(title: string): string {
   const parts = title
     .replace(/ I /g, ' | ') // "Tomato I Rich & Smooth I No Artificial Color"
+    .replace(/^\s*([A-Za-z][\w&'.]*)\s*\|\s*/, '$1 ') // "Durex | Air Ultra Thin | Box": the brand, then the name
     .replace(/\s*\(([A-Z]{2,4})\)\s+(?=[\w%])/g, ' $1 ') // "Optimum Nutrition (ON) 100% Whey Gold Standard": an initialism, not the end of the name
     .split(/\s*[,(\[|:•]\s*|\s+[-–—]\s+|\s+(?:with|for|featuring|includes?|including|having)\s+/i).filter((p) => tokens(p).length > 0);
   return parts[0] ?? title;
@@ -560,6 +561,13 @@ const MUST_FEATURES: [RegExp, string][] = [[/\bmag[\s-]*safe\b/i, 'no magsafe']]
 // Other lines of a brand that only the listing names: "Gold Standard - Primary Source Isolate" isn't the Gold Standard whey.
 const OTHER_LINES: [RegExp, string][] = [[/\bisolate\b/i, 'isolate'], [/\b(?:mass|weight)\s+gainers?\b/i, 'gainer'], [/\bcreatine\b/i, 'creatine']];
 function kindClash(refText: string, title: string): string | undefined {
+  // Tablets and watches come as Wi-Fi only or with a SIM: "Tab S10 FE 5G" isn't the "Tab S10 FE Wi-Fi".
+  const CELL = /\b(?:lte|cellular|4g|5g)\b/i;
+  const WIFI = /\bwi[\s-]?fi\b/i;
+  if (/\b(?:tab|tablet|pad|ipad|watch\d*|smartwatch)\b/i.test(title) && /\b(?:tab|tablet|pad|ipad|watch\d*|smartwatch)\b/i.test(refText)) {
+    if (CELL.test(refText) && !CELL.test(title) && WIFI.test(title)) return 'wi-fi only';
+    if (CELL.test(title) && !CELL.test(refText) && WIFI.test(refText)) return 'cellular';
+  }
   for (const [re, name] of MUST_FEATURES) if (re.test(refText) && !re.test(title)) return name;
   for (const [re, name] of OTHER_LINES) if (re.test(title) && !re.test(refText)) return name;
   for (const [a, b, name] of KINDS) {
@@ -721,6 +729,15 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
       if (!m || t.length < 6 || mineLong.some((r) => r[1] === m[1] || r.input!.startsWith(t) || t.startsWith(r.input!))) continue;
       if (mineLong.some((r) => r[2] === m[2])) return t;
     }
+  }
+  // Same shape, other numbers: an "AR50F19D1XH" isn't the "AR60F19D13W" AC, an "ID312NNU" isn't the "IA311ZXU".
+  // Colour codes keep the numbers ("SM-S938BZKC" / "SM-S938BZBC"), so they still match.
+  const shape = (t: string) => t.replace(/[a-z]+/g, 'L').replace(/\d+/g, 'D');
+  const nums = (t: string) => t.replace(/\D+/g, ' ').trim();
+  const isPart = (t: string) => PART_NUMBER.test(t) && t.length >= 7 && /^[a-z]/.test(t);
+  const mineParts = refP.list.filter(isPart);
+  if (mineParts.length && !title.list.some((t) => mineParts.some((r) => r === t || (t.length >= 6 && r.startsWith(t)) || t.startsWith(r)))) {
+    for (const t of title.list) if (isPart(t) && mineParts.some((r) => r[0] === t[0] && shape(r) === shape(t) && nums(r) !== nums(t))) return t;
   }
   // Power and capacity: a 1200 W dryer isn't the 1400 W one, a 20000 mAh power bank isn't the 10000 mAh one.
   for (const unit of ['w', 'mah']) {
