@@ -87,7 +87,7 @@ export function withBrand(site: SiteConfig, raw: Listing[]): Listing[] {
 
 function scored(raw: Listing[], ref: Reference, site: SiteConfig): SiteCheck {
   const listings = scoreListings(ref, withBrand(site, raw));
-  const best = pickBest(listings);
+  const best = pickBest(listings, ref);
   return { status: best ? 'ok' : 'nomatch', listings, best };
 }
 

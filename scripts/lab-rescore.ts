@@ -17,7 +17,7 @@ let changed = 0;
 for (const r of rows) {
   const ref = makeReference(r.input, r.mode === 'product' || productArg ? 'product' : 'query');
   const scored = scoreListings(ref, r.listings.map((l: any) => ({ ...l, url: l.url ?? '' })));
-  const best = pickBest(scored);
+  const best = pickBest(scored, ref);
   const was = r.best ? `${r.best.match} ${r.best.title}` : 'none';
   const now = best ? `${best.match} ${best.title}` : 'none';
   if (was !== now) changed++;

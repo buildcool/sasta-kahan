@@ -205,3 +205,32 @@ describe('condenseTitle: real Flipkart titles (Dec 2026)', () => {
     expect(condenseTitle('Gustora Tomato I Rich & Smooth I No Artificial Color Sauces & Ketchup, 1 kg')).toBe('gustora tomato 1kg');
   });
 });
+
+describe('appliances: another capacity is another model', () => {
+  const ref = makeReference('samsung 28 l convection microwave', 'query');
+  const l = (title: string, price: number): Listing => ({ site: 's', title, price, url: `u${price}` });
+  it('labels a 21 L microwave similar, not "other size"', () => {
+    expect(scoreListings(ref, [l('Samsung 21 L Convection Microwave Oven', 9990)])[0].match).toBe('similar');
+  });
+  it('among look-alikes, picks the searched capacity over a cheaper other one', () => {
+    const list = scoreListings(ref, [l('Samsung 21 L Convection Microwave Oven', 9990), l('Samsung 28 L Curd Making Convection Microwave Oven', 13230)]);
+    expect(pickBest(list, ref)?.price).toBe(13230);
+  });
+});
+
+describe('lab run 10 mistakes', () => {
+  const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
+  it.each([
+    ['xbox series x', 'NINTENDO Switch OLED Gaming Console, White, Loved by Fans, of PlayStation PS5 PRO,PS4,Xbox Series,Steam Deck Oled', 'different'],
+    ['philips hl7756 mixer grinder', 'PHILIPS HL7756 Mixer Juicer Jar', 'different'],
+    ['bajaj gx 1 mixer grinder', 'BAJAJ GX 1 500 W Juicer Mixer Grinder, GX 1 Black (410569) | 3 Jars | Black', 'exact'],
+    ['canon eos r50', 'Canon EOS R50 V Mirrorless Camera Body with RF-S14-30mm Lens, Black', 'similar'],
+    ['bblunt shampoo', 'BBLUNT 5 Minute Shampoo Hair Colour - 03 Chocolate Dark Brown', 'different'],
+    ['davidoff coffee', 'Davidoff Rich Aroma Strong Coffee Candy | Chewy Toffee Coffee Beans, 50 g', 'different'],
+    ['biotique papaya scrub', 'BIOTIQUE PAPAYA SCRUB 50GM + COCONUT CREAM 50GM, 2 Items in the set', 'different'],
+    ['pringles original', 'Pringles Potato Chips Pizza Flavor Pack of 4, 4 x 102 g', 'similar'],
+    ['boost 500 g', 'Gytree Total Menopause Support Daily Nutrition Boost Protien Powder - Cafe Mocha, 500g', 'different'],
+    ['boat airdopes 141', 'boAt Airdopes 141 Gen 2, 4 Mics ENx Tech,48H Battery', 'similar'],
+    ['jbl tune 520bt', 'JBL Tune 520 BT 57Hr Playtime, Pure Bass, Multi Connect Bluetooth Headset', 'exact'],
+  ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
+});

@@ -247,7 +247,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -441,7 +441,16 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
       if (i > lastHit) ended = true;
       return;
     }
-    if (/^\d+(\.\d+)?(w|mah|hz|mp|mm|pct)$/.test(t) || /^\d+\.\d+$/.test(t) || /^20[1-3]\d$/.test(t) || t.length === 1) return;
+    if (/^\d+(\.\d+)?(w|mah|hz|mp|mm|pct|hrs?|hours?|h|db|days?)$/.test(t) || /^\d+\.\d+$/.test(t) || /^20[1-3]\d$/.test(t) || /^ipx?\d+$/.test(t) || t.length === 1) return;
+    // "Airdopes 141 Gen 2" is the next generation; "AirPods 4 Gen" (Poorvika) and "Direct Cool" are just wording.
+    if (t === 'gen' || (t === 'cool' && name.list[i - 1] === 'direct')) {
+      const n = name.list[i + 1];
+      if (t === 'gen' && n && /^\d+$/.test(n) && !refP.set.has('gen')) out.push(`gen ${n}`);
+      return;
+    }
+    if (i > 0 && name.list[i - 1] === 'gen' && /^\d+$/.test(t)) return;
+    // Specs, not a model: "Airdopes 311 Pro w/ 50 HRS Playback".
+    if (/^\d+$/.test(t) && /^(?:hrs?|hours?|h|w|watts?|mah|db|days?|mins?)$/.test(name.list[i + 1] ?? '')) return;
     if (PART_NUMBER.test(t) && !refP.list.some(isModelToken)) return; // seller part numbers: "SDCZ48", "UA43U8100F"
     // Covered by the reference, also as part of a joined word ("airdopes141") or the other way round.
     if (hitIn(t, refP, name.list[i + 1]) || (i > 0 && refP.set.has(name.list[i - 1] + t))) return;
@@ -794,12 +803,15 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
 /** 0..1 — how well a listing title matches the reference. */
 export const score = (ref: Reference, title: string) => analyze(ref, title).score;
 
+// Appliances come in one capacity per model: a 259 L fridge is another model than the 265 L one, not another size.
+const APPLIANCE = /\b(?:refrigerators?|fridge|washing machines?|ac|air conditioners?|microwave|otg|geysers?|water heater|air coolers?|cooler|water purifier|air fryer|airfryer|inverter battery|ups)\b/i;
+
 export function label(ref: Reference, s: number, why: MatchWhy): MatchLabel {
   if (why.accessory || why.offer) return 'different';
   const exactThreshold = ref.mode === 'query' ? 0.99 : 0.85;
   const sameName = s >= exactThreshold && !why.variant;
   if (sameName) {
-    if (why.size === 'different') return 'size';
+    if (why.size === 'different') return APPLIANCE.test(ref.text) ? 'similar' : 'size';
     // Can't confirm it's the same thing: the listing doesn't say its size.
     return why.size === 'unknown' ? 'similar' : 'exact';
   }
@@ -826,14 +838,17 @@ export function median(xs: number[]): number {
  * Same-size items beat other sizes; different products are never picked;
  * in-stock items beat out-of-stock ones.
  */
-export function pickBest(scored: ScoredListing[]): ScoredListing | undefined {
+export function pickBest(scored: ScoredListing[], ref?: Reference): ScoredListing | undefined {
   const rank: Record<MatchLabel, number> = { exact: 3, similar: 2, size: 1, different: 0 };
   const matching = scored.filter((s) => s.match !== 'different');
   const inStock = matching.filter((s) => s.inStock !== false);
   const pool = inStock.length ? inStock : matching;
   if (!pool.length) return undefined;
   const topRank = Math.max(...pool.map((s) => rank[s.match]));
-  const tier = pool.filter((s) => rank[s.match] === topRank);
+  let tier = pool.filter((s) => rank[s.match] === topRank);
+  // Appliances: among look-alikes, the searched capacity beats another model's (a 28 L microwave, not a cheaper 21 L).
+  const sized = tier.filter((s) => s.why?.size === 'same');
+  if (topRank === rank.similar && sized.length && ref && APPLIANCE.test(ref.text)) tier = sized;
   const topScore = Math.max(...tier.map((s) => s.score));
   let close = tier.filter((s) => s.score >= topScore - 0.08);
   // One "same product" far cheaper than the rest is usually an accessory or a sample pack.
