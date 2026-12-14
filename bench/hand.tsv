@@ -1,0 +1,297 @@
+# mode	reference	listing title	truth (exact|color|size|variant|accessory|different)
+q	sony wh-1000xm5	Sony WH1000XM5 Wireless Noise Cancelling Headphones, 30Hrs Battery, Black	color
+q	sony wh-1000xm5	Sony WH-1000XM5 Bluetooth Headset (Black, On the Ear)	color
+q	sony wh-1000xm5	Sony WH-1000XM4 Wireless Noise Cancelling Headphones	variant
+q	sony wh-1000xm5	Sony WH-CH520 Wireless Headphones	different
+q	boat airdopes 141	boAt Airdopes 141 TWS Earbuds with 42H Playtime, ENx Tech (Bold Black)	color
+q	boat airdopes 141	boAt Airdopes141 Bluetooth Headset (Bold Black, True Wireless)	color
+q	boat airdopes 141	boAt Airdopes 141 ANC TWS Earbuds	variant
+q	boat airdopes 141	boAt Airdopes 181 TWS Earbuds	different
+q	boat airdopes 141	boAt Airdopes 141 Elite ANC	variant
+q	boat airdopes 141	Silicone Case Cover for boAt Airdopes 141	accessory
+q	iphone 15 128gb	Apple iPhone 15 (128 GB) - Black	color
+q	iphone 15 128gb	Apple iPhone 15 (Blue, 128 GB)	color
+q	iphone 15 128gb	Apple iPhone 15 Plus (128 GB) - Black	variant
+q	iphone 15 128gb	Apple iPhone 15 Pro (128 GB) - Natural Titanium	variant
+q	iphone 15 128gb	Apple iPhone 15 (256 GB) - Black	size
+q	iphone 15 128gb	Apple iPhone 15 (Pink, 512 GB)	size
+q	iphone 15 128gb	Spigen Ultra Hybrid Back Cover Case for iPhone 15 - Crystal Clear	accessory
+q	iphone 15 128gb	Apple iPhone 14 (128 GB) - Midnight	different
+q	iphone 15 128gb	Tempered Glass Screen Protector for iPhone 15 (Pack of 2)	accessory
+q	samsung galaxy s24 ultra 256gb	Samsung Galaxy S24 Ultra 5G AI Smartphone (Titanium Gray, 12GB, 256GB Storage)	color
+q	samsung galaxy s24 ultra 256gb	Samsung Galaxy S24 5G AI Smartphone (Onyx Black, 8GB, 256GB Storage)	variant
+q	samsung galaxy s24 ultra 256gb	SAMSUNG Galaxy S24 Ultra 5G (Titanium Violet, 512 GB) (12 GB RAM)	size
+q	samsung galaxy s24 fe	Samsung Galaxy S24 FE 5G AI Smartphone (Blue, 8GB, 128GB Storage)	exact
+q	samsung galaxy s24 fe	Samsung Galaxy S24 5G AI Smartphone (Onyx Black, 8GB, 128GB Storage)	variant
+q	samsung galaxy a55 5g	Samsung Galaxy A55 5G (Awesome Iceblue, 8GB, 128GB Storage)	exact
+q	samsung galaxy a55 5g	Samsung Galaxy A35 5G (Awesome Lilac, 8GB, 128GB Storage)	different
+q	oneplus 13r	OnePlus 13R | Smarter with OnePlus AI (12GB RAM, 256GB Storage) - Nebula Noir	exact
+q	oneplus 13r	OnePlus 13 | Snapdragon 8 Elite (12GB RAM, 256GB Storage)	variant
+q	oneplus nord ce4 lite	OnePlus Nord CE4 Lite 5G (Super Silver, 8GB RAM, 128GB Storage)	exact
+q	oneplus nord ce4 lite	OnePlus Nord CE4 (Celadon Marble, 8GB RAM, 128GB Storage)	variant
+q	oneplus nord ce4 lite	OnePlus Nord CE 4 Lite 5G (Mega Blue, 8GB RAM, 256GB)	exact
+q	redmi note 14 pro	Redmi Note 14 Pro 5G (Titan Black, 8GB RAM, 128GB Storage)	exact
+q	redmi note 14 pro	Redmi Note 14 Pro+ 5G (Spectre Blue, 8GB RAM, 256GB Storage)	variant
+q	redmi note 14 pro	Redmi Note 14 5G (Mystique White, 6GB RAM, 128GB Storage)	variant
+q	redmi note 14 pro	REDMI Note 14 Pro Plus 5G	variant
+q	realme 12 pro plus	realme 12 Pro+ 5G (Submarine Blue, 8GB RAM, 256GB Storage)	exact
+q	realme 12 pro plus	realme 12 Pro 5G (Navigator Beige, 8GB RAM, 256GB Storage)	variant
+q	poco x6 pro	POCO X6 Pro 5G (Racing Grey, 8GB RAM, 256GB Storage)	exact
+q	poco x6 pro	POCO X6 5G (Mirror Black, 8GB RAM, 256GB Storage)	variant
+q	google pixel 8a	Google Pixel 8a (Obsidian, 128 GB) (8 GB RAM)	exact
+q	google pixel 8a	Google Pixel 8 (Hazel, 128 GB)	variant
+q	google pixel 9	Google Pixel 9 Pro (Obsidian, 128 GB)	variant
+q	google pixel 9	Google Pixel 9 (Peony, 256 GB) (12 GB RAM)	exact
+q	nothing phone 2a	Nothing Phone (2a) 5G (Black, 8GB RAM, 128GB Storage)	exact
+q	nothing phone 2a	Nothing Phone (2a) Plus 5G (Grey, 12GB RAM, 256GB)	variant
+q	nothing phone 2a	Nothing Phone (2) 5G (Dark Grey, 12GB RAM, 256GB)	variant
+q	vivo t3 5g	vivo T3 5G (Cosmic Blue, 8GB RAM, 128GB Storage)	exact
+q	vivo t3 5g	vivo T3x 5G (Celestial Green, 6GB RAM, 128GB)	variant
+q	vivo t3 5g	vivo T3 Lite 5G (Majestic Black, 4GB RAM, 128GB)	variant
+q	vivo t3 5g	vivo T3 Ultra 5G (Frost Green, 8GB RAM, 256GB)	variant
+q	iqoo z9 5g	iQOO Z9 5G (Brushed Green, 8GB RAM, 256GB Storage)	exact
+q	iqoo z9 5g	iQOO Z9s 5G (Titanium Matte, 8GB RAM, 128GB)	variant
+q	iqoo z9 5g	iQOO Z9x 5G (Tornado Green, 6GB RAM, 128GB)	variant
+q	moto g64 5g	Motorola g64 5G (Mint Green, 8GB RAM, 128GB Storage)	exact
+q	moto g64 5g	Motorola g84 5G (Midnight Blue, 12GB, 256GB)	different
+q	jbl tune 760nc	JBL Tune 760NC Wireless Over Ear Active Noise Cancellation Headphones (Black)	exact
+q	jbl tune 760nc	JBL Tune 770NC Adaptive Noise Cancelling Wireless Headphones	different
+q	jbl flip 6	JBL Flip 6 Wireless Portable Bluetooth Speaker Pro Sound, 12 Hrs Playtime (Black)	exact
+q	jbl flip 6	JBL Flip 5 Portable Waterproof Speaker	different
+q	jbl flip 6	JBL Flip Essential 2	different
+q	jbl go 3	JBL Go 3, Wireless Ultra Portable Bluetooth Speaker (Blue)	exact
+q	jbl go 3	JBL Go 4 Wireless Ultra Portable Bluetooth Speaker	different
+q	jbl go 3	Hard Carrying Case for JBL Go 3 Portable Speaker	accessory
+q	apple airpods pro 2	Apple AirPods Pro (2nd Generation) with MagSafe Case (USB‑C)	exact
+q	apple airpods pro 2	Apple AirPods (2nd Generation)	variant
+q	apple airpods pro 2	Apple AirPods Pro 2 Wireless Earbuds, Active Noise Cancellation, Hearing Aid Feature	exact
+q	apple airpods 4	Apple AirPods 4 Wireless Earbuds, Bluetooth Headphones	exact
+q	apple airpods 4	Apple AirPods 4 with Active Noise Cancellation	variant
+q	apple airpods 4	Apple AirPods Pro (2nd Generation)	different
+q	samsung galaxy buds fe	Samsung Galaxy Buds FE (Graphite)	exact
+q	samsung galaxy buds fe	Samsung Galaxy Buds 3 Pro	different
+q	noise colorfit pro 6	Noise ColorFit Pro 6 Smart Watch with 1.85" AMOLED Display	exact
+q	noise colorfit pro 6	Noise ColorFit Pro 6 Max Smart Watch	variant
+q	noise colorfit pro 6	Noise ColorFit Pro 5 Smart Watch	different
+q	apple watch series 10	Apple Watch Series 10 GPS 42mm Jet Black Aluminium Case with Black Sport Band - S/M	exact
+q	apple watch series 10	Apple Watch Series 9 GPS 41mm Midnight Aluminium Case	different
+q	apple watch series 10	Screen Protector Case Cover for Apple Watch Series 10 42mm	accessory
+q	apple watch series 10	Nylon Sport Loop Strap Band Compatible with Apple Watch Series 10	accessory
+q	macbook air m3	Apple MacBook Air 13" Laptop with M3 chip: 13.6-inch Liquid Retina Display, 8GB Unified Memory, 256GB SSD Storage	exact
+q	macbook air m3	Apple MacBook Air Laptop: Apple M2 chip, 13.6-inch Liquid Retina Display, 16GB RAM, 256GB SSD	different
+q	macbook air m3	Apple MacBook Pro 14" M3 Laptop	variant
+q	macbook air m3	Laptop Sleeve Bag for MacBook Air M3 13 inch	accessory
+q	kindle paperwhite	Amazon Kindle Paperwhite (16 GB) – Now with a larger display	exact
+q	kindle paperwhite	Kindle Paperwhite Signature Edition (32 GB)	variant
+q	kindle paperwhite	Fabric Case Cover for Kindle Paperwhite 11th Gen	accessory
+q	fire tv stick 4k	Amazon Fire TV Stick 4K with all-new Alexa Voice Remote	exact
+q	fire tv stick 4k	Amazon Fire TV Stick (3rd Gen) with Alexa Voice Remote	different
+q	fire tv stick 4k	Amazon Fire TV Stick 4K Max	variant
+q	amazon echo dot 5th gen	Amazon Echo Dot (5th Gen) | Smart speaker with Bigger sound, Motion Detection	exact
+q	amazon echo dot 5th gen	Amazon Echo Pop | Smart speaker with Alexa	different
+q	amazon echo dot 5th gen	Wall Mount Holder Stand for Echo Dot 5th Gen	accessory
+q	playstation 5 slim	Sony PlayStation®5 Console (slim)	exact
+q	playstation 5 slim	Sony PS5 DualSense Wireless Controller	accessory
+q	playstation 5 slim	Sony PlayStation 5 Slim Digital Edition	variant
+q	logitech m331 silent mouse	Logitech M331 Silent Plus Wireless Mouse, 2.4GHz with USB Nano Receiver - Black	exact
+q	logitech m331 silent mouse	Logitech M330 Silent Plus Wireless Mouse	different
+q	sandisk 128gb pendrive	SanDisk Ultra Flair USB 3.0 128GB Pen Drive	exact
+q	sandisk 128gb pendrive	SanDisk Ultra Dual Drive Luxe USB Type C 128GB	exact
+q	sandisk 128gb pendrive	SanDisk Ultra Flair USB 3.0 64GB Pen Drive	size
+q	samsung t7 1tb ssd	Samsung T7 1TB Portable SSD, up to 1,050 MB/s, USB 3.2 Gen.2 (MU-PC1T0T/WW), Titan Gray	exact
+q	samsung t7 1tb ssd	Samsung T7 Shield 1TB Portable SSD	variant
+q	samsung t7 1tb ssd	Samsung T7 2TB Portable SSD	size
+q	anker 20w charger	Anker 20W USB C Charger, PowerPort III Fast Charger	exact
+q	anker 20w charger	Anker 65W GaN Charger	different
+q	mi power bank 20000mah	Xiaomi Power Bank 4i 20000mAh 33W Fast Charging	exact
+q	mi power bank 20000mah	Mi 10000mAh Power Bank 3i	different
+q	philips air fryer hd9252	PHILIPS Air Fryer HD9252/90 with Touch Panel, uses up to 90% less fat, 1400W, 4.1 Liter	exact
+q	philips air fryer hd9252	PHILIPS Air Fryer HD9200/90	different
+q	philips trimmer bt3211	Philips BT3211/15 cordless rechargeable Beard Trimmer	exact
+q	philips trimmer bt3211	Philips BT3221/15 Beard Trimmer	different
+q	philips trimmer bt3211	Replacement Blade for Philips BT3211 Trimmer	accessory
+q	canon eos 1500d	Canon EOS 1500D 24.1 Digital SLR Camera (Black) with EF S18-55 is II Lens	exact
+q	canon eos 1500d	Canon EOS 3000D DSLR Camera	different
+q	canon eos 1500d	Camera Bag for Canon EOS 1500D	accessory
+q	canon pixma g3010	Canon PIXMA G3010 All-in-One Wireless Ink Tank Colour Printer	exact
+q	canon pixma g3010	Canon GI-790 Ink Bottle for G3010	accessory
+q	samsung 43 inch crystal 4k tv	Samsung 108 cm (43 inches) Crystal 4K Vivid Ultra HD Smart LED TV UA43CUE60AKLXL (Black)	exact
+q	samsung 43 inch crystal 4k tv	Samsung 138 cm (55 inches) Crystal 4K Ultra HD Smart LED TV	size
+q	samsung 43 inch crystal 4k tv	Wall Mount Bracket for Samsung 43 inch TV	accessory
+q	lg 1.5 ton 5 star split ac	LG 1.5 Ton 5 Star DUAL Inverter Split AC (Copper, AI Convertible 6-in-1)	exact
+q	lg 1.5 ton 5 star split ac	LG 1.5 Ton 3 Star DUAL Inverter Split AC	variant
+q	lg 1.5 ton 5 star split ac	LG 2 Ton 5 Star Split AC	size
+q	prestige popular svachh 5 litre pressure cooker	Prestige Popular Svachh Aluminium Pressure Cooker, 5 Litre	exact
+q	prestige popular svachh 5 litre pressure cooker	Prestige Popular Svachh Aluminium Pressure Cooker, 3 Litre	size
+q	prestige popular svachh 5 litre pressure cooker	Prestige Popular Aluminium Pressure Cooker, 5 Litre	variant
+q	prestige popular svachh 5 litre pressure cooker	Prestige Deluxe Plus Pressure Cooker 5 L	variant
+q	prestige popular svachh 5 litre pressure cooker	Prestige Pressure Cooker Gasket for 5 Litre Popular Svachh	accessory
+q	hawkins classic 3 litre pressure cooker	Hawkins Classic Aluminium Pressure Cooker, 3 Litre, Silver (CL3T)	exact
+q	hawkins classic 3 litre pressure cooker	Hawkins Contura Black 3 Litre	variant
+q	milton thermosteel 1 litre flask	Milton Thermosteel Flip Lid Flask, 1000 ml, Silver	exact
+q	milton thermosteel 1 litre flask	Milton Thermosteel Flip Lid Flask, 500 ml	size
+q	lakme sunscreen spf 50	Lakme Sun Expert Tinted Sunscreen SPF 50 PA+++, 50 ml	exact
+q	lakme sunscreen spf 50	LAKMĒ Sun Expert SPF 50 PA+++ Ultra Matte Lotion Sunscreen 100 ml	exact
+q	lakme sunscreen spf 50	Lakme Sun Expert SPF 30 PA++ Ultra Matte Sunscreen	different
+q	lakme sunscreen spf 50	Lotus Herbals Safe Sun SPF 50	different
+q	minimalist sunscreen spf 50	Minimalist SPF 50 Sunscreen with Multi-Vitamins, 50 g	exact
+q	minimalist sunscreen spf 50	Minimalist SPF 60 Silicone-Free Sunscreen	different
+q	minimalist niacinamide 10% serum	Minimalist 10% Niacinamide Face Serum with Zinc, 30 ml	exact
+q	minimalist niacinamide 10% serum	Minimalist 5% Niacinamide Face Moisturizer	different
+q	minimalist niacinamide 10% serum	Minimalist 10% Vitamin C Face Serum	different
+q	cetaphil gentle skin cleanser 250 ml	Cetaphil Gentle Skin Cleanser, 250ml	exact
+q	cetaphil gentle skin cleanser 250 ml	Cetaphil Gentle Skin Cleanser 125 ml	size
+q	cetaphil gentle skin cleanser 250 ml	Cetaphil Gentle Skin Cleanser, 500 ml	size
+q	cetaphil gentle skin cleanser 250 ml	Cetaphil Oily Skin Cleanser 250 ml	different
+q	nivea soft cream 100 ml	NIVEA Soft Light Moisturising Cream, 100ml	exact
+q	nivea soft cream 100 ml	NIVEA Soft Light Moisturising Cream 300 ml	size
+q	nivea soft cream 100 ml	NIVEA Creme 100 ml	different
+q	nivea soft cream 100 ml	Nivea Soft Light Moisturiser, 100 g	exact
+q	mamaearth onion hair oil	Mamaearth Onion Hair Oil for Hair Growth, 250 ml	exact
+q	mamaearth onion hair oil	Mamaearth Onion Shampoo for Hair Growth, 250 ml	different
+q	mamaearth onion hair oil	Mamaearth Onion Hair Oil 150 ml	exact
+q	himalaya neem face wash 150 ml	Himalaya Purifying Neem Face Wash 150 ml	exact
+q	himalaya neem face wash 150 ml	Himalaya Purifying Neem Face Wash 100 ml	size
+q	himalaya neem face wash 150 ml	Himalaya Oil Clear Lemon Face Wash 150 ml	different
+q	himalaya neem face wash 150 ml	Himalaya Purifying Neem Face Wash, 150ml (Pack of 2)	size
+q	dove shampoo 340 ml	Dove Intense Repair Shampoo 340 ml	exact
+q	dove shampoo 340 ml	Dove Hair Fall Rescue Conditioner 340 ml	different
+q	head and shoulders shampoo 650 ml	Head & Shoulders Anti Dandruff Shampoo, Cool Menthol, 650 ml	exact
+q	head and shoulders shampoo 650 ml	Head & Shoulders Shampoo 340 ml	size
+q	parachute coconut oil 500 ml	Parachute 100% Pure Coconut Oil, 500 ml	exact
+q	parachute coconut oil 500 ml	Parachute Advansed Aloe Vera Enriched Coconut Hair Oil 500 ml	variant
+q	parachute coconut oil 500 ml	Parachute Coconut Oil 1 L	size
+q	colgate strong teeth 200 g	Colgate Strong Teeth Anticavity Toothpaste, 200 g	exact
+q	colgate strong teeth 200 g	Colgate Strong Teeth Toothpaste 100g Pack of 2	size
+q	colgate strong teeth 200 g	Colgate MaxFresh Toothpaste 200 g	different
+q	dove soap pack of 4	Dove Cream Beauty Bathing Bar 100 g (Pack of 4)	exact
+q	dove soap pack of 4	Dove Cream Beauty Bathing Bar 100 g	size
+q	gillette mach 3	Gillette Mach3 Manual Shaving Razor	exact
+q	gillette mach 3	Gillette Mach3 Cartridges, 4 count	accessory
+q	gillette mach 3	Gillette Mach 3 Turbo Razor	variant
+q	levis 511 jeans	Levi's Men's 511 Slim Fit Jeans	exact
+q	levis 511 jeans	Levis Men Slim Fit Mid Rise Jeans 511	exact
+q	levis 511 jeans	Levi's Men's 512 Slim Taper Jeans	different
+q	levis 511 jeans	Levi's Men's 65504 Skinny Jeans	different
+q	nike revolution 7	Nike Men's Revolution 7 Running Shoes	exact
+q	nike revolution 7	Nike Men's Revolution 6 Running Shoes	different
+q	nike revolution 7	Nike Revolution 7 EasyOn	variant
+q	asics gel kayano 30	ASICS Men's Gel-Kayano 30 Running Shoes	exact
+q	asics gel kayano 30	ASICS Gel-Kayano 31 Running Shoes	different
+q	asics gel kayano 30	ASICS GEL-KAYANO 30 Running Shoes For Men	exact
+q	puma smash v2	Puma Unisex-Adult Smash v2 L Sneakers	exact
+q	puma smash v2	Puma Smash v3 Sneakers	different
+q	crocs classic clog	Crocs Unisex-Adult Classic Clog	exact
+q	crocs classic clog	Crocs Unisex Classic Lined Clog	variant
+q	crocs classic clog	Jibbitz Charms for Crocs Classic Clog	accessory
+q	casio vintage watch	Casio Vintage A158WA-1Q Digital Watch	exact
+q	safari trolley bag 65 cm	Safari Pentagon 65 cms Medium Check-in Polypropylene Hard Sided Trolley Bag	exact
+q	safari trolley bag 65 cm	Safari Pentagon 55 cms Cabin Trolley	size
+q	amul taaza toned milk 500 ml	Amul Taaza Toned Milk 500 ml	exact
+q	amul taaza toned milk 500 ml	Amul Taaza Toned Milk 1 L	size
+q	amul taaza toned milk 500 ml	Amul Gold Full Cream Milk 500 ml	different
+q	amul taaza toned milk 500 ml	Amul Taaza Homogenised Toned Milk (Tetra Pak) 1 L	size
+q	amul butter 500 g	Amul Pasteurised Butter 500 g	exact
+q	amul butter 500 g	Amul Butter 100 g	size
+q	amul butter 500 g	Amul Garlic and Herbs Butter 100 g	different
+q	amul butter 500 g	Amul Lite Butter 500 g	variant
+q	amul ghee 1 l	Amul Pure Ghee 1 L (Tin)	exact
+q	amul ghee 1 l	Amul Pure Ghee 1 L Pouch	exact
+q	amul ghee 1 l	Amul Cow Ghee 1 L	variant
+q	amul ghee 1 l	Amul Pure Ghee 500 ml	size
+q	aashirvaad atta 10 kg	Aashirvaad Shudh Chakki Atta 10 kg	exact
+q	aashirvaad atta 10 kg	Aashirvaad Select Sharbati Atta 10 kg	variant
+q	aashirvaad atta 10 kg	Aashirvaad Multigrain Atta 5 kg	different
+q	aashirvaad atta 10 kg	Aashirvaad Shudh Chakki Atta 5 kg	size
+q	fortune sunflower oil 1 l	Fortune Sunlite Refined Sunflower Oil 1 L Pouch	exact
+q	fortune sunflower oil 1 l	Fortune Sunlite Refined Sunflower Oil 5 L Jar	size
+q	fortune sunflower oil 1 l	Fortune Rice Bran Health Oil 1 L	different
+q	india gate basmati rice 5 kg	India Gate Basmati Rice Classic 5 kg	exact
+q	india gate basmati rice 5 kg	India Gate Feast Rozzana Basmati Rice 5 kg	variant
+q	india gate basmati rice 5 kg	India Gate Basmati Rice Super 1 kg	size
+q	tata salt 1 kg	Tata Salt Vacuum Evaporated Iodised Salt 1 kg	exact
+q	tata salt 1 kg	Tata Salt Lite, 15% Low Sodium Iodised Salt 1 kg	variant
+q	tata salt 1 kg	Tata Salt Rock Salt (Sendha Namak) 1 kg	variant
+q	tata salt 1 kg	Tata Salt Himalayan Pink Salt 1 kg	variant
+q	tata tea gold 500 g	Tata Tea Gold 500 g	exact
+q	tata tea gold 500 g	Tata Tea Gold Care 500 g	variant
+q	tata tea gold 500 g	Tata Tea Premium 500 g	different
+q	tata tea gold 500 g	Tata Tea Gold 1 kg	size
+q	nescafe classic 100 g	Nescafe Classic Instant Coffee Powder 100 g Jar	exact
+q	nescafe classic 100 g	Nescafe Gold Blend 100 g	different
+q	nescafe classic 100 g	Nescafe Classic Instant Coffee 50 g	size
+q	maggi 2 minute noodles pack of 12	Maggi 2-Minute Masala Instant Noodles, 70 g (Pack of 12)	exact
+q	maggi 2 minute noodles pack of 12	Maggi 2-Minute Masala Noodles 70 g	size
+q	maggi 2 minute noodles pack of 12	Maggi Masala Noodles 840 g (12 x 70 g)	exact
+q	kelloggs corn flakes 875 g	Kellogg's Corn Flakes Original 875 g	exact
+q	kelloggs corn flakes 875 g	Kellogg's Chocos 875 g	different
+q	kelloggs corn flakes 875 g	Kellogg's Corn Flakes 475 g	size
+q	parle g 800 g	Parle-G Gold Biscuits 1 kg	different
+q	parle g 800 g	Parle G Original Glucose Biscuits 800 g	exact
+q	parle g 800 g	Parle-G Biscuit, 800g	exact
+q	cadbury dairy milk silk	Cadbury Dairy Milk Silk Chocolate Bar, 60 g	exact
+q	cadbury dairy milk silk	Cadbury Dairy Milk Chocolate Bar 50 g	different
+q	cadbury dairy milk silk	Cadbury Dairy Milk Silk Oreo 130 g	variant
+q	cadbury dairy milk silk	Cadbury Dairy Milk Silk Bubbly 50 g	variant
+q	kissan tomato ketchup 950 g	Kissan Fresh Tomato Ketchup 950 g	exact
+q	kissan tomato ketchup 950 g	Kissan Fresh Tomato Ketchup 2 kg	size
+q	kissan tomato ketchup 950 g	Kissan Sweet & Spicy Ketchup 950 g	variant
+q	dabur honey 1 kg	Dabur Honey 100% Pure 1 kg	exact
+q	dabur honey 1 kg	Dabur Honey 500 g	size
+q	dabur honey 1 kg	Dabur Honitus Cough Syrup	different
+q	bournvita 1 kg	Cadbury Bournvita Chocolate Health Drink 1 kg Jar	exact
+q	bournvita 1 kg	Cadbury Bournvita 500 g Refill Pack	size
+q	bournvita 1 kg	Cadbury Bournvita Lil Champs 500 g	variant
+q	coca cola 2 l	Coca-Cola Soft Drink 2 L Bottle	exact
+q	coca cola 2 l	Coca-Cola Zero Sugar 2 L	variant
+q	coca cola 2 l	Diet Coke 1.25 L	different
+q	surf excel easy wash 1 kg	Surf Excel Easy Wash Detergent Powder 1 kg	exact
+q	surf excel easy wash 1 kg	Surf Excel Quick Wash Detergent Powder 1 kg	different
+q	surf excel easy wash 1 kg	Surf Excel Easy Wash 3 kg	size
+q	surf excel matic liquid 2 l	Surf Excel Matic Front Load Liquid Detergent 2 L	exact
+q	surf excel matic liquid 2 l	Surf Excel Matic Top Load Liquid Detergent 2 L	variant
+q	harpic toilet cleaner 1 l	Harpic Power Plus Disinfectant Toilet Cleaner Liquid 1 L	exact
+q	harpic toilet cleaner 1 l	Harpic Power Plus Toilet Cleaner 500 ml	size
+q	harpic toilet cleaner 1 l	Harpic Bathroom Cleaner 1 L	different
+q	lizol floor cleaner 975 ml	Lizol Disinfectant Surface & Floor Cleaner Liquid, Citrus, 975 ml	exact
+q	lizol floor cleaner 975 ml	Lizol Floor Cleaner Floral 2 L	size
+q	pampers pants m 76	Pampers All round Protection Pants, Medium size baby diapers (M), 76 Count	exact
+q	pampers pants m 76	Pampers Pants Large 64 Count	different
+q	pampers pants m 76	Pampers Premium Care Pants Medium 54 count	variant
+q	pedigree adult 3 kg	Pedigree Adult Dry Dog Food, Chicken & Vegetables, 3 kg	exact
+q	pedigree adult 3 kg	Pedigree Puppy Dry Dog Food, Chicken & Milk 3 kg	variant
+q	pedigree adult 3 kg	Pedigree Adult Dry Dog Food 10 kg	size
+q	duracell aa battery	Duracell Ultra Alkaline AA Battery, 8 Pieces	exact
+q	duracell aa battery	Duracell AAA Batteries 8 pcs	different
+q	fevicol 1 kg	Fevicol MR Synthetic Resin Adhesive 1 kg	exact
+q	fevicol 1 kg	Fevicol SH Synthetic Resin Adhesive 1 kg	variant
+q	yoga mat	Boldfit Yoga Mat for Women and Men, 6mm	exact
+q	yoga mat	Yoga Mat Bag Carrier	accessory
+p	Apple iPhone 15 (128 GB) - Black	Apple iPhone 15 (Black, 128 GB)	exact
+p	Apple iPhone 15 (128 GB) - Black	Apple iPhone 15 (Blue, 128 GB)	color
+p	Apple iPhone 15 (128 GB) - Black	Apple iPhone 15 Plus (Black, 128 GB)	variant
+p	Apple iPhone 15 (128 GB) - Black	Apple iPhone 15 (Black, 256 GB)	size
+p	Apple iPhone 15 (128 GB) - Black	Apple iPhone 15 Pro (Black Titanium, 128 GB)	variant
+p	boAt Airdopes 141 Bluetooth TWS Earbuds with 42H Playtime, Low Latency Mode for Gaming, ENx Tech, IWP, IPX4 Water Resistance (Bold Black)	boAt Airdopes 141 with 42 Hours Playback Bluetooth Headset (Bold Black, True Wireless)	exact
+p	boAt Airdopes 141 Bluetooth TWS Earbuds with 42H Playtime, Low Latency Mode for Gaming, ENx Tech, IWP, IPX4 Water Resistance (Bold Black)	boAt Airdopes 141 ANC with 32dB ANC Bluetooth Headset	variant
+p	boAt Airdopes 141 Bluetooth TWS Earbuds with 42H Playtime, Low Latency Mode for Gaming, ENx Tech, IWP, IPX4 Water Resistance (Bold Black)	boAt Airdopes 131 Bluetooth Headset	different
+p	SAMSUNG Galaxy S24 Ultra 5G (Titanium Gray, 256 GB) (12 GB RAM)	Samsung Galaxy S24 Ultra 5G AI Smartphone (Titanium Gray, 12GB, 256GB Storage)	exact
+p	SAMSUNG Galaxy S24 Ultra 5G (Titanium Gray, 256 GB) (12 GB RAM)	Samsung Galaxy S24 Ultra 5G AI Smartphone (Titanium Black, 12GB, 256GB Storage)	color
+p	SAMSUNG Galaxy S24 Ultra 5G (Titanium Gray, 256 GB) (12 GB RAM)	Samsung Galaxy S24 Ultra 5G AI Smartphone (Titanium Gray, 12GB, 512GB Storage)	size
+p	SAMSUNG Galaxy S24 Ultra 5G (Titanium Gray, 256 GB) (12 GB RAM)	Samsung Galaxy S24 5G AI Smartphone (Marble Gray, 8GB, 256GB Storage)	variant
+p	Lakme Sun Expert SPF 50 PA+++ Ultra Matte Lotion Sunscreen, 100 ml	LAKMĒ Sun Expert Ultra Matte SPF 50 PA+++ Sunscreen Lotion (100 ml)	exact
+p	Lakme Sun Expert SPF 50 PA+++ Ultra Matte Lotion Sunscreen, 100 ml	Lakme Sun Expert SPF 50 PA+++ Ultra Matte Lotion Sunscreen, 50 ml	size
+p	Lakme Sun Expert SPF 50 PA+++ Ultra Matte Lotion Sunscreen, 100 ml	Lakme Sun Expert Tinted Sunscreen SPF 50 PA+++ 50 ml	different
+p	Lakme Sun Expert SPF 50 PA+++ Ultra Matte Lotion Sunscreen, 100 ml	Lakme Sun Expert SPF 50 Aqua Sunscreen Gel 50 ml	different
+p	Prestige Popular Svachh Aluminium Pressure Cooker, 5 Litre, Silver	Prestige Svachh Popular Pressure Cooker 5 L	exact
+p	Prestige Popular Svachh Aluminium Pressure Cooker, 5 Litre, Silver	Prestige Popular Plus Svachh 5 Litre	variant
+p	Prestige Popular Svachh Aluminium Pressure Cooker, 5 Litre, Silver	Prestige Popular Svachh Aluminium Pressure Cooker, 3 Litre, Silver	size
+p	Amul Pasteurised Butter, 500 g Carton	Amul Butter Pasteurised 500 g	exact
+p	Amul Pasteurised Butter, 500 g Carton	Amul Butter 100 g	size
+p	Sony WH-1000XM5 Wireless Noise Cancelling Headphones with Auto NC Optimizer, 30 Hrs Battery, Black	Sony WH1000XM5 Bluetooth Headset (Black, On the Ear)	exact
+p	Sony WH-1000XM5 Wireless Noise Cancelling Headphones with Auto NC Optimizer, 30 Hrs Battery, Black	Sony WH-1000XM4 Industry Leading Wireless Noise Cancellation Headphones, Black	variant
+p	Levi's Men's 511 Slim Fit Jeans (18298-0911_Blue_32)	Levi's Men 511 Slim Fit Mid-Rise Jeans	exact
+p	Levi's Men's 511 Slim Fit Jeans (18298-0911_Blue_32)	Levi's Men 512 Slim Tapered Fit Jeans	different
+p	Nivea Soft Light Moisturising Cream, 100 ml	NIVEA Soft Light Moisturizer for Face, Hand & Body, 100ml	exact
+p	Nivea Soft Light Moisturising Cream, 100 ml	NIVEA Soft Light Moisturizer 200 ml	size
+p	Nivea Soft Light Moisturising Cream, 100 ml	NIVEA Creme All Season Multi-Purpose Cream 100 ml	different
