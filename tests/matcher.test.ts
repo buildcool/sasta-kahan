@@ -355,6 +355,7 @@ describe('run 10: brands, supplies and appliances', () => {
     ['redmi note 15 pro 5g 8gb 256gb', 'REDMI Note 15 Pro + 5G (Carbon Black, 256 GB), 8 GB RAM', 'similar'],
     ['nintendo switch 2', 'Super Mario Galaxy + Super Mario Galaxy 2 Switch | Classic Adventure Collection | Best Value Nintendo Switch Games', 'different'],
     ['nintendo switch 2', 'NINTENDO Switch 2 Gaming Console| The Ultimate 3-in-1 Gaming Powerhouse| Next Version', 'exact'],
+    ['sebamed baby wash 400 ml', 'SEBAMED Set of 2 Baby Lotion (400 ml) and Baby Wash Extra Soft (200 ml) Combo', 'different'],
     ['kent ro water purifier grand plus', 'KENT Grand Plus-Black RO Water Purifier 111099B 20 L RO + In-Tank UV + UF + TDS', 'exact'],
     ['protinex original 250 g', 'Protinex Powder - Rich Chocolate Flavour 200 gm (Refill Pack)', 'similar'],
     ['lego classic', 'LEGO Classic Creative Space Planets Kit 11037 ( 450 Pieces), Multicolor', 'exact'],

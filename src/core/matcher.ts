@@ -833,7 +833,7 @@ function isCombo(refText: string, title: string): boolean {
   const head = title.split('|')[0];
   if (/\b2\s*-?\s*in\s*-?\s*1\b|\b2in1\b/i.test(head)) return false; // "2-in-1 Shampoo & Conditioner" is one bottle
   // "Combo Pack of 2 … Shampoo", "Star Combo - Lay's … (Pack of 2)": more of the same thing, a size question.
-  const multipack = /\b(?:pack|combo|set)\s+of\s+\d|\b\d+\s*(?:x|pcs|pieces|units)\b/i.test(head) && !/[+&]/.test(head);
+  const multipack = /\b(?:pack|combo|set)\s+of\s+\d|\b\d+\s*(?:x|pcs|pieces|units)\b/i.test(head) && !/[+&]|\)\s+and\s/i.test(head); // "Set of 2 Baby Lotion (400 ml) and Baby Wash"
   // A drill or tool kit is one product: the tool with its bits.
   const toolKit = /\b(?:drill|tool|tools|repair|screwdriver|socket|bits?|first aid|cricket|starter|cleaning|lens|building|soldering|glucometer|meter|monitor|filter|service)\s+kit\b/i;
   if (COMBO_WORD.test(head.replace(toolKit, ' ')) && !COMBO_WORD.test(refText) && !multipack) return true;
