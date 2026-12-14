@@ -336,6 +336,7 @@ const COLORS = new Set(
 export function namePart(title: string): string {
   const parts = title
     .replace(/ I /g, ' | ') // "Tomato I Rich & Smooth I No Artificial Color"
+    .replace(/^\s*(\d+\s+(?:years?|yrs?|months?))\s+[-–—]\s+/i, '$1 ') // "2 Year - resQ Care Plan": the plan's length, then its name
     .replace(/^\s*([A-Za-z][\w&'.]*)\s*\|\s*/, '$1 ') // "Durex | Air Ultra Thin | Box": the brand, then the name
     .replace(/\s*\(([A-Z]{2,4})\)\s+(?=[\w%])/g, ' $1 ') // "Optimum Nutrition (ON) 100% Whey Gold Standard": an initialism, not the end of the name
     .split(/\s*[,(\[|:•]\s*|\s+[-–—]\s+|\s+(?:with|for|featuring|includes?|including|having)\s+/i).filter((p) => tokens(p).length > 0);
@@ -592,6 +593,7 @@ const KINDS: [RegExp, RegExp, string][] = [
   [/\bfront[\s-]*load(?:ing)?\b/i, /\btop[\s-]*load(?:ing)?\b/i, 'top load'],
   [/\bdirect[\s-]*cool\b/i, /\bfrost[\s-]*free\b/i, 'frost free'],
   [/\b(?:upper\s+)?arm\b/i, /\bwrist\b/i, 'wrist'], // BP monitors
+  [/\bmixer[\s-]+grinder\b/i, /\bfood\s+processor\b/i, 'food processor'],
 ];
 // Features that make another product even when they're only in the feature list: a MagSafe power bank.
 const MUST_FEATURES: [RegExp, string][] = [[/\bmag[\s-]*safe\b/i, 'no magsafe']];
@@ -609,7 +611,7 @@ function kindClash(refText: string, title: string): string | undefined {
   for (const [re, name] of OTHER_LINES) if (re.test(title) && !re.test(refText)) return name;
   for (const [a, b, name] of KINDS) {
     if (a.test(refText) && !b.test(refText) && b.test(title) && !a.test(title)) return name;
-    if (b.test(refText) && !a.test(refText) && a.test(title) && !b.test(title)) return name.replace(/^(?:semi automatic|window|top load|frost free|wrist)$/, (w) => ({ 'semi automatic': 'fully automatic', window: 'split', 'top load': 'front load', 'frost free': 'direct cool', wrist: 'arm' })[w]!);
+    if (b.test(refText) && !a.test(refText) && a.test(title) && !b.test(title)) return name.replace(/^(?:semi automatic|window|top load|frost free|wrist|food processor)$/, (w) => ({ 'semi automatic': 'fully automatic', window: 'split', 'top load': 'front load', 'frost free': 'direct cool', wrist: 'arm', 'food processor': 'mixer grinder' })[w]!);
   }
   return undefined;
 }

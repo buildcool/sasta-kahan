@@ -471,6 +471,9 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 17
+    ['Prestige Endura Pro 1000 W Juicer Mixer Grinder, Pro with Ball Bearing-Multi Functional food processing attachments Watts | 6 Jars | Black, Silver', 'Prestige Endura Pro 1000 Watt Food Processor with 7 Blades (Black)', 'similar'],
+    ['2 Year - resQ Care Plan (RCP) Extended Warranty - Water Purifier (without Filter), from Rs.5000 to Rs.10000', '2 Year Extended Warranty for Smartwatch (Rs 1 - Rs 5000) Email Delivery', 'similar'],
+    ['zebronics zeb transformer', 'Zebronics Transformer-M Wired Gaming Mouse, Black', 'similar'],
     ['LG 12 kg Front Loading Fully Automatic Washing Machine, FHD1207STB, Platinum Black', 'LG 12.0Kg Fully Automatic Front Load Washing Machine,  FX1412N5O ANBQEIL ( Onyx Black )', 'similar'],
     ['Samsung 138 cm (55 Inch) 4K QLED Smart LED TV (55Q7F)', 'Samsung OLED 4K Ultra HD Smart TV 2026, QA55S85HAELXL ( 55 inch )', 'similar'],
     ['Samsung 138 cm (55 Inch) 4K QLED Smart LED TV (55Q7F)', 'Samsung 138 cm (55 inch) QLED Ultra HD (4K) Smart Tizen TV QA55Q7FAAULXL', 'exact'],
