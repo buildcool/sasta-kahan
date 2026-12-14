@@ -696,12 +696,14 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     }
   }
   if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
+  // "Mach 3 Shaving Razor Blades, 6 Cartridges": a refill pack, not the razor ("Razor with 2 Cartridges" is the razor).
+  else if (s >= 0.5 && !/\b(?:blades?|cartridges?|refills?)\b/.test(ref.text.toLowerCase()) && /\b\d+\s*(?:cartridges|blades)\b/i.test(title) && /\b(?:shav\w*|razors?)\b/i.test(title) && !/\brazor\b(?!\s+blades?)/i.test(title)) why.accessory = true;
   // "Seagate 512 GB Xbox Series X S Portable SSD", "DualSense Wireless Controller": made for a console.
   else if (s >= 0.5 && CONSOLE.test(ref.text) && !STORAGE.test(ref.text) && STORAGE.test(title)) why.accessory = true;
   // The search's last word naming what the listing is for: "Football Shoes" for "nivia football",
   // "Cycle Water Bottle" for "decathlon cycle".
   else if (s >= 0.5 && ref.mode === 'query' && rt.length >= 2) {
-    const m = titleNorm.match(new RegExp(`\\b${rt[rt.length - 1]}\\s+(?:water\\s+)?(${FOR_NOUNS})\\b`));
+    const m = titleNorm.match(new RegExp(`\\b${rt[rt.length - 1]}\\s+(?:(?:water|sport|sports|training|practice|kit)\\s+)?(${FOR_NOUNS})\\b`));
     if (m && !rt.includes(m[1]) && !rt.includes(m[1].replace(/s$/, ''))) why.accessory = true;
   }
   return { score: s, why };
