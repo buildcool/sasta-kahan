@@ -13,6 +13,11 @@ describe('extractQuantity', () => {
     ['Nivea Cream 100ml (Pack of 2)', { value: 100, unit: 'ml', pack: 2 }],
     ['iPhone 15 (Black, 128 GB) 6GB RAM', { value: 128, unit: 'gb', pack: 1 }],
     ['ON Gold Standard Whey 2 lb', { value: 907, unit: 'g', pack: 1 }],
+    ['HIMALAYA Soft & Gentle Baby Wipes - 72 Wipes (Buy 3 Get 1 Free - 288 wipes), 4 Wipes', { value: 1, unit: 'pcs', pack: 288 }],
+    ['HIMALAYA Soft & Gentle Baby Wipes - 72 Wipes (Pack of 4 - 288 wipes), 4 Wipes', { value: 1, unit: 'pcs', pack: 288 }],
+    ['LIFEBUOY Lemon Fresh Soap 125 g (Buy 5 Get 2), 7 x 125 g', { value: 125, unit: 'g', pack: 7 }],
+    ['Dove Soap 100 g Buy 1 Get 1', { value: 100, unit: 'g', pack: 2 }],
+    ['himalaya gentle baby wipes 72', { value: 1, unit: 'pcs', pack: 72 }],
   ])('%s', (title, q) => expect(extractQuantity(title)).toEqual(q));
 
   it('returns undefined when there is no size', () => {
@@ -248,6 +253,21 @@ describe('lab run 10 mistakes', () => {
     ['bajaj gx 1 mixer grinder', 'BAJAJ GX 1 500 W Juicer Mixer Grinder, GX 1 Black (410569) | 3 Jars | Black', 'exact'],
     ['canon eos r50', 'Canon EOS R50 V Mirrorless Camera Body with RF-S14-30mm Lens, Black', 'similar'],
     ['bblunt shampoo', 'BBLUNT 5 Minute Shampoo Hair Colour - 03 Chocolate Dark Brown', 'different'],
+    // Run 16 (grocery with a location): marketing names, spellings and the lines that are other products.
+    ['aashirvaad shudh chakki atta 5 kg', 'AASHIRVAAD Superior MP Atta, 5 kg', 'exact'],
+    ['aashirvaad shudh chakki atta 5 kg', 'Aashirvaad Atta/Godihittu - Whole Wheat, 5 kg', 'exact'],
+    ['aashirvaad shudh chakki atta 5 kg', 'Aashirvaad Chakki Khapli Atta, 5 kg', 'similar'],
+    ['id fresh idli dosa batter 1 kg', 'iD Fresh Idly Dosa Batter 1 kg', 'exact'],
+    ['amul dark chocolate 150 g', 'Amul Sugar Free Dark Chocolate Bar, 150 g', 'similar'],
+    ['amul kool kesar 180 ml', 'Amul Kool Sugar Free Drink - Kesar Flavour, 180 ml', 'similar'],
+    ['digene gel 200 ml', 'Digene | Acidity & Gas Relief | Mixed Fruit | Sugar Free | Antacid Gel 200 Ml, 200 ml Gel', 'exact'],
+    ['dabur honey 500 g', 'Dabur Organic Honey| Convenient Pack | Ideal for Everyday Use, 500 ml', 'similar'],
+    ['dabur honey 500 g', 'Dabur Honey - 100% Pure, 500 g', 'exact'],
+    ['patanjali honey 1 kg', 'PATANJALI Pure Honey, No Sugar Added, Unprocessed and Organic Honey, Shahed, 1 kg', 'exact'],
+    ['lion dates 500 g', 'LION Dry Dates, 1 x 500 g', 'similar'],
+    ['society tea 1 kg', 'Society Masala Instant Tea Pouch, 1 kg', 'similar'],
+    ['himalaya gentle baby wipes 72', 'HIMALAYA Soft & Gentle Baby Wipes - 72 Wipes (Buy 3 Get 1 Free - 288 wipes), 4 Wipes', 'size'],
+    ['himalaya gentle baby wipes 72', 'Himalaya Soft & Gentle Baby Wipes, 72 pcs', 'exact'],
     ['davidoff coffee', 'Davidoff Rich Aroma Strong Coffee Candy | Chewy Toffee Coffee Beans, 50 g', 'different'],
     ['biotique papaya scrub', 'BIOTIQUE PAPAYA SCRUB 50GM + COCONUT CREAM 50GM, 2 Items in the set', 'different'],
     ['pringles original', 'Pringles Potato Chips Pizza Flavor Pack of 4, 4 x 102 g', 'similar'],

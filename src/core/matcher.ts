@@ -86,7 +86,7 @@ export function normalize(s: string): string {
     .replace(/\bultra[\s-]+(portable|light(?:weight)?|thin|soft|fast|clear|bright|smooth|comfort)\b/g, '$1') // descriptive "ultra"
     .replace(/\bdigital\s+slr\b/g, 'dslr')
     .replace(/\b(slim|regular|skinny|relaxed|straight|tapered|loose|comfort)\s+fit\b/g, '$1fit')
-    .replace(/\bu\.\s?s\.(?=\s)/g, 'us').replace(/\bkasoori\b/g, 'kasuri').replace(/\bhooded\s+sweat\s?shirts?\b/g, 'hoodie').replace(/\bwhitner\b/g, 'whitener').replace(/\bflip[\s-]*flops?\b/g, 'flipflops') // U.S. Polo; site spellings
+    .replace(/\bu\.\s?s\.(?=\s)/g, 'us').replace(/\bkasoori\b/g, 'kasuri').replace(/\bidly\b/g, 'idli').replace(/\bhooded\s+sweat\s?shirts?\b/g, 'hoodie').replace(/\bwhitner\b/g, 'whitener').replace(/\bflip[\s-]*flops?\b/g, 'flipflops') // U.S. Polo; site spellings
     .replace(/\ball\s+round\b/g, 'allround')
     .replace(/\bfull\s*hd\b/g, 'fhd')
     .replace(/\bmoisturi[sz](?:ing|er|ers)\b/g, 'moisturiser')
@@ -171,13 +171,23 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
     }
     if (value > 0) found.push({ value: Math.round(value * 100) / 100, unit });
   }
-  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?\b(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels|condoms?|condom\(s\)|pads|wipes|napkins|tea\s*bags|(?:test\s*)?strips)\)?|strip of (\d+)|test\s*strips\s*-\s*(\d+)\b|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b|buy (?:1|one) get (?:1|one)/);
+  const packM = t.match(/pack of (\d+)|\b(?:wipes|pads|napkins|diapers|tablets|capsules|tea\s*bags|pcs|pieces)\s+(\d{1,3})$|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?\b(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels|condoms?|condom\(s\)|pads|wipes|napkins|tea\s*bags|(?:test\s*)?strips)\)?|strip of (\d+)|test\s*strips\s*-\s*(\d+)\b|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b/);
   let pack = 1;
   // "2 x 30 Tablets": two bottles of 30.
   const packs = t.match(/\b(\d{1,2})\s*(?:x|\*)\s*(\d{1,3})\s*(?:tablets|capsules|softgels|strips|pcs)\b/);
   if (packs) pack = parseInt(packs[1], 10) * parseInt(packs[2], 10);
-  else if (packM) pack = /buy (1|one) get/.test(packM[0]) ? 2 : parseInt(packM.slice(1).find(Boolean) ?? '1', 10);
+  else if (packM) pack = parseInt(packM.slice(1).find(Boolean) ?? '1', 10);
   if (!(pack >= 1 && pack <= 200)) pack = 1;
+  // "72 Wipes (Pack of 4 - 288 wipes)": the total is given too.
+  const counts = [...t.matchAll(/\b(\d{1,4})\s*(?:wipes|pads|napkins|pcs|pieces|diapers)\b/g)].map((m) => parseInt(m[1], 10));
+  const packOf = t.match(/\bpack of (\d{1,2})\b/);
+  if (packOf && counts.some((c) => counts.includes(c * parseInt(packOf[1], 10)) && c > 1)) pack = Math.max(...counts);
+  // "72 Wipes (Buy 3 Get 1 Free)": four packs of 72; "7 x 125 g (Buy 5 Get 2)" already counts them.
+  const deal = t.match(/\bbuy\s*(\d{1,2}|one)\s*get\s*(\d{1,2}|one)\b/);
+  if (deal) {
+    const n = [deal[1], deal[2]].reduce((a, x) => a + (x === 'one' ? 1 : parseInt(x, 10)), 0);
+    if (pack !== n) pack = pack > 1 ? pack * n : n;
+  }
   if (!found.length) return pack > 1 ? { value: 1, unit: 'pcs', pack } : undefined;
   // Storage: biggest number (128GB beats 8GB RAM). Volume/weight: one item ("12 x 70 g"), else the first mention.
   // Screen / bag size only when there's nothing else.
@@ -313,7 +323,7 @@ const GENERIC = new Set(
 
 // Words that only describe (never name a product type): a listing may leave them out.
 const DESCRIBE = new Set(
-  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite size'.split(' '),
+  'shudh chakki flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite size'.split(' '),
 );
 
 // Colours never make a different product here (they rarely change the price).
@@ -698,6 +708,20 @@ function formMissing(ref: Reference, title: string): string | undefined {
 function sugarFreeClash(refText: string, title: string): string | undefined {
   const sf = /\b(?:sugar[\s-]*free|zero\s+sugar|diabetic)\b/i;
   if (sf.test(refText) && !sf.test(title)) return 'with sugar';
+  // "Amul Sugar Free Dark Chocolate" for "amul dark chocolate": the sugar-free line is its own product.
+  // Medicines often just say they are sugar free ("Digene … Sugar Free | Antacid Gel").
+  if (sf.test(title) && !sf.test(refText) && !/\b(?:sugar|sweetener|stevia)\b/i.test(refText) && !/\b(?:syrup|suspension|gel|tablets?|lozenges?|antacid)\b/i.test(title)) return 'sugar free';
+  return undefined;
+}
+
+/** Grocery lines that are other products than the plain one: "Dabur Organic Honey", "Lion Dry Dates", "Society Masala Instant Tea". */
+function groceryLineClash(refText: string, title: string): string | undefined {
+  const r = refText.toLowerCase();
+  const t = title.toLowerCase();
+  const brand = r.split(/\s+/)[0];
+  if (!/\borganic/.test(r) && brand.length > 2 && new RegExp(`^${brand.replace(/[^a-z0-9]/g, '')}\\S*\\s+organic\\b`).test(t.replace(/[^a-z0-9\s]/g, ''))) return 'organic';
+  if (/\bdates\b/.test(r) && !/\bdry\b/.test(r) && /\bdry\s+dates\b/.test(t)) return 'dry';
+  if (/\btea\b/.test(r) && !/\b(?:instant|premix)\b/.test(r) && /\b(?:instant\s+(?:\w+\s+)?tea|tea\s+premix)\b/.test(t)) return 'instant';
   return undefined;
 }
 
@@ -1262,6 +1286,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   for (const c of [codeClash(ref.text, title), inOneClash(ref, title), formMissing(ref, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
+  const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
+  if (line && !extra.includes(line)) extra.push(line);
   const nappy = diaperClash(ref.text, title);
   if (nappy) extra.push(nappy);
   const meter = stripsClash(ref.text, title);
