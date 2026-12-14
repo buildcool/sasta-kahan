@@ -20,7 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: m
-        run: echo "matrix=$(jq -c '[.jobs[] as $j | range(0; (.shards // 1)) as $i | {job: $j, shard: "\($i)/\(.shards // 1)"}]' lab/trigger.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "matrix=$(jq -c '[.shards as $n | .jobs[] as $j | range(0; ($n // 1)) as $i | {job: $j, shard: "\($i)/\($n // 1)"}]' lab/trigger.json)" >> "$GITHUB_OUTPUT"
 
   run:
     needs: plan
