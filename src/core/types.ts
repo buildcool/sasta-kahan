@@ -1,4 +1,4 @@
-export type Category = 'beauty' | 'fashion' | 'electronics' | 'grocery' | 'home' | 'general';
+export type Category = 'beauty' | 'fashion' | 'electronics' | 'grocery' | 'home' | 'health' | 'general';
 
 /** A price you get by applying a public coupon on the site (no card needed). */
 export interface Coupon {

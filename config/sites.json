@@ -7,7 +7,7 @@
       "name": "Amazon",
       "base": "https://www.amazon.in",
       "search": "https://www.amazon.in/s?k={q}",
-      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general"],
+      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general", "health"],
       "app": "in.amazon.mShop.android.shopping",
       "selectors": {
         "item": "[data-component-type=s-search-result]",
@@ -38,7 +38,7 @@
       "name": "Flipkart",
       "base": "https://www.flipkart.com",
       "search": "https://www.flipkart.com/search?q={q}",
-      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general"],
+      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general", "health"],
       "app": "com.flipkart.android",
       "json": {
         "name": ["titles.title"],
@@ -60,7 +60,7 @@
       "name": "Nykaa",
       "base": "https://www.nykaa.com",
       "search": "https://www.nykaa.com/search/result/?q={q}",
-      "categories": ["beauty", "fashion"],
+      "categories": ["beauty", "fashion", "health"],
       "app": "com.fsn.nykaa",
       "fees": {
         "delivery": 70,
@@ -183,6 +183,44 @@
       }
     },
     {
+      "id": "poorvika",
+      "name": "Poorvika",
+      "base": "https://www.poorvika.com",
+      "search": "https://www.poorvika.com/s?q={q}",
+      "categories": ["electronics"],
+      "productOffers": false,
+      "selectors": {
+        "item": "[class*='product-cardlist_card--border']",
+        "title": "[class*='product-cardlist_card__description'] b",
+        "price": "[class*='product-cardlist_price'] span:not(.hidden)",
+        "mrp": "[class*='product-cardlist_savings'] s",
+        "link": "a[href$='/p']",
+        "image": "img"
+      },
+      "emptyMarkers": ["No products found", "0 results", "Sorry"]
+    },
+    {
+      "id": "pharmeasy",
+      "name": "PharmEasy",
+      "base": "https://pharmeasy.in",
+      "search": "https://pharmeasy.in/search/all?name={q}",
+      "categories": ["health"],
+      "productOffers": false,
+      "app": "com.phonegap.rxpal",
+      "json": {
+        "name": ["name"],
+        "extra": ["shortSubtitleText"],
+        "price": ["assuredDiscountPrice", "salePriceDecimal"],
+        "mrp": ["mrpDecimal"],
+        "coupon": ["salePriceDecimal"],
+        "url": [],
+        "urlTemplate": "/online-medicine-order/{slug}",
+        "image": ["image"],
+        "stock": ["productAvailabilityFlags.isAvailable"]
+      },
+      "fees": { "note": "PharmEasy adds a delivery charge on small orders; prescription medicines need a valid prescription.", "verified": "2026-12-14" }
+    },
+    {
       "id": "vijaysales",
       "name": "Vijay Sales",
       "base": "https://www.vijaysales.com",
@@ -200,7 +238,7 @@
       "request": {
         "headers": { "Accept": "application/json", "x-location-detail": "{\"pincode\":\"{pincode}\",\"country\":\"INDIA\"}" }
       },
-      "categories": ["grocery", "beauty", "electronics", "home", "general"],
+      "categories": ["grocery", "beauty", "electronics", "home", "general", "health"],
       "productOffers": false,
       "app": "com.jpl.jiomart",
       "json": {
@@ -262,7 +300,7 @@
           { "url": "https://blinkit.com", "name": "gr_1_lon", "value": "{lng}" }
         ]
       },
-      "categories": ["grocery", "beauty", "home", "electronics", "general"],
+      "categories": ["grocery", "beauty", "home", "electronics", "general", "health"],
       "productOffers": false,
       "app": "com.grofers.customerapp",
       "json": {
@@ -291,7 +329,7 @@
         "cookies": [{ "url": "https://www.zepto.com", "name": "user_position", "value": "{\"latitude\":{lat},\"longitude\":{lng}}", "encode": true }],
         "capture": "user-search-service/api/v\\d+/search"
       },
-      "categories": ["grocery", "beauty", "home", "electronics", "general"],
+      "categories": ["grocery", "beauty", "home", "electronics", "general", "health"],
       "productOffers": false,
       "app": "com.zeptoconsumerapp",
       "json": {
@@ -328,7 +366,7 @@
         ],
         "capture": "/api/instamart/search"
       },
-      "categories": ["grocery", "beauty", "home", "electronics", "general"],
+      "categories": ["grocery", "beauty", "home", "electronics", "general", "health"],
       "productOffers": false,
       "app": "in.swiggy.android",
       "json": {
@@ -392,7 +430,7 @@
           "Referer": "https://bbnow.bigbasket.com/ps/?q={q}"
         }
       },
-      "categories": ["grocery", "beauty", "home", "electronics", "general"],
+      "categories": ["grocery", "beauty", "home", "electronics", "general", "health"],
       "productOffers": false,
       "app": "com.bigbasket.mobileapp",
       "json": {
@@ -494,7 +532,7 @@
       "base": "https://www.amazon.in",
       "search": "https://www.amazon.in/s?k={q}&i=nowstore",
       "quick": true,
-      "categories": ["grocery", "beauty", "home", "general"],
+      "categories": ["grocery", "beauty", "home", "general", "health"],
       "fetch": false,
       "app": "in.amazon.mShop.android.shopping"
     }
