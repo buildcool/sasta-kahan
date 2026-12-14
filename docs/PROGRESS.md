@@ -67,8 +67,8 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 
 ## Next
 
-- [ ] Lab run 7 shards 0 and 1 (run 49207568331): review like shard 2 (`/tmp` scratch script idea:
-      list product-mode rows where a same-brand listing scores ≥ 0.6 but isn't "exact").
+- [ ] Lab run 7 shards 0 and 1 (run 49207568331): review like shard 2 with
+      `node scripts/lab-nearmiss.ts <dir>` (rows where a same-brand listing scores ≥ 0.6 but isn't "exact").
 - [ ] Lab run 8 (49210271765, `price-check`): compare `best.price` with `page.facts.price` per site;
       if search prices are stale on a site, prefer the page price there.
 - [ ] Amazon discover shard (run 49203996985) → Amazon seeds for product mode.
