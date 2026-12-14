@@ -34,6 +34,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (run 10 review, 668 new searches) | 618 (+ `lab-run10.tsv`) | 100 % | 99.5 % | 100 % |
 | 2026-12-14 (new categories, offline) | 634 | 100 % | 99.5 % | 100 % |
 | 2026-12-14 (run 10 health / Croma / Reliance review) | 653 | 100 % | 99.5 % | 100 % |
+| 2026-12-14 (run 11 review, 616 new searches) | 684 | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -121,6 +122,18 @@ error found in them was fixed; they stay as regression checks.
     - "OnePlus Pad Go 2" is the next model after "oneplus pad go" (a generation number after an electronics name);
     - "JioBharat B2 … Locked for Jio Network" is Jio's own phone.
     Croma's and Reliance's other no-match rows are models they no longer stock (Croma lists current phones only).
+15. Run 11 (`typed-3.txt`, 616 searches) shards 1–3 reviewed (Flipkart, Ajio, Poorvika, Nykaa, Tata CLiQ,
+    Decathlon, Reliance, PharmEasy). Fixed:
+    - "Xbox Series X", "Evofox Elite X": the X is the model (only "3 x 125 g" is a count);
+    - a power bank isn't the wireless charger; a glucometer isn't its strips (both ways);
+    - word-like brands (mac, milo, action, spaces, sunrise…) must open the title: "Lipstick (Mac Red)",
+      "Milo Coffee Mug", "Urban Space" bedsheet, "Golden Sunrise" coffee are other brands; M.A.C = mac;
+    - "2 in 1 Mopping", "5 in 1 Convertible" are features, not model 2 / 5;
+    - a spare "HL7756 … Juicer Jar" isn't the mixer; "Racquet & Machine + Refill" isn't the refill;
+    - a shirt isn't a T-shirt; case = cover; "Hooded Sweatshirt" = hoodie; flip flops = slippers;
+      nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
+    - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
+      "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
 
 Amazon from GitHub's US runners: 104 of 142 searches blocked (run 3), so Amazon is only checked from phones
 (`npm run live` on an Indian connection) and from saved fixtures.
@@ -139,7 +152,9 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 10 shards 0 and 3 reviewed (see Done 14). Amazon blocked 489 of 668, Myntra and Meesho all: phone-only.
 - [x] Next coverage run: run 11 (`typed-3.txt`, 616 searches, started) and `typed-4.txt` (357 searches:
       baby, stationery, car and bike, pets, toys, tools, regional grocery) ready as `lab/jobs/typed-4.json`.
-- [ ] Review run 11 (49257159986) the same way; then start typed-4 (`lab/trigger.json`) and review it.
+- [ ] Run 11 shard 0 (Amazon, Croma, Netmeds, Meesho, health) still running at 12:20 UTC: review when done
+      (`node scripts/lab-fetch.ts 49257159986 <dir>`). Shards 1–3 reviewed (Done 15).
+- [ ] Run 12 (49285036467, typed-4, started 12:21 UTC): review the same way.
 - [x] Amazon discover shard (run 49203996985): Amazon blocked 140 of 142 searches from the runners, so no seeds; Amazon stays phone-checked.
 - [x] Ajio / Tata CLiQ no-match review (run 10): no missed matches; they mostly don't stock the item. Croma: see Done 14. Myntra works only from phones (check `npm run live`).
 - [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
