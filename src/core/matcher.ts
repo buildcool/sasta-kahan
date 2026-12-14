@@ -247,6 +247,7 @@ const SYNONYM_GROUPS = [
   ['xiaomi', 'mi', 'redmi'],
   ['moto', 'motorola'],
   ['charger', 'adapter'],
+  ['racket', 'racquet'],
   ['tv', 'television', 'led', 'smarttv'],
   ['mobile', 'smartphone', 'phone'],
   ['pendrive', 'pen', 'flash', 'drive', 'usb'],
@@ -306,7 +307,7 @@ const GENERIC = new Set(
 
 // Words that only describe (never name a product type): a listing may leave them out.
 const DESCRIBE = new Set(
-  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite'.split(' '),
+  'flavour flavor flavoured flavored unflavoured unflavored concentrate relief acidity gas antacid supplement nutrition pure fresh natural organic herbal ayurvedic original genuine latest instant refined premium salted flavourful rich lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite size'.split(' '),
 );
 
 // Colours never make a different product here (they rarely change the price).
@@ -350,6 +351,7 @@ function hitIn(t: string, p: Prepared, next?: string): boolean {
   // "10% niacinamide" vs "niacinamide 10"
   if (/^\d+(\.\d+)?pct$/.test(t) ? p.set.has(t.slice(0, -3)) : /^\d+(\.\d+)?$/.test(t) && p.set.has(t + 'pct')) return true;
   if (next && p.set.has(t + next)) return true; // "mach 3" in the ref, "mach3" in the listing
+  if (t === 'innerwear' && /\b(?:trunks?|briefs?|boxers?|vests?|bras?|panty|panties|hipsters?|bikini|camisoles?|innerwears?)\b/.test(p.list.join(' '))) return true; // the kind names it
   // "Air Cooler" is one word in the listing: "symphony diet cooler" still names it. Not a water purifier for an air purifier.
   if (/^(?:fryer|purifier|cooler)$/.test(t) && p.set.has('air' + t)) return true;
   if (/^air(?:fryer|purifier|cooler)$/.test(t) && p.set.has(t.slice(3)) && !p.set.has('water')) return true;
@@ -402,7 +404,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   const refNorm = normalize(ref.text);
   const refAcc = new Set([...refNorm.matchAll(new RegExp(ACCESSORY_RE.source, 'g'))].map((m) => m[0].replace(/s$/, '')));
   // A charger is sold as an "adapter" too.
-  if (refAcc.has('charger')) refAcc.add('adapter').add('adaptor');
+  if (['charger', 'adapter', 'adaptor'].some((w) => refAcc.has(w))) refAcc.add('charger').add('adapter').add('adaptor');
   if (/\bextension\s+(?:cord|board|box|socket)s?\b|\bspike\s*guard\b/.test(refNorm)) ['cable', 'cord', 'wire', 'socket', 'adapter', 'adaptor', 'guard'].forEach((w) => refAcc.add(w)); // "3.5-Meter Cable Extension Cord"
   if (refAcc.has('case') || refAcc.has('cover')) refAcc.add('case').add('cover'); // "Back Cover" for a case search
   // Screen protection goes by several names: "Tempered Glass Screen Protector".
@@ -433,6 +435,8 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     // Something bundled with the product ("Printer with 1 Extra Ink Bottle") comes after the "with".
     if (/\bwith\b/.test(main.slice(0, m.index)) && coverage(rt, main.slice(0, m.index)) >= 0.5) continue;
     if (/^blades?$/.test(m[0]) && /\b\d\s$/.test(main.slice(0, m.index)) && /\b(?:fans?|mixer|grinder|blender|juicer|trimmer)\b/.test(full)) continue; // "3 Blade … Ceiling Fan"
+    if (/^covers?$/.test(m[0]) && /^covers?\s+(?:up\s*to\s+)?\d/.test(main.slice(m.index))) continue; // "Covers 355 Sq Ft"
+    if (/^filters?$/.test(m[0]) && /^filters?\s+(?:\S+\s+){0,2}\S*purifiers?\b/.test(main.slice(m.index))) continue; // "HEPA & Carbon Filter Air Purifier"
     if (m[0] === 'cord' && /^cord\s+(?:free|less)\b/.test(main.slice(m.index))) continue; // "Cord-Free Vacuum Cleaner"
     // "Gillette Guard Razor & 8 Cartridges": the razor with its spares.
     if (/^(?:cartridges?|blades?|refills?)$/.test(m[0]) && /\brazors?\b/.test(refNorm) && [...main.matchAll(/\brazors?\b(?!\s+(?:blades?|cartridges?|refills?)\b)/g)].some((r) => (r.index ?? 0) < (m.index ?? 0))) continue;
@@ -909,6 +913,8 @@ function sizeStatus(ref: Quantity | undefined, l: Quantity | undefined, title: s
 const NAME_DROP = /[\s,|(]+(?:(?:loved by )?fans,? of|alternative (?:to|for)|similar to|better than|inspired by|compared? (?:to|with))\b.*$/i;
 
 export function analyze(ref: Reference, title: string, qty = extractQuantity(title)): { score: number; why: MatchWhy } {
+  // "EOS R50 … Body with RF-S 18-45 mm": a camera with its lens is the kit.
+  if (/\bkit\b/i.test(ref.text) && !/\bkit\b/i.test(title) && /\b\d{2,3}\s*-\s*\d{2,3}\s*mm\b/i.test(title) && /\b(?:camera|lens|eos|alpha|mirrorless|dslr)\b/i.test(title)) title += ' Kit';
   title = title.replace(NAME_DROP, '').replace(/(\b[A-Za-z]+-?[A-Za-z]*\d+[A-Za-z0-9]*)\/[A-Z]{2,5}\b/g, '$1'); // "SRS-XB100/HZIN": a region suffix
   const rt = tokens(ref.text).filter((t) => !isSizeToken(t));
   const titleNorm = normalize(title);
