@@ -528,6 +528,21 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
   return out;
 }
 
+/** Pairs that are other machines of the same type: a semi-automatic washer, a window AC. */
+const KINDS: [RegExp, RegExp, string][] = [
+  [/\bfully[\s-]*automatic\b/i, /\bsemi[\s-]*automatic\b/i, 'semi automatic'],
+  [/\bsplit\b/i, /\bwindow\b/i, 'window'],
+  [/\bfront[\s-]*load(?:ing)?\b/i, /\btop[\s-]*load(?:ing)?\b/i, 'top load'],
+  [/\bdirect[\s-]*cool\b/i, /\bfrost[\s-]*free\b/i, 'frost free'],
+];
+function kindClash(refText: string, title: string): string | undefined {
+  for (const [a, b, name] of KINDS) {
+    if (a.test(refText) && !b.test(refText) && b.test(title) && !a.test(title)) return name;
+    if (b.test(refText) && !a.test(refText) && a.test(title) && !b.test(title)) return name.replace(/^(?:semi automatic|window|top load|frost free)$/, (w) => ({ 'semi automatic': 'fully automatic', window: 'split', 'top load': 'front load', 'frost free': 'direct cool' })[w]!);
+  }
+  return undefined;
+}
+
 const MALE = /\b(?:men|man|mens|male|gents|boys?)\b/;
 const FEMALE = /\b(?:women|woman|womens|female|ladies|girls?)\b/;
 /** "Skechers Women Go Walk 6" isn't the men's shoe: a listing only for the other sex is another product. */
@@ -656,6 +671,14 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
     const mine = codes.get(m[1]);
     if (mine && !mine.has(m[2])) return t;
   }
+  // Same number, other letters: "Tava (CIT22)" isn't the "AT22" (cast iron vs hard anodised).
+  const byDigits = new Map([...codes].flatMap(([l, ds]) => [...ds].map((d) => [d, l] as [string, string])));
+  for (const t of title.list) {
+    const m = t.match(CODE);
+    if (!m || NOT_CODE.has(m[1]) || m[2].length < 2 || codes.has(m[1])) continue;
+    const l = byDigits.get(m[2]);
+    if (l && l.length + m[2].length >= 4 && !title.set.has(l + m[2])) return t;
+  }
   // Power and capacity: a 1200 W dryer isn't the 1400 W one, a 20000 mAh power bank isn't the 10000 mAh one.
   for (const unit of ['w', 'mah']) {
     const re = new RegExp(`^(\\d+(?:\\.\\d+)?)${unit}$`);
@@ -726,7 +749,10 @@ const TYPE_GROUPS: [string, RegExp][] = [
   ['tshirt', /\b(?:t ?shirts?|tees?)\b/], // a shirt isn't a T-shirt
   ['shirt', /(?<!\bt )\bshirts?\b/],
   ['charger', /\b(?:chargers?|charging (?:pad|stand|dock)s?)\b/], // a power bank isn't the wireless charger
-  ['audio', /\b(?:earbuds?|earphones?|headphones?|headsets?|neckband|tws|true wireless)\b/],
+  // Earbuds aren't over-ear headphones ("QuietComfort Earbuds" vs "QuietComfort Headphones").
+  ['earbuds', /\b(?:earbuds?|earphones?|tws|true wireless|in ear)\b/],
+  ['headphones', /\b(?:headphones?|over ear|on ear)\b/], // Flipkart calls every kind a "Headset"
+  ['neckband', /\bneckbands?\b/],
   ['speaker', /\b(?:speakers?|soundbars?)\b/],
   // Sports: a table tennis table isn't its bat or ball, a shuttlecock isn't the racket.
   ['tttable', /\b(?:tennis table|tt table)\b/],
@@ -959,6 +985,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   }
   const gen = ref.mode === 'query' && ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? generationAfter(rt, title) : undefined;
   if (gen && !extra.includes(gen)) extra.push(gen);
+  const kind = kindClash(ref.text, title);
+  if (kind && !extra.includes(kind)) extra.push(kind);
   const sex = genderClash(ref.text, title);
   if (sex && !extra.includes(sex)) extra.push(sex);
   const nappy = diaperClash(ref.text, title);

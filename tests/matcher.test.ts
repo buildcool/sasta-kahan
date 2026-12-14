@@ -378,5 +378,8 @@ describe('run 13: shared products', () => {
     ['Axe Dark Temptation 3 In 1 Body, Face & Hair Wash For Men', "AXE Dark Temptation Men's Deodorant, 150ml", 'different'],
     ['Pigeon 1.5 Litres Electric Hot Kettle', 'Pigeon Kettle+Water Bottle Electric Kettle with Bottle, 1.5 L, Silver', 'different'],
     ['Pigeon 1.5 Litres Electric Hot Kettle', 'Pigeon Favourite Electric Kettle, 1.5 L, Silver, Black', 'similar'],
+    ['Bose QuietComfort Earbuds Bluetooth, White Smoke, True Wireless', 'Bose New Quietcomfort Wireless Noise Cancelling Headphones| Bluetooth Over Ear Headphones', 'different'],
+    ['Whirlpool 7 kg 5 Star Fully Automatic Top Load Washing Machine', 'Whirlpool 7 kg 5 Star with Ace Wash Station Semi Automatic Top Load Washing Machine', 'similar'],
+    ['Hawkins Futura 22cm Tava (AT22), Black (AT22)', 'Hawkins Futura Tava (CIT22) Tawa 22 cm diameter, Cast Iron', 'similar'],
   ])('%s ← %s', (ref, title, want) => expect(lab(ref, title)).toBe(want));
 });
