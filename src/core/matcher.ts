@@ -62,7 +62,7 @@ export function normalize(s: string): string {
     .replace(/\b\d+\s*atm\b/g, ' ') // "5 ATM" water resistance
     .replace(/\b(?:class\s?\d+|uhs\s?-?\s?i{1,3})\b/g, ' ') // memory card speed classes
     .replace(/\b(?:up\s?to\s+)?\d+(?:\.\d+)?\s*(?:mb|gb)\s*(?:\/\s*s(?:ec)?|ps)\b/g, ' ') // "100 MB/s": a speed, not a model number
-    .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1') // "Air" here isn't the MacBook Air variant
+    .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1').replace(/\bmulti[\s-]*function(?:al)?\b/g, 'multifunction') // "Air" here isn't the MacBook Air variant
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/\b(\d{1,3})\s*-?\s*packs?\b/g, '$1pack') // "12 pack" too
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
@@ -299,7 +299,7 @@ const GENERIC = new Set(
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
     'typec fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
-    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins ' +
+    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins travel weight rust diameter ghz multifunction arm numbers capacity ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -350,6 +350,9 @@ function hitIn(t: string, p: Prepared, next?: string): boolean {
   // "10% niacinamide" vs "niacinamide 10"
   if (/^\d+(\.\d+)?pct$/.test(t) ? p.set.has(t.slice(0, -3)) : /^\d+(\.\d+)?$/.test(t) && p.set.has(t + 'pct')) return true;
   if (next && p.set.has(t + next)) return true; // "mach 3" in the ref, "mach3" in the listing
+  // "Air Cooler" is one word in the listing: "symphony diet cooler" still names it. Not a water purifier for an air purifier.
+  if (/^(?:fryer|purifier|cooler)$/.test(t) && p.set.has('air' + t)) return true;
+  if (/^air(?:fryer|purifier|cooler)$/.test(t) && p.set.has(t.slice(3)) && !p.set.has('water')) return true;
   const syn = SYNONYMS.get(t);
   if (syn) for (const s of syn) if (p.set.has(s)) return true;
   // A cream sold as "moisturiser" — but not when the listing says it's a lotion or gel.
@@ -524,6 +527,9 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
       return;
     }
     if (i > 0 && name.list[i - 1] === 'gen' && /^\d+$/.test(t)) return;
+    if (t === 'tank' && name.list[i - 1] === 'ink') return; // "Ink Tank Printer"
+    if (t === 'a4' && /\bprinters?\b/i.test(title)) return; // the paper it prints on
+    if ((t === 'room' || t === 'personal') && /\broom\s*\/\s*personal\b/i.test(title)) return; // Flipkart's cooler category
     // Specs, not a model: "Airdopes 311 Pro w/ 50 HRS Playback".
     if (/^\d+$/.test(t) && /^(?:hrs?|hours?|h|w|watts?|mah|db|days?|mins?)$/.test(name.list[i + 1] ?? '')) return;
     if ((PART_NUMBER.test(t) || /^\d{5,}[a-z]?$/.test(t)) && !refP.list.some(isModelToken)) return; // seller part numbers: "SDCZ48", "UA43U8100F"
@@ -543,6 +549,7 @@ const KINDS: [RegExp, RegExp, string][] = [
   [/\bsplit\b/i, /\bwindow\b/i, 'window'],
   [/\bfront[\s-]*load(?:ing)?\b/i, /\btop[\s-]*load(?:ing)?\b/i, 'top load'],
   [/\bdirect[\s-]*cool\b/i, /\bfrost[\s-]*free\b/i, 'frost free'],
+  [/\b(?:upper\s+)?arm\b/i, /\bwrist\b/i, 'wrist'], // BP monitors
 ];
 // Features that make another product even when they're only in the feature list: a MagSafe power bank.
 const MUST_FEATURES: [RegExp, string][] = [[/\bmag[\s-]*safe\b/i, 'no magsafe']];
@@ -553,7 +560,7 @@ function kindClash(refText: string, title: string): string | undefined {
   for (const [re, name] of OTHER_LINES) if (re.test(title) && !re.test(refText)) return name;
   for (const [a, b, name] of KINDS) {
     if (a.test(refText) && !b.test(refText) && b.test(title) && !a.test(title)) return name;
-    if (b.test(refText) && !a.test(refText) && a.test(title) && !b.test(title)) return name.replace(/^(?:semi automatic|window|top load|frost free)$/, (w) => ({ 'semi automatic': 'fully automatic', window: 'split', 'top load': 'front load', 'frost free': 'direct cool' })[w]!);
+    if (b.test(refText) && !a.test(refText) && a.test(title) && !b.test(title)) return name.replace(/^(?:semi automatic|window|top load|frost free|wrist)$/, (w) => ({ 'semi automatic': 'fully automatic', window: 'split', 'top load': 'front load', 'frost free': 'direct cool', wrist: 'arm' })[w]!);
   }
   return undefined;
 }
