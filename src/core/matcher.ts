@@ -60,7 +60,7 @@ export function normalize(s: string): string {
     .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
     .replace(/[®™©]/g, ' ')
-    .replace(/([a-z])\+(?=\s|$|[^a-z0-9])/g, '$1 plus') // Pro+ → pro plus (but "120+ Sports Modes" is a count)
+    .replace(/([a-z])\+(?=\s|$|[^a-z0-9])/g, '$1 plus').replace(/\b([a-z]+\d{1,3})\+(?=\s|$|[^a-z0-9])/g, '$1 plus') // Pro+ → pro plus (but "120+ Sports Modes" is a count)
     .replace(/\s\+\s/g, ' ') // "Niacinamide 10% + Zinc"
     .replace(/(\d+)\s*(?:st|nd|rd|th)\b/g, '$1') // 2nd gen → 2 gen
     .replace(/\bultra\s*hd\b/g, 'uhd')
@@ -232,6 +232,8 @@ const SYNONYM_GROUPS = [
   ['facewash', 'face', 'cleanser'],
   ['ac', 'conditioner'],
   ['fridge', 'refrigerator'],
+  ['biscuits', 'biscuit', 'cookies', 'cookie'],
+  ['deo', 'deodorant'],
   ['geyser', 'heater'],
   ['trolley', 'luggage', 'suitcase', 'bag'],
   ['sneakers', 'shoes'],
@@ -361,7 +363,7 @@ const FOR_RE = /\b(?:for|compatible with|compatible for|compatible|suitable for|
 const ACCESSORY_RE =
   /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle|brush|brushes|sponge|sponges|jar|jars)\b/g;
 // "Aluminium Case" (Apple Watch), "Charging Case" (earbuds), "without charger" are part of the product.
-const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water)\s$/;
+const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water|single|dual|tri)\s$/;
 
 function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: string): boolean {
   const refNorm = normalize(ref.text);
@@ -382,16 +384,20 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   }
   // An accessory word in the listing's name the reference doesn't have: "Spigen iPhone 15 Case", "Gasket for…".
   // Short brackets are dropped first, so "Galaxy A15 (5G) Bumper Case" keeps its "Bumper Case".
-  const main = normalize(namePart(title.replace(/\([^()]{1,15}\)/g, ' '))).split(' ').slice(0, 12).join(' ');
+  const full = normalize(namePart(title.replace(/\([^()]{1,15}\)/g, ' ')));
+  const main = full.split(' ').slice(0, 12).join(' ');
   for (const m of main.matchAll(ACCESSORY_RE)) {
     if (refAcc.has(m[0].replace(/s$/, ''))) continue;
     if (NOT_ACCESSORY_BEFORE.test(main.slice(0, m.index))) continue;
     if (/^liners?$/.test(m[0]) && /\b(?:eye|lip|panty|pant)\s$/.test(main.slice(0, m.index))) continue; // "Eye Liner"
-    if (m[0] === 'ink' && /^ink\s+(?:tank|efficient|advantage)\b/.test(main.slice(m.index))) continue; // "Ink Tank Printer"
+    if (m[0] === 'ink' && /^ink\s+(?:tank|efficient|advantage)\b/.test(full.slice(m.index))) continue; // "Ink Tank Printer"
     // A spare jar is an accessory only for a mixer; "3 Jars" counts the mixer's jars, and food comes in jars.
     if (/^jars?$/.test(m[0]) && (!/\b(?:mixer|grinder|blender|juicer)\b/.test(refNorm) || /\b\d+\s$/.test(main.slice(0, m.index)))) continue;
     // Beauty / grocery: "bottle", "refill", "pouch" describe packaging, not an accessory.
-    if (/^(bottle|refills?|pouch|ink|skins?)$/.test(m[0]) && !ref.cats.includes('electronics')) continue; // "Garnier Skin Naturals"
+    if (/^(bottle|refills?|pouch|ink|skins?)$/.test(m[0]) && (!ref.cats.includes('electronics') || ref.cats.includes('beauty') || ref.cats.includes('grocery'))) continue; // "Garnier Skin Naturals"
+    if (m[0] === 'bottle' && /\b(?:ink|toner)\b/.test(refNorm)) continue; // "Epson 003 … Ink Bottle" for "epson 003 ink"
+    if (/^guards?$/.test(m[0]) && !ref.cats.includes('electronics')) continue; // "Domex Fresh Guard" is a toilet cleaner
+    if (/^cables?$/.test(m[0]) && /^cables?\s+broadband\b/.test(main.slice(m.index))) continue; // a router's connection type
     return true;
   }
   return false;
@@ -653,6 +659,20 @@ function brandOutsideName(brand: string, title: string, afterName = true): boole
 }
 const OILY = /\b(oil|ghee|vanaspati)\b/i;
 
+const PACK_SEARCH = /\b(?:packs?|combo|sets?|pairs?|pcs|pieces|bundle|multipack)\b|\d\s*(?:x|\*)\s*\d/i;
+/** "Pack of 3", "Combo of 2", "3 x 141 g", "150ml x 2": several of the item sold together. */
+function multipack(title: string): boolean {
+  const t = title.toLowerCase();
+  const n = Number(
+    t.match(/\b(?:pack|combo|set)\s+of\s*:?\s*(\d+)\b/)?.[1] ??
+      t.match(/(?<![+\w])(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|gms|grams?|kg|l|ltr|litres?)\b/)?.[1] ??
+      t.match(/\b\d+(?:\.\d+)?\s*(?:ml|g|gm|gms|kg|l|ltr)\s*(?:x|\*)\s*(\d+)\b/)?.[1] ??
+      t.match(/\((\d+)\s*(?:pack|pcs)\)/)?.[1] ??
+      1,
+  );
+  return n >= 2 && n <= 12; // "Pack of 36 Sanitary Pads" counts pads, not packs
+}
+
 function sizeStatus(ref: Quantity | undefined, l: Quantity | undefined, title: string, oil = false): MatchWhy['size'] {
   if (!ref) return 'none';
   // Compare like with like: "13 inch" against the listing's inches, not its 256 GB.
@@ -744,6 +764,9 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (otherType(ref.text, title)) s = Math.min(s, 0.5);
 
   const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty, title, OILY.test(ref.text)) };
+  // A search without a size or a pack wants one item: "Pack of 3", "3 x 141 g" is another size of it,
+  // so its price isn't set against single items.
+  if (why.size === 'none' && multipack(title) && !PACK_SEARCH.test(ref.text)) why.size = 'different';
   // Phones: another RAM is another variant (and another price).
   const rr = ramOf(ref.text);
   const lr = ramOf(title);
@@ -795,7 +818,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // "Cycle Water Bottle" for "decathlon cycle".
   else if (s >= 0.5 && ref.mode === 'query' && rt.length >= 2) {
     const m = titleNorm.match(new RegExp(`\\b${rt[rt.length - 1]}\\s+(?:(?:water|sport|sports|training|practice|kit)\\s+)?(${FOR_NOUNS})\\b`));
-    if (m && !rt.includes(m[1]) && !rt.includes(m[1].replace(/s$/, ''))) why.accessory = true;
+    if (m && !rt.includes(m[1]) && !rt.includes(m[1].replace(/s$/, '')) && !(/^bottles?$/.test(m[1]) && /^(?:ink|toner)$/.test(rt[rt.length - 1]))) why.accessory = true;
   }
   return { score: s, why };
 }
@@ -804,7 +827,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
 export const score = (ref: Reference, title: string) => analyze(ref, title).score;
 
 // Appliances come in one capacity per model: a 259 L fridge is another model than the 265 L one, not another size.
-const APPLIANCE = /\b(?:refrigerators?|fridge|washing machines?|ac|air conditioners?|microwave|otg|geysers?|water heater|air coolers?|cooler|water purifier|air fryer|airfryer|inverter battery|ups)\b/i;
+const APPLIANCE = /\b(?:refrigerators?|fridge|single door|double door|side by side|washing machines?|front load|top load|semi automatic|fully automatic|ac|air conditioners?|split|window ac|\d+(?:\.\d+)?\s*ton|microwave|otg|geysers?|water heater|air coolers?|cooler|water purifier|air fryer|airfryer|inverter battery|ups)\b/i;
 
 export function label(ref: Reference, s: number, why: MatchWhy): MatchLabel {
   if (why.accessory || why.offer) return 'different';
@@ -839,7 +862,7 @@ export function median(xs: number[]): number {
  * in-stock items beat out-of-stock ones.
  */
 export function pickBest(scored: ScoredListing[], ref?: Reference): ScoredListing | undefined {
-  const rank: Record<MatchLabel, number> = { exact: 3, similar: 2, size: 1, different: 0 };
+  const rank: Record<MatchLabel, number> = { exact: 3, size: 2, similar: 1, different: 0 };
   const matching = scored.filter((s) => s.match !== 'different');
   const inStock = matching.filter((s) => s.inStock !== false);
   const pool = inStock.length ? inStock : matching;
