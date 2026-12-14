@@ -1,0 +1,53 @@
+name: Accuracy lab
+
+# Runs scripts/lab.ts against the real sites for the jobs listed in lab/trigger.json,
+# and uploads the results (results.jsonl + raw pages that couldn't be read) as an artifact.
+# Start a run by changing lab/trigger.json on a work branch and pushing it.
+on:
+  push:
+    branches: ['claude/**', 'lab/**']
+    paths: ['lab/trigger.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "matrix=$(jq -c '[.jobs[] as $j | range(0; (.shards // 1)) as $i | {job: $j, shard: "\($i)/\(.shards // 1)"}]' lab/trigger.json)" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lab
+        run: node scripts/lab.ts --job=${{ matrix.job }} --shard=${{ matrix.shard }} --out=lab-out
+      - run: cat lab-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - name: Name
+        id: n
+        if: always()
+        run: echo "name=$(basename ${{ matrix.job }} .json)-$(echo ${{ matrix.shard }} | tr / of)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-${{ steps.n.outputs.name }}
+          path: lab-out
+          retention-days: 14
