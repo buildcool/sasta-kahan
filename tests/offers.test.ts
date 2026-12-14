@@ -105,6 +105,11 @@ describe('effectivePrice', () => {
     expect(e.any).toBe(850);
     expect(e.anyOffer?.bank).toBe('icici');
   });
+  it('the "with any card" price leaves out offers for memberships the user lacks', () => {
+    const prime = [offer({ bank: 'hdfc', value: 10 }), offer({ bank: 'icici', value: 20, requires: 'prime' })];
+    expect(effectivePrice(1000, prime, wallet({ cards: [{ bank: 'hdfc', type: 'credit' }] })).any).toBe(900);
+    expect(effectivePrice(1000, prime, wallet({ cards: [{ bank: 'hdfc', type: 'credit' }], memberships: ['prime'] })).any).toBe(800);
+  });
   it('ignores EMI-only discounts', () => {
     expect(effectivePrice(1000, offers, wallet({ cards: [{ bank: 'sbi', type: 'credit' }] })).mine).toBe(1000);
   });
