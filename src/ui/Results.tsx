@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { offerApplies } from '../core/effectivePrice.ts';
+import { totalPrice } from '../core/search.ts';
 import type { ScoredListing, SiteResult, Wallet } from '../core/types.ts';
 import { useT } from '../i18n.ts';
 import { openInApp } from '../native.ts';
@@ -33,7 +34,8 @@ export function Results({ results, query, wallet, version, membershipName, onCom
   const w = winner?.best;
   // Other sizes ("size") and lookalikes ("similar") differ in what you get, so no "you save" for them.
   const peers = w && w.match === 'exact' ? found.filter((r) => r.best!.match === 'exact' && r.best!.inStock !== false && !r.outlier) : [];
-  const costliest = peers.length > 1 ? Math.max(...peers.map(finalPrice)) : undefined;
+  // Savings count delivery and platform fees: ₹250 + ₹70 delivery isn't cheaper than ₹280 delivered free.
+  const costliest = peers.length > 1 ? Math.max(...peers.map((r) => totalPrice(r.best!))) : undefined;
   const hasWallet = wallet.cards.length + wallet.apps.length + wallet.memberships.length > 0;
 
   let shown = found.filter((r) => (!onlySame || r.best!.match === 'exact') && (!hideOos || r.best!.inStock !== false) && (!onlyQuick || r.site.quick));
@@ -63,8 +65,8 @@ export function Results({ results, query, wallet, version, membershipName, onCom
             <div className="winner-sub">{t('res.later', { now: rupees(w.effective.mine + w.effective.mineLater), later: rupees(w.effective.mineLater) })}</div>
           )}
           {!!w.effective?.fees && <div className="winner-sub">{t('res.fees', { fee: rupees(w.effective.fees) })}</div>}
-          {costliest !== undefined && costliest > finalPrice(winner) && (
-            <div className="winner-sub">{t('res.saves', { amount: rupees(costliest - finalPrice(winner)) })}</div>
+          {costliest !== undefined && costliest > totalPrice(w) && (
+            <div className="winner-sub">{t('res.saves', { amount: rupees(costliest - totalPrice(w)) })}</div>
           )}
           {!hasWallet && <div className="winner-hint">{t('res.addCards')}</div>}
         </div>

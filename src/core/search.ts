@@ -336,11 +336,16 @@ export function sortResults(r: SiteResult[]): SiteResult[] {
       if (rank(a) !== rank(b)) return rank(a) - rank(b);
       if (a.best.match !== b.best.match) return tier[a.best.match] - tier[b.best.match];
     }
-    const pa = a.best?.effective?.mine ?? a.best?.price ?? Infinity;
-    const pb = b.best?.effective?.mine ?? b.best?.price ?? Infinity;
-    return pa - pb;
+    // Other sizes: compare what each gram or millilitre costs, not the pack price.
+    const ua = a.best?.match === 'size' ? a.best.unitPrice : undefined;
+    const ub = b.best?.match === 'size' ? b.best.unitPrice : undefined;
+    if (ua && ub && ua.per === ub.per) return ua.value - ub.value;
+    return (a.best ? totalPrice(a.best) : Infinity) - (b.best ? totalPrice(b.best) : Infinity);
   });
 }
+
+/** What the user pays in the end: after the coupon and their best offer, plus delivery and platform fees. */
+export const totalPrice = (b: ScoredListing) => (b.effective?.mine ?? b.price) + (b.effective?.fees ?? 0);
 
 /** Should this search ask this site? Sites that sell that kind of thing; a brand's own store only when the
  *  search starts with its brand ("noise colorfit", not "sony noise cancelling"). */
