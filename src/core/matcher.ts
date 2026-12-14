@@ -263,7 +263,7 @@ const GENERIC = new Set(
     'biscuits biscuit cookies noodles chocolate coffee tea rice atta flour ghee butter milk salt sugar honey juice drink ketchup sauce ' +
     'jeans shirt shirts tshirt tee shoes shoe running walking sports sneakers sneaker casual formal cotton regular fit slim mid rise ' +
     'original genuine latest edition model series version with without combo pack charger cable ' +
-    'dog cat food dry wet diaper diapers nappy nappies size ball engine synthetic api 4t scientific calculator non programmable adhesive glue wall paint edible ' +
+    'dog cat food dry wet diaper diapers nappy nappies size ball engine synthetic api 4t scientific calculator non programmable adhesive glue paint edible ' +
     'trolley bag luggage suitcase check cabin hard soft sided shell medium large small polypropylene polycarbonate ' +
     'gb ram rom storage expandable memory ssd console noise cancelling over ear in one gps ' +
     'razor shaving trimmer beard cordless rechargeable purifying pasteurised pasteurized refined iodised iodized evaporated shudh chakki ' +
