@@ -11,6 +11,13 @@ describe('parseOfferText', () => {
       bank: 'hdfc', cardType: 'credit', kind: 'percent', value: 10, cap: 1500, minOrder: 5000,
     });
   });
+  it('"Save ₹X with" and member-only offers', () => {
+    expect(parseOfferText('Save ₹2,000 with HDFC Bank Credit Cards', 'x')).toMatchObject({ bank: 'hdfc', kind: 'flat', value: 2000 });
+    expect(parseOfferText('Get 5% back with Amazon Pay ICICI Bank credit card for Prime members', 'amazon')).toMatchObject({
+      card: 'amazon-pay-icici', requires: 'prime',
+    });
+    expect(parseOfferText('Flat ₹100 off on ICICI Bank Debit Cards', 'x')?.requires).toBeUndefined();
+  });
   it('flat debit card offer', () => {
     expect(parseOfferText('Flat ₹100 off on ICICI Bank Debit Cards on orders above ₹999', 'x')).toMatchObject({
       bank: 'icici', cardType: 'debit', kind: 'flat', value: 100, minOrder: 999,
