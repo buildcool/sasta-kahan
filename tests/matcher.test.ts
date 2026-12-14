@@ -234,3 +234,18 @@ describe('lab run 10 mistakes', () => {
     ['jbl tune 520bt', 'JBL Tune 520 BT 57Hr Playtime, Pure Bass, Multi Connect Bluetooth Headset', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
+
+describe('baby, stationery and bike oil wording', () => {
+  const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
+  it.each([
+    ['pampers baby dry pants medium 76', 'Pampers Baby Dry Pants Diapers, Medium (M), 76 Count', 'exact'],
+    ['pampers baby dry pants medium 76', 'Pampers Baby Dry Pants Diapers, Large (L), 76 Count', 'similar'],
+    ["Little's Comfy Baby Pant Diapers - L, 60 Pieces", "Little's Premium Comfy Baby Pants (M) 32's", 'different'],
+    ['huggies wonder pants xl', 'Huggies Wonder Pants Extra Large (XL) Size Diapers, 56 count', 'exact'],
+    ['reynolds 045 fine carbure pen pack of 10', 'Reynolds 045 FINE CARBURE Ball Pen (Pack of 10, Blue)', 'exact'],
+    ['castrol power1 20w-40 1 l', 'Castrol POWER1 4T 20W-40 API SL Synthetic Engine Oil for Bikes (1L)', 'exact'],
+    ['motul 7100 4t 10w50 1 l', 'Motul 7100 4T 20W-50 Fully Synthetic Engine Oil (1 L)', 'different'],
+    ['casio fx-82ms calculator', 'Casio FX-82MS 2nd Gen Non-Programmable Scientific Calculator', 'exact'],
+    ['neutrogena ultra sheer sunscreen', 'Neutrogena Ultra Sheer Mineral Sunscreen Lotion SPF 70', 'similar'],
+  ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
+});

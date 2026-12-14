@@ -37,7 +37,7 @@ export function normalize(s: string): string {
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
-    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa') // the All Out brand, not "Night Out"
+    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bextra[\s-]+large\b/g, 'xl') // the All Out brand, not "Night Out"
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
@@ -262,7 +262,7 @@ const GENERIC = new Set(
     'biscuits biscuit cookies noodles chocolate coffee tea rice atta flour ghee butter milk salt sugar honey juice drink ketchup sauce ' +
     'jeans shirt shirts tshirt tee shoes shoe running walking sports sneakers sneaker casual formal cotton regular fit slim mid rise ' +
     'original genuine latest edition model series version with without combo pack charger cable ' +
-    'dog cat food dry wet ' +
+    'dog cat food dry wet diaper diapers nappy nappies size ball engine synthetic api 4t scientific calculator non programmable ' +
     'trolley bag luggage suitcase check cabin hard soft sided shell medium large small polypropylene polycarbonate ' +
     'gb ram rom storage expandable memory ssd console noise cancelling over ear in one gps ' +
     'razor shaving trimmer beard cordless rechargeable purifying pasteurised pasteurized refined iodised iodized evaporated shudh chakki ' +
@@ -499,6 +499,22 @@ function otherFlavour(refText: string, title: string): string | undefined {
   if (!mine.length) return undefined;
   const head = tokens(title.split(/\s*[,(\[|:•]\s*/)[0]);
   return head.find((t) => FLAVOURS.has(t) && !mine.includes(t) && !(t === 'original' || t === 'classic'));
+}
+
+// Diaper sizes: "Pampers Pants M 76" is not the L pack. Words or the letters on the pack.
+const DIAPER = /\b(?:diapers?|nappy|nappies|pampers|huggies|mamypoko|baby pants)\b/i;
+const DIAPER_SIZE: Record<string, string> = { newborn: 'nb', nb: 'nb', xs: 'xs', small: 's', s: 's', medium: 'm', m: 'm', large: 'l', l: 'l', xl: 'xl', 'extra large': 'xl', xxl: 'xxl', '2xl': 'xxl', xxxl: 'xxxl', '3xl': 'xxxl' };
+function diaperSizes(text: string): Set<string> {
+  const t = text.toLowerCase().replace(/\bextra[\s-]+large\b/g, 'xl');
+  const out = new Set<string>();
+  for (const m of t.matchAll(/(?:^|[\s(\[,\/-])(newborn|nb|xs|small|s|medium|m|large|l|xl|xxl|2xl|xxxl|3xl)(?=$|[\s)\],\/-])/g)) out.add(DIAPER_SIZE[m[1]]);
+  return out;
+}
+function diaperClash(refText: string, title: string): string | undefined {
+  if (!DIAPER.test(refText) && !DIAPER.test(title)) return undefined;
+  const [mine, theirs] = [diaperSizes(refText), diaperSizes(title)];
+  if (!mine.size || !theirs.size || [...theirs].some((x) => mine.has(x))) return undefined;
+  return `size ${[...theirs][0]}`;
 }
 
 /** Inches outside a screen size (that one is the size check's): a 15.6" laptop bag isn't the 17" one. */
@@ -789,6 +805,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // ("Vega Professional LitStyle L4 … (VHSD-04)").
   if (partFound) extra.splice(0, extra.length, ...extra.filter((w) => isVariant(w, ref) || isModelToken(w)));
   if (rr && lr && rr !== lr) extra.push(`${lr}gb ram`);
+  const nappy = diaperClash(ref.text, title);
+  if (nappy) extra.push(nappy);
   // Refurbished / renewed units and combos or bundles are other offers than the product itself.
   if (USED.test(title) && !USED.test(ref.text)) why.offer = 'refurbished';
   else if (isCombo(ref.text, title)) why.offer = 'combo';
