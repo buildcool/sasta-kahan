@@ -471,6 +471,9 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 17
+    ['HP M126a Laser Multi-function Monochrome USB Printer', 'HP LaserJet Pro MFP M126a All-in-One Mono Printer ( Black )', 'exact'],
+    ['VEGA VHSH-38 VHSH-38 Hair Straightener, Green', 'Vega Diva-Glam Hair Straightener with Duo Care of Keratin & Argan Oil Ceramic Coated Plate, (VHSH-38)', 'exact'],
+    ['Sony New Launch Ult Field 5 Bluetooth Wireless Speaker With Massive Bass (Black)', 'SONY ULT FIELD 5 Portable Bluetooth Speaker (IP66, IP67 Water Resistant, Party Connect, 2.0 Channel, Black)', 'exact'],
     ['Prestige Endura Pro 1000 W Juicer Mixer Grinder, Pro with Ball Bearing-Multi Functional food processing attachments Watts | 6 Jars | Black, Silver', 'Prestige Endura Pro 1000 Watt Food Processor with 7 Blades (Black)', 'similar'],
     ['2 Year - resQ Care Plan (RCP) Extended Warranty - Water Purifier (without Filter), from Rs.5000 to Rs.10000', '2 Year Extended Warranty for Smartwatch (Rs 1 - Rs 5000) Email Delivery', 'similar'],
     ['zebronics zeb transformer', 'Zebronics Transformer-M Wired Gaming Mouse, Black', 'similar'],
