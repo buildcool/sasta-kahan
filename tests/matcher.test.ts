@@ -471,6 +471,7 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 17
+    ['Godrej Marvel 184 Litres 2 Star Direct Cool Single Door Refrigerator with Advanced Capillary Technology (52141501SD03859, Fossil Steel) (2026 Model)', 'Godrej 184 L Direct Cool Single Door 2 Star Refrigerator, Fossil Steel, RD EMARVEL 207B', 'exact'],
     ['HP M126a Laser Multi-function Monochrome USB Printer', 'HP LaserJet Pro MFP M126a All-in-One Mono Printer ( Black )', 'exact'],
     ['VEGA VHSH-38 VHSH-38 Hair Straightener, Green', 'Vega Diva-Glam Hair Straightener with Duo Care of Keratin & Argan Oil Ceramic Coated Plate, (VHSH-38)', 'exact'],
     ['Sony New Launch Ult Field 5 Bluetooth Wireless Speaker With Massive Bass (Black)', 'SONY ULT FIELD 5 Portable Bluetooth Speaker (IP66, IP67 Water Resistant, Party Connect, 2.0 Channel, Black)', 'exact'],
