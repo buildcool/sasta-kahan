@@ -820,7 +820,7 @@ function isCombo(refText: string, title: string): boolean {
   // "Combo Pack of 2 … Shampoo", "Star Combo - Lay's … (Pack of 2)": more of the same thing, a size question.
   const multipack = /\b(?:pack|combo|set)\s+of\s+\d|\b\d+\s*(?:x|pcs|pieces|units)\b/i.test(head) && !/[+&]/.test(head);
   // A drill or tool kit is one product: the tool with its bits.
-  const toolKit = /\b(?:drill|tool|tools|repair|screwdriver|socket|bits?|first aid|cricket|starter|cleaning|lens|building|soldering|glucometer|meter|monitor)\s+kit\b/i;
+  const toolKit = /\b(?:drill|tool|tools|repair|screwdriver|socket|bits?|first aid|cricket|starter|cleaning|lens|building|soldering|glucometer|meter|monitor|filter|service)\s+kit\b/i;
   if (COMBO_WORD.test(head.replace(toolKit, ' ')) && !COMBO_WORD.test(refText) && !multipack) return true;
   if (ASSORTED.test(head) && !ASSORTED.test(refText)) return true;
   // "Racquet & Smart Machine + 45ml Refill" for "mortein refill": the refill comes with the device.
@@ -994,7 +994,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (clash && !extra.includes(clash)) extra.push(clash);
   const suffix = ref.cats.includes('electronics') ? letterSuffix(ref.text, refP, titleNorm) : undefined;
   if (suffix && !extra.includes(suffix)) extra.push(suffix);
-  const flavour = (ref.cats.includes('grocery') || ref.cats.includes('health')) && !ref.cats.includes('electronics') ? otherFlavour(ref.text, title) : undefined;
+  const flavour = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') && (ref.cats.includes('grocery') || ref.cats.includes('health') || /\bflavou?r/i.test(title)) ? otherFlavour(ref.text, title) : undefined;
   if (flavour && !extra.includes(flavour)) extra.push(flavour);
   const seg = BABY_ONLY.test(ref.text) || (ref.cats.includes('grocery') && !ref.cats.includes('electronics')) ? segmentExtra(refP, title) : undefined;
   if (seg && !extra.includes(seg)) extra.push(seg);
@@ -1043,6 +1043,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
       s = Math.min(s, 0.8);
     }
   }
+  // "aquaguard filter": the replacement filter, not a "Water Purifier with … Filter Technology".
+  if (ref.mode === 'query' && /\b(?:filters?|cartridges?|candles?|membranes?|spares?|replacement)\b/i.test(ref.text) && /\b(?:purifiers?|vacuum cleaners?|chimneys?|air conditioners?)\b/i.test(namePart(title)) && !/\b(?:purifiers?|vacuum|chimneys?|ac|air conditioners?)\b/i.test(ref.text)) s = Math.min(s, 0.5);
   if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
   // "Mach 3 Shaving Razor Blades, 6 Cartridges": a refill pack, not the razor ("Razor with 2 Cartridges" is the razor).
   else if (s >= 0.5 && !/\b(?:blades?|cartridges?|refills?)\b/.test(ref.text.toLowerCase()) && /\b\d+\s*(?:cartridges|blades)\b/i.test(title) && /\b(?:shav\w*|razors?)\b/i.test(title) && !/\brazor\b(?!\s+blades?)/i.test(title)) why.accessory = true;
