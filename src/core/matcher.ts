@@ -76,6 +76,7 @@ export function normalize(s: string): string {
     .replace(/\bultra[\s-]+(portable|light(?:weight)?|thin|soft|fast|clear|bright|smooth|comfort)\b/g, '$1') // descriptive "ultra"
     .replace(/\bdigital\s+slr\b/g, 'dslr')
     .replace(/\b(slim|regular|skinny|relaxed|straight|tapered|loose|comfort)\s+fit\b/g, '$1fit')
+    .replace(/\bu\.\s?s\.(?=\s)/g, 'us').replace(/\bkasoori\b/g, 'kasuri').replace(/\bhooded\s+sweat\s?shirts?\b/g, 'hoodie').replace(/\bwhitner\b/g, 'whitener').replace(/\bflip[\s-]*flops?\b/g, 'flipflops') // U.S. Polo; site spellings
     .replace(/\ball\s+round\b/g, 'allround')
     .replace(/\bfull\s*hd\b/g, 'fhd')
     .replace(/\bmoisturi[sz](?:ing|er|ers)\b/g, 'moisturiser')
@@ -254,6 +255,9 @@ const SYNONYM_GROUPS = [
   ['coca', 'coke'],
   ['ps5', 'playstation'],
   ['gb', 'storage'],
+  ['case', 'cover'], // "Spigen … iPhone 15 Back Cover" for "spigen iphone 15 case"
+  ['polish', 'lacquer'],
+  ['slippers', 'flipflops'],
 ];
 const SYNONYMS = new Map<string, Set<string>>();
 for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(SYNONYMS.get(w) ?? []), ...g.filter((x) => x !== w)]));
@@ -262,7 +266,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'assn memory ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -338,6 +342,7 @@ function hitIn(t: string, p: Prepared, next?: string): boolean {
   if (syn) for (const s of syn) if (p.set.has(s)) return true;
   // A cream sold as "moisturiser" — but not when the listing says it's a lotion or gel.
   if (t === 'cream' && p.set.has('moisturiser') && !p.set.has('lotion') && !p.set.has('gel')) return true;
+  if (/^(?:slim|regular|skinny|relaxed|straight|tapered|comfort)fit$/.test(t) && p.set.has(t.slice(0, -3))) return true; // "Slim Men Jeans"
   if (isModelToken(t)) return false; // numbers must match exactly: 50 ≠ 50ml, 181 ≠ 1810
   // Plurals and word endings: shoe/shoes, cooker/cookers, sneaker/sneakers.
   for (const w of p.list) {
@@ -383,6 +388,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   const refAcc = new Set([...refNorm.matchAll(new RegExp(ACCESSORY_RE.source, 'g'))].map((m) => m[0].replace(/s$/, '')));
   // A charger is sold as an "adapter" too.
   if (refAcc.has('charger')) refAcc.add('adapter').add('adaptor');
+  if (refAcc.has('case') || refAcc.has('cover')) refAcc.add('case').add('cover'); // "Back Cover" for a case search
   // Screen protection goes by several names: "Tempered Glass Screen Protector".
   if (['tempered', 'protector', 'guard'].some((w) => refAcc.has(w))) ['tempered', 'protector', 'guard'].forEach((w) => refAcc.add(w));
   // Printer supplies go by several names: "PG-47 Ink Cartridge" for "canon pg 47 cartridge".
@@ -676,6 +682,8 @@ const TYPE_GROUPS: [string, RegExp][] = [
   ['straightener', /\b(?:straighteners?|straightening brush)\b/],
   ['trimmer', /\b(?:trimmers?|shavers?|groomer)\b/],
   ['powerbank', /\bpower ?banks?\b/],
+  ['tshirt', /\b(?:t ?shirts?|tees?)\b/], // a shirt isn't a T-shirt
+  ['shirt', /(?<!\bt )\bshirts?\b/],
   ['charger', /\b(?:chargers?|charging (?:pad|stand|dock)s?)\b/], // a power bank isn't the wireless charger
   ['audio', /\b(?:earbuds?|earphones?|headphones?|headsets?|neckband|tws|true wireless)\b/],
   ['speaker', /\b(?:speakers?|soundbars?)\b/],

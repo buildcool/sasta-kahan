@@ -327,5 +327,14 @@ describe('run 10: brands, supplies and appliances', () => {
     ['oneplus nord ce4 lite', 'OnePlus Nord CE 4 Lite 5G Back Cover - Soft Silicon Protective Case - Blue', 'different'],
     ['tp-link tl-wn823n', 'TP-Link TL-WN823N 300Mbps Wireless N USB Adapter, Black', 'exact'],
     ['jockey boxer', 'JOCKEY Printed Men Blue Boxer Shorts', 'exact'],
+    ['us polo assn shirt', 'U.S. POLO ASSN. Yellow Solid Polo T-Shirt', 'different'],
+    ['us polo t shirt', 'U.S. POLO ASSN. Yellow Solid Polo T-Shirt', 'exact'],
+    ['allen solly formal shirt', 'Allen Solly Men Solid Formal Yellow Shirt', 'exact'],
+    ['spigen iphone 15 case', 'Spigen Liquid Air Apple iPhone 15 Back Cover, Blue, Thermoplastic Polyurethane', 'similar'],
+    ['wrangler regular fit jeans', 'Wrangler Regular Men Black Jeans', 'exact'],
+    ['puma hoodie', 'PUMA Men Full Sleeve Printed Hooded Sweatshirt', 'exact'],
+    ['nike hoodie', 'Nike Sportswear Womens Hooded Jacket', 'different'],
+    ['mdh kasuri methi', 'MDH Kasoori Methi, 50Gm, 50 g', 'exact'],
+    ['sparx slippers', 'Sparx Men Flip Flops, Navy, White , 9', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
