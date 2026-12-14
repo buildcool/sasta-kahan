@@ -6,7 +6,7 @@ describe('cleanSharedText', () => {
   it('Flipkart share message', () => {
     const t = cleanSharedText('Check this out on Flipkart! Take a look at this GEL-KAYANO 32 Running Shoes For Unisex https://dl.flipkart.com/s/abc123');
     expect(t).toBe('GEL-KAYANO 32 Running Shoes For Unisex');
-    expect(condenseTitle(t)).toBe('gel kayano 32 running shoes unisex');
+    expect(condenseTitle(t)).toBe('gel kayano 32 shoes');
   });
 
   it('Amazon share message', () => {

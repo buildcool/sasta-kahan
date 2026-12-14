@@ -80,8 +80,12 @@ describe('detectCategories', () => {
 describe('condenseTitle', () => {
   it('keeps brand, key words and size', () => {
     const c = condenseTitle('Lakme Sunscreen for Bright Skin, SPF 50 PA++++, Water Light, Niacinamide, in Vivo Tested, 50 ml');
-    expect(c).toMatch(/^lakme sunscreen bright skin/);
-    expect(c).toContain('50ml');
+    expect(c).toBe('lakme sunscreen spf50 50ml');
+  });
+  it('drops words that only describe the product, keeps the model and the storage', () => {
+    expect(condenseTitle('boAt Airdopes 141 Bluetooth TWS Earbuds with 42H Playtime, Low Latency Mode (Bold Black)')).toBe('boat airdopes 141 earbuds');
+    expect(condenseTitle('Samsung Galaxy S24 Ultra 5G AI Smartphone (Titanium Gray, 12GB, 256GB Storage)')).toBe('samsung galaxy s24 ultra smartphone 256gb');
+    expect(condenseTitle('Apple MacBook Air 13" Laptop with M3 chip: 13.6-inch Liquid Retina Display, 8GB Unified Memory, 256GB SSD')).toBe('apple macbook air laptop m3 256gb');
   });
 });
 

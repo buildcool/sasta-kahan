@@ -216,7 +216,7 @@ const GENERIC = new Set(
     'fan ceiling cooler purifier cleaner vacuum iron water heater geyser ' +
     'pressure cooker aluminium aluminum stainless steel induction base compatible outer inner lid mixer grinder juicer jars jar kettle electric ' +
     'flask bottle hot cold insulated lunch box container dinner ' +
-    'sunscreen sun screen face wash facewash serum cream moisturiser lotion gel hair skin body men women mens womens unisex adult adults boys girls kids ' +
+    'sunscreen face wash facewash serum cream moisturiser lotion hair skin body men women mens womens unisex adult adults boys girls kids ' +
     'oil shampoo conditioner soap bar bathing toothpaste tooth paste anticavity handwash hand liquid powder detergent disinfectant ' +
     'pure fresh natural organic herbal ayurvedic instant refill pouch tin carton tetra sachet can pet ' +
     'biscuits biscuit cookies noodles chocolate coffee tea rice atta flour ghee butter milk salt sugar honey juice drink ketchup sauce ' +
@@ -358,7 +358,7 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
       if (i > lastHit) ended = true;
       return;
     }
-    if (/^\d+(\.\d+)?(w|mah|hz|mp|mm|pct)$/.test(t) || /^\d+\.\d+$/.test(t) || t.length === 1) return;
+    if (/^\d+(\.\d+)?(w|mah|hz|mp|mm|pct)$/.test(t) || /^\d+\.\d+$/.test(t) || /^20[1-3]\d$/.test(t) || t.length === 1) return;
     // Covered by the reference, also as part of a joined word ("airdopes141") or the other way round.
     if (hitIn(t, refP, name.list[i + 1]) || (i > 0 && refP.set.has(name.list[i - 1] + t))) return;
     if (ref.mode === 'query' && !isVariant(t, ref) && !isModelToken(t) && refName.list.length <= 2) return;
@@ -373,6 +373,25 @@ function variantAfter(ref: Reference, refP: Prepared, title: Prepared): string |
     if (!hitIn(title.list[i], refP)) continue;
     const next = title.list.slice(i + 1, i + 3).find((w) => isVariant(w, ref) || (!GENERIC.has(w) && !COLORS.has(w) && !isSizeToken(w)));
     if (next && isVariant(next, ref) && !hitIn(next, refP)) return next;
+  }
+  return undefined;
+}
+
+// Letter + number model codes ("m3", "s24", "v2", "a55"). Hours, watts and the like aren't models.
+const CODE = /^([a-z]{1,3})(\d{1,4})$/;
+const NOT_CODE = new Set(['h', 'hr', 'hrs', 'w', 'mp', 'hz', 'mm', 'cm', 'db', 'ip', 'ipx', 'spf', 'x', 'k', 'ms', 'mbps', 'gen', 'usb', 'ddr', 'lpddr', 'bt', 'hdr', 'pct']);
+/** A model code in the listing that clashes with one in the reference: "M2" vs "M3", "S23" vs "S24". */
+function modelConflict(refP: Prepared, title: Prepared): string | undefined {
+  const codes = new Map<string, Set<string>>();
+  for (const t of refP.list) {
+    const m = t.match(CODE);
+    if (m && !NOT_CODE.has(m[1])) codes.set(m[1], new Set([...(codes.get(m[1]) ?? []), m[2]]));
+  }
+  for (const t of title.list) {
+    const m = t.match(CODE);
+    if (!m || NOT_CODE.has(m[1])) continue;
+    const mine = codes.get(m[1]);
+    if (mine && !mine.has(m[2])) return t;
   }
   return undefined;
 }
@@ -442,6 +461,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   const lr = ramOf(title);
   const extra = extraWords(ref, refP, title);
   const after = variantAfter(ref, refP, tp);
+  const clash = modelConflict(refP, tp);
+  if (clash && !extra.includes(clash)) extra.push(clash);
   if (after && !extra.includes(after)) extra.push(after);
   if (rr && lr && rr !== lr) extra.push(`${lr}gb ram`);
   if (extra.length) {
@@ -564,14 +585,57 @@ export function detectCategories(query: string): Category[] {
   return cats.size ? [...cats] : ['general'];
 }
 
-/** Short search string from a long product title: brand + key words + size. */
+/**
+ * Short search string from a long product title: the product's name without the words that only
+ * describe it, plus its size. "boAt Airdopes 141 Bluetooth TWS Earbuds with 42H Playtime, …" → "boat airdopes 141 earbuds".
+ * Sites that need every word to match (Croma, Reliance, JioMart) find nothing with long titles.
+ */
 export function condenseTitle(title: string): string {
-  const cleaned = title
-    .replace(/\(.*?\)|\[.*?\]/g, ' ')
-    .split(/\s[|–-]\s|,/)[0]
-    .trim();
-  const words = tokens(cleaned).slice(0, 7);
-  const size = tokens(title).find(isSizeToken);
-  if (size && !words.includes(size)) words.push(size);
-  return words.join(' ');
+  const name = tokens(namePart(title.replace(/\[.*?\]/g, ' '))).filter((t) => !isSizeToken(t) && !/^[2-5]g$/.test(t));
+  const words: string[] = [];
+  let noun: string | undefined;
+  for (const t of name) {
+    if (GENERIC.has(t) || COLORS.has(t)) noun = words.length ? t : noun;
+    else words.push(t);
+  }
+  // A product noun helps the site's search ("… shoes", "… sunscreen") when the name is short.
+  if (noun && words.length < 5) words.push(noun);
+  // Model words from the rest of the title: "Series 9", "SPF 50" when the name is short, a chip code ("M3") always.
+  for (const t of tokens(title)) {
+    if (words.length >= 6 || words.includes(t)) continue;
+    const code = t.match(CODE);
+    if ((code && !NOT_CODE.has(code[1])) || (words.length < 3 && isModelToken(t) && !/^\d+(\.\d+)?(w|mah|hz|mp|mm|pct)$/.test(t))) words.push(t);
+  }
+  const out = words.slice(0, 6);
+  const q = extractQuantity(title);
+  const size = q && q.unit !== 'pcs' && q.unit !== 'inch' ? sizeWord(q) : undefined;
+  if (size && !out.includes(size)) out.push(size);
+  return out.join(' ');
+}
+
+function sizeWord(q: Quantity): string {
+  const v = (n: number) => String(Math.round(n * 100) / 100);
+  if (q.unit === 'ml') return q.value >= 1000 && q.value % 100 === 0 ? `${v(q.value / 1000)}l` : `${v(q.value)}ml`;
+  if (q.unit === 'g') return q.value >= 1000 && q.value % 100 === 0 ? `${v(q.value / 1000)}kg` : `${v(q.value)}g`;
+  if (q.unit === 'gb') return q.value >= 1024 && q.value % 1024 === 0 ? `${v(q.value / 1024)}tb` : `${v(q.value)}gb`;
+  return `${v(q.value)}${q.unit}`;
+}
+
+/**
+ * A second, shorter search for when a site finds nothing matching: brand + model (+ size),
+ * e.g. "samsung galaxy s24 ultra 256gb" → "samsung galaxy s24 ultra"; undefined when there's nothing shorter.
+ */
+export function fallbackQuery(ref: Reference, query: string): string | undefined {
+  const qt = tokens(query);
+  const content = qt.filter((t) => !isSizeToken(t) && !GENERIC.has(t) && !COLORS.has(t));
+  let out: string[];
+  const modelAt = content.findIndex(isModelToken);
+  if (modelAt >= 0) {
+    // Up to the model number, and a variant word right after it ("s24 ultra", "141 anc").
+    out = content.slice(0, Math.min(modelAt + 1, 4));
+    const next = content[modelAt + 1];
+    if (next && isVariant(next, ref) && out.length < 4) out.push(next);
+  } else out = content.slice(0, 3);
+  const short = out.join(' ');
+  return out.length >= 2 && short !== qt.join(' ') && short.length < query.trim().length ? short : undefined;
 }
