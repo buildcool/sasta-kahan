@@ -44,7 +44,7 @@ export function normalize(s: string): string {
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
-    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bcord[\s-]*free\b/g, 'cordless').replace(/\bin[\s-]+tank\b/g, 'intank').replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\b(\d+)\.0\b/g, '$1') // the All Out brand, not "Night Out"
+    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bcord[\s-]*free\b/g, 'cordless').replace(/\bin[\s-]+tank\b/g, 'intank').replace(/\bpro\s+sound\b/g, 'prosound').replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\b(\d+)\.0\b/g, '$1') // the All Out brand, not "Night Out"
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
@@ -73,6 +73,7 @@ export function normalize(s: string): string {
       /^\d+\s*s$/.test(m) && !/\b(?:tablets?|capsules?|softgels?|tabs|strips?|sachets?|lozenges|injection|syrup)\b/.test(all) ? m :
       /\d$/.test(m.trim()) && Number(n) > 200 && /[a-z]\s*$/.test(all.slice(0, at)) && !/\b(?:of|strip|pack|box|bottle)\s*$/.test(all.slice(0, at)) ? m : `${n}pack `)
     .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
+    .replace(/\b([a-z]{1,4}\s\d{3,}[a-z]*)\/\d{2}\b/g, '$1') // "QP 1424/10"
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
     .replace(/[®™©]/g, ' ')
     .replace(/([a-z])\+(?=\s|$|[^a-z0-9])/g, '$1 plus').replace(/\b([a-z]+\d{1,3})\+(?=\s|$|[^a-z0-9])/g, '$1 plus') // Pro+ → pro plus (but "120+ Sports Modes" is a count)
@@ -87,6 +88,7 @@ export function normalize(s: string): string {
     .replace(/\bfull\s*hd\b/g, 'fhd')
     .replace(/\bmoisturi[sz](?:ing|er|ers)\b/g, 'moisturiser')
     .replace(/\bcolou?r/g, 'color')
+    .replace(/\b(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)\b/g, (_, n: string) => `${Math.round(Number(n) * 453.592)}g`) // whey: "2 lb" is 907 g
     .replace(UNIT_AFTER_NUMBER, (_, d: string, u: string) => d + canonicalUnit(u)) // "50 ml" → "50ml", "5 Litre" → "5l"
     .replace(/\b(spf|ipx|ip)\s+(\d+)/g, '$1$2') // "SPF 50" → "spf50"
     .replace(/([a-z])-(?=\d)|(\d)-(?=[a-z])/g, '$1$2') // WH-1000XM5 → wh1000xm5, Gel-Kayano stays two words
@@ -296,7 +298,7 @@ const GENERIC = new Set(
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
     'typec fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
-    'mouthwash deodorant deo awaleha intank manual compact optical multivitamin multivitamins ' +
+    'mouthwash deodorant deo awaleha usa protein intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -315,6 +317,7 @@ const COLORS = new Set(
 export function namePart(title: string): string {
   const parts = title
     .replace(/ I /g, ' | ') // "Tomato I Rich & Smooth I No Artificial Color"
+    .replace(/\s*\(([A-Z]{2,4})\)\s+(?=[\w%])/g, ' $1 ') // "Optimum Nutrition (ON) 100% Whey Gold Standard": an initialism, not the end of the name
     .split(/\s*[,(\[|:•]\s*|\s+[-–—]\s+|\s+(?:with|for|featuring|includes?|including|having)\s+/i).filter((p) => tokens(p).length > 0);
   return parts[0] ?? title;
 }
@@ -540,7 +543,13 @@ const KINDS: [RegExp, RegExp, string][] = [
   [/\bfront[\s-]*load(?:ing)?\b/i, /\btop[\s-]*load(?:ing)?\b/i, 'top load'],
   [/\bdirect[\s-]*cool\b/i, /\bfrost[\s-]*free\b/i, 'frost free'],
 ];
+// Features that make another product even when they're only in the feature list: a MagSafe power bank.
+const MUST_FEATURES: [RegExp, string][] = [[/\bmag[\s-]*safe\b/i, 'no magsafe']];
+// Other lines of a brand that only the listing names: "Gold Standard - Primary Source Isolate" isn't the Gold Standard whey.
+const OTHER_LINES: [RegExp, string][] = [[/\bisolate\b/i, 'isolate'], [/\b(?:mass|weight)\s+gainers?\b/i, 'gainer'], [/\bcreatine\b/i, 'creatine']];
 function kindClash(refText: string, title: string): string | undefined {
+  for (const [re, name] of MUST_FEATURES) if (re.test(refText) && !re.test(title)) return name;
+  for (const [re, name] of OTHER_LINES) if (re.test(title) && !re.test(refText)) return name;
   for (const [a, b, name] of KINDS) {
     if (a.test(refText) && !b.test(refText) && b.test(title) && !a.test(title)) return name;
     if (b.test(refText) && !a.test(refText) && a.test(title) && !b.test(title)) return name.replace(/^(?:semi automatic|window|top load|frost free)$/, (w) => ({ 'semi automatic': 'fully automatic', window: 'split', 'top load': 'front load', 'frost free': 'direct cool' })[w]!);
@@ -617,11 +626,16 @@ function letterSuffix(refText: string, refP: Prepared, titleNorm: string): strin
 
 // Flavours: a search that names one ("pringles original", "lays classic salted") wants that one.
 const FLAVOURS = new Set(
-  'original classic plain salted pizza barbeque barbecue bbq cheese cheddar sour cream onion masala peri chilli chili tomato pepper mint chocolate vanilla strawberry mango orange lemon lime butterscotch caramel elaichi kesar pista badam almond almonds hazelnut cola guava litchi lychee pineapple grape banana jalapeno tangy spicy honey ginger garlic jeera pudina'.split(' '),
+  'original classic plain salted pizza barbeque barbecue bbq cheese cheddar sour cream onion masala peri chilli chili tomato pepper mint chocolate vanilla strawberry mango orange lemon lime butterscotch caramel elaichi kesar pista badam almond almonds hazelnut cola guava litchi lychee pineapple grape banana jalapeno tangy spicy honey ginger garlic jeera pudina unflavoured unflavored'.split(' '),
 );
-function otherFlavour(refText: string, title: string): string | undefined {
+function otherFlavour(refText: string, title: string, whole = false): string | undefined {
   const mine = tokens(refText).filter((t) => FLAVOURS.has(t));
   if (!mine.length) return undefined;
+  // A shared product's title: other sites put the flavour anywhere ("Whey Protein, 907 g, Unflavoured").
+  if (whole) {
+    const all = tokens(title);
+    if (!all.some((t) => mine.includes(t))) return all.find((t) => FLAVOURS.has(t) && t !== 'original' && t !== 'classic');
+  }
   // "Optimum Nutrition (On) Gold Standard … Vanilla Ice Cream Flavour": a bracket isn't where the name ends.
   const head = tokens(title.replace(/\(([^)]{1,12})\)/g, ' $1 ').split(/\s*[,(\[|:•]\s*/)[0]);
   return head.find((t) => FLAVOURS.has(t) && !mine.includes(t) && !(t === 'original' || t === 'classic'));
@@ -911,10 +925,14 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // Only once the listing has the model itself ("SRS-XB100", "Go 4"): for "Inalsa 500 W … Robot Inox 500" the watts are the model.
   const modelHit = rt.some((t) => /^(?:ii|iii|iv)$/.test(t) && tp.set.has(t)) || rt.some((t) => isModelToken(t) && !/^\d+(?:\.\d+)?(?:w|mah)$/.test(t) && !/^\d+$/.test(t) && hitIn(t, tp)) || rt.some((t, i) => /^\d{1,2}$/.test(t) && i > 0 && !GENERIC.has(rt[i - 1]) && tp.list.some((w, j) => w === t && tp.list[j - 1] === rt[i - 1]));
   const unstated = (t: string) => modelHit && !!unitOf(t) && !tp.list.some((w) => unitOf(w) === unitOf(t));
+  // A long Amazon-style title lists a dozen features after the name: together they count like a few words.
+  // Only when the name says more than the brand ("Optimum Nutrition (ON) …" needs its other words).
+  const named = refName.filter((t) => t.length > 2 && !GENERIC.has(t) && !COLORS.has(t)).length;
+  const extraWeight = need && named >= 3 ? 0.1 * Math.min(1, 6 / Math.max(1, rt.filter((t) => !need.has(t)).length)) : 0.1;
   rt.forEach((t, i) => {
     // Product mode: the name's type words ("Portable Bluetooth Speaker", "TWS Earbuds") are how each site
     // describes it; the brand, line and model are what make it this product.
-    const w = weight(t, i) * ((need && !need.has(t)) || (need && unstated(t)) ? 0.1 : partFound && GENERIC.has(t) ? 0.2 : need && techName && GENERIC.has(t) && !/^(?:wireless|wired|smart)$/.test(t) ? 0.4 : 1);
+    const w = weight(t, i) * ((need && !need.has(t)) || (need && unstated(t)) ? extraWeight : partFound && GENERIC.has(t) ? 0.2 : need && techName && GENERIC.has(t) && !/^(?:wireless|wired|smart)$/.test(t) ? 0.4 : 1);
     total += w;
     if (hitIn(t, tp, rt[i + 1]) || (i > 0 && tp.set.has(rt[i - 1] + t))) {
       hit += w;
@@ -994,7 +1012,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (clash && !extra.includes(clash)) extra.push(clash);
   const suffix = ref.cats.includes('electronics') ? letterSuffix(ref.text, refP, titleNorm) : undefined;
   if (suffix && !extra.includes(suffix)) extra.push(suffix);
-  const flavour = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') && (ref.cats.includes('grocery') || ref.cats.includes('health') || /\bflavou?r/i.test(title)) ? otherFlavour(ref.text, title) : undefined;
+  const flavour = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') && (ref.cats.includes('grocery') || ref.cats.includes('health') || /\bflavou?r/i.test(title)) ? otherFlavour(ref.text, title, ref.mode === 'product') : undefined;
   if (flavour && !extra.includes(flavour)) extra.push(flavour);
   const seg = BABY_ONLY.test(ref.text) || (ref.cats.includes('grocery') && !ref.cats.includes('electronics')) ? segmentExtra(refP, title) : undefined;
   if (seg && !extra.includes(seg)) extra.push(seg);

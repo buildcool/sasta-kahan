@@ -12,6 +12,7 @@ describe('extractQuantity', () => {
     ['Aashirvaad Atta 5kg', { value: 5000, unit: 'g', pack: 1 }],
     ['Nivea Cream 100ml (Pack of 2)', { value: 100, unit: 'ml', pack: 2 }],
     ['iPhone 15 (Black, 128 GB) 6GB RAM', { value: 128, unit: 'gb', pack: 1 }],
+    ['ON Gold Standard Whey 2 lb', { value: 907, unit: 'g', pack: 1 }],
   ])('%s', (title, q) => expect(extractQuantity(title)).toEqual(q));
 
   it('returns undefined when there is no size', () => {
@@ -399,6 +400,15 @@ describe('run 13: shared products', () => {
     ['Dyson V8 Absolute Cordless Vacuum Cleaner, Yellow', 'Dyson V8 Absolute Cord-Free Vacuum Cleaner, Yellow/Nickel', 'exact'],
     ['SONY SRS-XB100 2.5W Portable Bluetooth Speaker (IP67 Waterproof, 1.0 Channel, Black)', 'Sony Bluetooth Speaker SRS-XB100/HZIN, Grey', 'exact'],
     ['Marshall Emberton II 20W Portable Bluetooth Speaker', 'Marshall Emberton II Bluetooth Speaker, Black and Steel', 'exact'],
+    ['JBL Partybox Encore 2 with Mic, Wireless Bluetooth Party Speaker, AI Sound Boost, Dynamic Light Show, Upto 15Hrs Playtime, Replaceable Battery, Multi-Speaker Connection by Auracast, PartyBox App-Black', 'JBL PartyBox Encore 2 Wireless 100W Party Speaker ( Black )', 'exact'],
+    ['HP Smart Tank 580 All in One Wi-Fi Inkjet Printer with Auto On-Off Technology (Low-on-Ink Sensors, Light Basalt)', 'HP Smart Tank 580 All-in-One Printer ( White Grey )', 'exact'],
+    ['Philips OneBlade Trimmer QP1424/10 ( Black )', 'PHILIPS QP 1424/10 OneBlade GenZ Groomer & Styler | Suitable on Acne Prone Skin Fully Waterproof Trimmer, Black', 'exact'],
+    ['BAJAJ Majesty DX 6 1000 Watts Dry Iron (German Coating Technology, White)', 'BAJAJ by Bajaj Electricals Majesty DX 6 1000 W Dry Iron, White', 'exact'],
+    // Only a brand before the bracket: the rest still has to match.
+    ['Optimum Nutrition (ON) 100% Whey Gold Standard Powder - Vanilla Ice Cream 2 lb', 'Optimum Nutrition (ON) L-Glutamine Powder - Unflavoured, 250 g', 'different'],
+    ['Optimum Nutrition (ON) 100% Whey Gold Standard Powder - Vanilla Ice Cream 2 lb', 'Optimum Nutrition (ON) Gold Standard 100% Whey Protein Powder - Vanilla Ice Cream, 907 g', 'exact'],
+    ['Optimum Nutrition (ON) 100% Whey Gold Standard Powder - Vanilla Ice Cream 2 lb', 'Optimum Nutrition Gold Standard 100% Whey Protein Powder Whey Protein, 907 g, Unflavoured', 'similar'],
+    ['Optimum Nutrition (On) Gold Standard 100% Whey Protein Vanilla Ice Cream Flavour Jar Of 907Gm Powder', 'Optimum Nutrition Gold Standard - Primary Source Isolate 100% Whey Protein 2.27 kg, Vanilla Ice Cream', 'similar'],
     ['Inalsa 500 W Black/Silver Hand Blender, Robot Inox 500', 'Inalsa Black & Silver Stainless Steel Robot Inox Hand Blender Mixer', 'different'],
     ['Apple 20W ,USB-C Power Charging Adapter for iPhone, iPad & AirPods White', 'Apple 20 W Adapter, Type-C, Fast & Efficient Charging, Compatible with iPhone 17, iPhone 16, iPhone SE (2nd generation) & USB-C enabled devices, White', 'exact'],
     ['SONY ULT Field 1 Portable Bluetooth Speaker (IP67 Waterproof, Massive Bass, Black)', 'Sony ULT Field 1 Wireless Ultra Portable Bluetooth Compact Speaker with 12 hrs of Battery Life, IP67 Waterproof (SRS-ULT10) - Grey', 'exact'],
