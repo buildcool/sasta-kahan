@@ -37,7 +37,7 @@ export function normalize(s: string): string {
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
-    .replace(/\ball\s*-?\s*out\b/g, 'allout') // the All Out brand, not "Night Out"
+    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa') // the All Out brand, not "Night Out"
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
@@ -397,6 +397,8 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     if (/^(bottle|refills?|pouch|ink|skins?)$/.test(m[0]) && (!ref.cats.includes('electronics') || ref.cats.includes('beauty') || ref.cats.includes('grocery'))) continue; // "Garnier Skin Naturals"
     if (m[0] === 'bottle' && /\b(?:ink|toner)\b/.test(refNorm)) continue; // "Epson 003 … Ink Bottle" for "epson 003 ink"
     if (/^guards?$/.test(m[0]) && !ref.cats.includes('electronics')) continue; // "Domex Fresh Guard" is a toilet cleaner
+    // A bag search: "Trolley Bag", "Satchel Bag with Detachable Sling Strap" are the bag itself.
+    if (/^(?:bags?|straps?|pouch|sleeve)$/.test(m[0]) && /\b(?:bags?|handbags?|backpacks?|suitcases?|trolley|luggage|wallets?|sling|tote|satchel|duffel)\b/.test(refNorm)) continue;
     if (/^cables?$/.test(m[0]) && /^cables?\s+broadband\b/.test(main.slice(m.index))) continue; // a router's connection type
     return true;
   }
