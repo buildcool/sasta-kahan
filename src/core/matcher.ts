@@ -402,6 +402,8 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   if (['tempered', 'protector', 'guard'].some((w) => refAcc.has(w))) ['tempered', 'protector', 'guard'].forEach((w) => refAcc.add(w));
   // Printer supplies go by several names: "PG-47 Ink Cartridge" for "canon pg 47 cartridge".
   if (['ink', 'cartridge', 'toner', 'refill'].some((w) => refAcc.has(w))) ['ink', 'cartridge', 'toner', 'bottle', 'refill'].forEach((w) => refAcc.add(w));
+  // "Contour Plus One | 25 Test Strips" for the glucometer: the strips alone.
+  if (/\b(?:glucometer|glucose (?:meter|monitor))\b/.test(refNorm) && /\bstrips?\b/.test(titleNorm) && !/\b(?:glucometer|meter|monitor|kit|device)\b/.test(titleNorm.replace(/\b(?:glucometer|glucose)\s+(?:test\s+)?strips?\b/g, ' '))) return true;
   const f = titleNorm.match(FOR_RE);
   if (f && coverage(rt, titleNorm) >= 0.5) {
     const before = titleNorm.slice(0, f.index).trim();
@@ -620,14 +622,15 @@ const FLAVOURS = new Set(
 function otherFlavour(refText: string, title: string): string | undefined {
   const mine = tokens(refText).filter((t) => FLAVOURS.has(t));
   if (!mine.length) return undefined;
-  const head = tokens(title.split(/\s*[,(\[|:•]\s*/)[0]);
+  // "Optimum Nutrition (On) Gold Standard … Vanilla Ice Cream Flavour": a bracket isn't where the name ends.
+  const head = tokens(title.replace(/\(([^)]{1,12})\)/g, ' $1 ').split(/\s*[,(\[|:•]\s*/)[0]);
   return head.find((t) => FLAVOURS.has(t) && !mine.includes(t) && !(t === 'original' || t === 'classic'));
 }
 
 // Diaper sizes: "Pampers Pants M 76" is not the L pack. Words or the letters on the pack.
 const DIAPER_SIZE: Record<string, string> = { newborn: 'nb', nb: 'nb', xs: 'xs', small: 's', s: 's', medium: 'm', m: 'm', large: 'l', l: 'l', xl: 'xl', 'extra large': 'xl', xxl: 'xxl', '2xl': 'xxl', xxxl: 'xxxl', '3xl': 'xxxl' };
 function diaperSizes(text: string): Set<string> {
-  const t = text.toLowerCase().replace(/\bextra[\s-]+large\b/g, 'xl');
+  const t = text.toLowerCase().replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\bnew[\s-]*(?:baby|born)\b/g, 'newborn').replace(/\(s\)/g, ''); // "Diaper(s)" isn't size S
   const out = new Set<string>();
   for (const m of t.matchAll(/(?:^|[\s(\[,\/-])(newborn|nb|xs|small|s|medium|m|large|l|xl|xxl|2xl|xxxl|3xl)(?=$|[\s)\],\/-])/g)) out.add(DIAPER_SIZE[m[1]]);
   return out;
@@ -682,6 +685,17 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
     const l = byDigits.get(m[2]);
     if (l && l.length + m[2].length >= 4 && !title.set.has(l + m[2])) return t;
   }
+  // Long part numbers with the same number and other letters: an "ATKM50XV" isn't the "FTKM50TV" AC,
+  // an "IA518NXUS" isn't the "IE518QNURS". The same start is the same model ("FTKM50TV16U").
+  const LONG = /^([a-z]{2,5})(\d{2,4})[a-z]/;
+  const mineLong = refP.list.map((t) => t.match(LONG)).filter((m): m is RegExpMatchArray => !!m && m.input!.length >= 6);
+  if (mineLong.length) {
+    for (const t of title.list) {
+      const m = t.match(LONG);
+      if (!m || t.length < 6 || mineLong.some((r) => r[1] === m[1] || r.input!.startsWith(t) || t.startsWith(r.input!))) continue;
+      if (mineLong.some((r) => r[2] === m[2])) return t;
+    }
+  }
   // Power and capacity: a 1200 W dryer isn't the 1400 W one, a 20000 mAh power bank isn't the 10000 mAh one.
   for (const unit of ['w', 'mah']) {
     const re = new RegExp(`^(\\d+(?:\\.\\d+)?)${unit}$`);
@@ -713,7 +727,8 @@ const TYPE_GROUPS: [string, RegExp][] = [
   ['shampoo', /\bshampoos?\b/],
   ['conditioner', /\bconditioners?\b/],
   ['oil', /\boils?\b/],
-  ['soap', /\b(?:soaps?|(?:bathing|beauty|serum|cream|moisturising) bars?)\b/], // Dove "Serum Bar" is a soap
+  ['soap', /\b(?:soaps?|(?:bathing|beauty|serum|cream|moisturising) bars?)\b/],
+  ['talc', /\b(?:baby|talc(?:um)?|dusting|prickly heat|body) powder\b|\btalc(?:um)?\b/], // Dove "Serum Bar" is a soap
   ['facewash', /\b(?:face ?wash(?:es)?|cleansers?|facewash)\b/],
   ['handwash', /\bhand ?wash\b/],
   ['bodywash', /\b(?:body ?wash|shower gel)\b|\bbody\b.{0,24}\bhair wash\b/], // "3 In 1 Body, Face & Hair Wash"
@@ -971,7 +986,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (clash && !extra.includes(clash)) extra.push(clash);
   const suffix = ref.cats.includes('electronics') ? letterSuffix(ref.text, refP, titleNorm) : undefined;
   if (suffix && !extra.includes(suffix)) extra.push(suffix);
-  const flavour = ref.cats.includes('grocery') && !ref.cats.includes('electronics') ? otherFlavour(ref.text, title) : undefined;
+  const flavour = (ref.cats.includes('grocery') || ref.cats.includes('health')) && !ref.cats.includes('electronics') ? otherFlavour(ref.text, title) : undefined;
   if (flavour && !extra.includes(flavour)) extra.push(flavour);
   const seg = BABY_ONLY.test(ref.text) || (ref.cats.includes('grocery') && !ref.cats.includes('electronics')) ? segmentExtra(refP, title) : undefined;
   if (seg && !extra.includes(seg)) extra.push(seg);
