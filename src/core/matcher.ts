@@ -86,7 +86,7 @@ export function normalize(s: string): string {
     .replace(/\bultra[\s-]+(portable|light(?:weight)?|thin|soft|fast|clear|bright|smooth|comfort)\b/g, '$1') // descriptive "ultra"
     .replace(/\bdigital\s+slr\b/g, 'dslr')
     .replace(/\b(slim|regular|skinny|relaxed|straight|tapered|loose|comfort)\s+fit\b/g, '$1fit')
-    .replace(/\bu\.\s?s\.(?=\s)/g, 'us').replace(/\bkasoori\b/g, 'kasuri').replace(/\bidly\b/g, 'idli').replace(/\bhooded\s+sweat\s?shirts?\b/g, 'hoodie').replace(/\bwhitner\b/g, 'whitener').replace(/\bflip[\s-]*flops?\b/g, 'flipflops') // U.S. Polo; site spellings
+    .replace(/\bu\.\s?s\.(?=\s)/g, 'us').replace(/\bkasoori\b/g, 'kasuri').replace(/\bidly\b/g, 'idli').replace(/\bching'?s\s+secret\b/g, 'chings').replace(/\bhooded\s+sweat\s?shirts?\b/g, 'hoodie').replace(/\bwhitner\b/g, 'whitener').replace(/\bflip[\s-]*flops?\b/g, 'flipflops') // U.S. Polo; site spellings
     .replace(/\ball\s+round\b/g, 'allround')
     .replace(/\bfull\s*hd\b/g, 'fhd')
     .replace(/\bmoisturi[sz](?:ing|er|ers)\b/g, 'moisturiser')
@@ -293,7 +293,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'eos assn memory ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'eos assn memory plain veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -750,6 +750,10 @@ function groceryLineClash(refText: string, title: string): string | undefined {
   const brand = r.split(/\s+/)[0];
   if (!/\borganic/.test(r) && brand.length > 2 && new RegExp(`^${brand.replace(/[^a-z0-9]/g, '')}\\S*\\s+organic\\b`).test(t.replace(/[^a-z0-9\s]/g, ''))) return 'organic';
   if (/\bdates\b/.test(r) && !/\bdry\b/.test(r) && /\bdry\s+dates\b/.test(t)) return 'dry';
+  // "Purepet Veg Biscuits For Dogs" is a treat, not the dog food.
+  const TREAT = /\b(?:biscuits?|treats?|chews?|sticks?|bones?|jerky)\b/;
+  // "Drools (3kg with 300g bone)": a free treat with the food.
+  if (/\b(?:dog|cat|puppy|kitten)\s+food\b/.test(r) && !TREAT.test(r) && TREAT.test(t.replace(/\bwith\b[^,)|]*/g, ''))) return 'treats';
   if (/\btea\b/.test(r) && !/\b(?:instant|premix)\b/.test(r) && /\b(?:instant\s+(?:\w+\s+)?tea|tea\s+premix)\b/.test(t)) return 'instant';
   return undefined;
 }
@@ -824,7 +828,7 @@ const FLAVOURS = new Set(
 );
 // Pet food: the meat or fish is the variant ("Whiskas Ocean Fish" isn't the Tuna one).
 const PET_FOOD = /\b(?:cat|dog|pet|kitten|puppy)\s+food\b/i;
-const PET_FLAVOURS = new Set('chicken fish tuna salmon mackerel sardine lamb mutton liver egg seafood ocean meat beef pork duck turkey veg vegetarian'.split(' '));
+const PET_FLAVOURS = new Set('chicken fish tuna salmon mackerel sardine lamb mutton liver egg seafood ocean meat beef pork duck turkey veg vegetarian vegetable vegetables rice'.split(' '));
 function otherFlavour(refText: string, title: string, whole = false): string | undefined {
   const FLAVOURS_ = PET_FOOD.test(refText) ? new Set([...FLAVOURS, ...PET_FLAVOURS]) : FLAVOURS;
   return flavourOf(FLAVOURS_, refText, title, whole);
