@@ -37,7 +37,7 @@ export function normalize(s: string): string {
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
-    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bextra[\s-]+large\b/g, 'xl') // the All Out brand, not "Night Out"
+    .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\b(\d+)\.0\b/g, '$1') // the All Out brand, not "Night Out"
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
@@ -263,7 +263,7 @@ const GENERIC = new Set(
     'biscuits biscuit cookies noodles chocolate coffee tea rice atta flour ghee butter milk salt sugar honey juice drink ketchup sauce ' +
     'jeans shirt shirts tshirt tee shoes shoe running walking sports sneakers sneaker casual formal cotton regular fit slim mid rise ' +
     'original genuine latest edition model series version with without combo pack charger cable ' +
-    'dog cat food dry wet diaper diapers nappy nappies size ball engine synthetic api 4t scientific calculator non programmable adhesive glue paint edible ' +
+    'dog cat food dry wet diaper diapers nappy nappies size ball engine synthetic api 4t scientific calculator non programmable adhesive glue paint edible bldc ' +
     'trolley bag luggage suitcase check cabin hard soft sided shell medium large small polypropylene polycarbonate ' +
     'gb ram rom storage expandable memory ssd console noise cancelling over ear in one gps ' +
     'razor shaving trimmer beard cordless rechargeable purifying pasteurised pasteurized refined iodised iodized evaporated shudh chakki ' +
@@ -362,7 +362,7 @@ function coverage(rt: string[], text: string, from = 0): number {
 const FOR_RE = /\b(?:for|compatible with|compatible for|compatible|suitable for|designed for|fits|fit for|works with|made for)\b/;
 // Accessory words: parts and add-ons sold for a product rather than the product itself.
 const ACCESSORY_RE =
-  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle|brush|brushes|sponge|sponges|jar|jars)\b/g;
+  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle|brush|brushes|sponge|sponges|jar|jars|valve|valves|whistle|whistles)\b/g;
 // "Aluminium Case" (Apple Watch), "Charging Case" (earbuds), "without charger" are part of the product.
 const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water|single|dual|tri)\s$/;
 

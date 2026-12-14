@@ -262,5 +262,8 @@ describe('kits and cases that are the product', () => {
     ['play doh 10 pack', 'Play-Doh Modeling Compound 10-Pack Case of Colors', 'similar'],
     ['iphone 15', 'Spigen case of iPhone 15', 'different'],
     ['fevicol mr 50 g', 'Fevicol MR White Adhesive Glue 50g', 'exact'],
+    ['hawkins contura 3 l', 'Hawkins Contura Pressure Cooker Safety Valve', 'different'],
+    ['prestige induction cooktop pic 20', 'Prestige PIC 20.0 1200 W Induction Cooktop', 'exact'],
+    ['atomberg renesa ceiling fan', 'atomberg Renesa 1200mm BLDC Ceiling Fan with Remote', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
