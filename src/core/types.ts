@@ -214,6 +214,8 @@ export interface MatchWhy {
   extra?: string[];
   /** The listing is an accessory for the product (case, cable, protector…). */
   accessory?: boolean;
+  /** Not the plain product: a refurbished unit or a combo / bundle with something else. */
+  offer?: 'refurbished' | 'combo';
 }
 
 export interface ScoredListing extends Listing {

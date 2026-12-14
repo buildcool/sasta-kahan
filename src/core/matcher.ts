@@ -57,7 +57,7 @@ export function normalize(s: string): string {
     .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
     .replace(/[®™©]/g, ' ')
-    .replace(/([a-z0-9])\+(?=\s|$|[^a-z0-9])/g, '$1 plus') // Pro+ → pro plus
+    .replace(/([a-z])\+(?=\s|$|[^a-z0-9])/g, '$1 plus') // Pro+ → pro plus (but "120+ Sports Modes" is a count)
     .replace(/\s\+\s/g, ' ') // "Niacinamide 10% + Zinc"
     .replace(/(\d+)\s*(?:st|nd|rd|th)\b/g, '$1') // 2nd gen → 2 gen
     .replace(/\bultra\s*hd\b/g, 'uhd')
@@ -188,7 +188,9 @@ function quantityStatus(a?: Quantity, b?: Quantity, oil = false): 'same' | 'diff
   if (a.unit === 'pcs' || b.unit === 'pcs') return (a.unit === 'pcs' ? b : a).pack === 1 ? 'unknown' : a.pack === b.pack ? 'same' : 'different';
   if (!comparableUnits(a.unit, b.unit)) return 'unknown';
   // 225 g = 225.5 g, but 875 g ≠ 900 g. Screens: 80 cm = 32\", 13.6\" = 13\", but 42\" ≠ 43\".
-  const close = (x: number, y: number) => (a.unit === 'inch' ? Math.abs(x - y) <= 0.7 : Math.abs(x - y) / Math.max(x, y) < 0.012);
+  // 225 g = 225.5 g (rounding), but a 253 L fridge isn't the 256 L one: appliance litres are exact.
+  const close = (x: number, y: number) =>
+    a.unit === 'inch' ? Math.abs(x - y) <= 0.7 : a.unit === 'ml' && Math.min(x, y) >= 20000 ? Math.abs(x - y) < 500 : Math.abs(x - y) / Math.max(x, y) < 0.012;
   return close(a.value, b.value) && a.pack === b.pack ? 'same' : 'different';
 }
 
@@ -366,7 +368,8 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   const f = titleNorm.match(FOR_RE);
   if (f && coverage(rt, titleNorm.slice(0, f.index).trim()) < 0.5 && coverage(rt, titleNorm) >= 0.5 && !refAcc.size) return true;
   // An accessory word in the listing's name the reference doesn't have: "Spigen iPhone 15 Case", "Gasket for…".
-  const main = normalize(namePart(title)).split(' ').slice(0, 12).join(' ');
+  // Short brackets are dropped first, so "Galaxy A15 (5G) Bumper Case" keeps its "Bumper Case".
+  const main = normalize(namePart(title.replace(/\([^()]{1,15}\)/g, ' '))).split(' ').slice(0, 12).join(' ');
   for (const m of main.matchAll(ACCESSORY_RE)) {
     if (refAcc.has(m[0].replace(/s$/, ''))) continue;
     if (NOT_ACCESSORY_BEFORE.test(main.slice(0, m.index))) continue;
@@ -529,6 +532,22 @@ function otherType(refText: string, title: string): boolean {
   return mine.size > 0 && ![...theirs].some((g) => mine.has(g));
 }
 
+const USED = /\b(?:refurbished|renewed|pre[- ]?owned|open[- ]?box|second[- ]?hand)\b|\(used\)|^used\b/i;
+const COMBO_WORD = /\b(?:combo|bundle|gift set)\b/i;
+/** "Niacinamide + Vitamin C Serum Combo", "Shampoo 185 ml & Conditioner 80 ml": two products sold together. */
+function isCombo(refText: string, title: string): boolean {
+  const head = title.split('|')[0];
+  if (/\b2\s*-?\s*in\s*-?\s*1\b|\b2in1\b/i.test(head)) return false; // "2-in-1 Shampoo & Conditioner" is one bottle
+  // "Combo Pack of 2 … Shampoo", "Star Combo - Lay's … (Pack of 2)": more of the same thing, a size question.
+  const multipack = /\b(?:pack|combo|set)\s+of\s+\d|\b\d+\s*(?:x|pcs|pieces|units)\b/i.test(head) && !/[+&]/.test(head);
+  if (COMBO_WORD.test(head) && !COMBO_WORD.test(refText) && !multipack) return true;
+  const mine = typesOf(refText);
+  mine.delete('oil'); // "Argan Oil & Lavender Shampoo": oil is an ingredient there
+  if (!mine.size) return false;
+  const kinds = head.split(/\s*(?:&|\+|\band\b)\s*/i).map((p) => { const t = typesOf(p); t.delete('oil'); return t; }).filter((t) => t.size);
+  return kinds.length >= 2 && kinds.some((t) => ![...t].some((g) => mine.has(g)));
+}
+
 // Searches for something that goes on a device ("iphone 15 case"): the device is what it fits.
 const COVER_SEARCH = /\b(case|cover|protector|guard|tempered|glass|strap|skin|pouch|stand|holder|mount|band)\b/i;
 // Searches that start with a product word, not a brand.
@@ -619,6 +638,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   else if (ref.mode === 'query' && rt.length >= 2 && !BRANDLESS.test(ref.text) && !COVER_SEARCH.test(ref.text) && !titleNorm.includes(`${rt[0]} ${rt[1]}`) && brandOutsideName(rt[0], title)) s = Math.min(s, 0.5);
   // "Wall Charger … Compatible for Samsung": the brand is only who it fits.
   else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}\\b`).test(titleNorm)) s = Math.min(s, 0.5);
+  // "25W Samsung Compatible Charger": a third-party part, not the brand's own.
+  else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && !/\bcompatible\b/.test(ref.text) && new RegExp(`\\b${rt[0]}\\s+compatible\\b`).test(titleNorm)) s = Math.min(s, 0.5);
 
   // The product's own part number in the listing outweighs how differently the site words the rest.
   if (partFound && s >= 0.6) s = Math.max(s, 0.9);
@@ -641,6 +662,9 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // ("Vega Professional LitStyle L4 … (VHSD-04)").
   if (partFound) extra.splice(0, extra.length, ...extra.filter((w) => isVariant(w, ref) || isModelToken(w)));
   if (rr && lr && rr !== lr) extra.push(`${lr}gb ram`);
+  // Refurbished / renewed units and combos or bundles are other offers than the product itself.
+  if (USED.test(title) && !USED.test(ref.text)) why.offer = 'refurbished';
+  else if (isCombo(ref.text, title)) why.offer = 'combo';
   if (extra.length) {
     why.extra = extra;
     why.variant = extra.find((w) => isVariant(w, ref)) ?? extra[0];
@@ -676,7 +700,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
 export const score = (ref: Reference, title: string) => analyze(ref, title).score;
 
 export function label(ref: Reference, s: number, why: MatchWhy): MatchLabel {
-  if (why.accessory) return 'different';
+  if (why.accessory || why.offer) return 'different';
   const exactThreshold = ref.mode === 'query' ? 0.99 : 0.85;
   const sameName = s >= exactThreshold && !why.variant;
   if (sameName) {
