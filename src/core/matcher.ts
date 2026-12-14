@@ -37,6 +37,7 @@ export function normalize(s: string): string {
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
+    .replace(/\ball\s*-?\s*out\b/g, 'allout') // the All Out brand, not "Night Out"
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
@@ -358,7 +359,7 @@ function coverage(rt: string[], text: string, from = 0): number {
 const FOR_RE = /\b(?:for|compatible with|compatible for|compatible|suitable for|designed for|fits|fit for|works with|made for)\b/;
 // Accessory words: parts and add-ons sold for a product rather than the product itself.
 const ACCESSORY_RE =
-  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle)\b/g;
+  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle|brush|brushes|sponge|sponges|jar|jars)\b/g;
 // "Aluminium Case" (Apple Watch), "Charging Case" (earbuds), "without charger" are part of the product.
 const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water)\s$/;
 
@@ -387,6 +388,8 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     if (NOT_ACCESSORY_BEFORE.test(main.slice(0, m.index))) continue;
     if (/^liners?$/.test(m[0]) && /\b(?:eye|lip|panty|pant)\s$/.test(main.slice(0, m.index))) continue; // "Eye Liner"
     if (m[0] === 'ink' && /^ink\s+(?:tank|efficient|advantage)\b/.test(main.slice(m.index))) continue; // "Ink Tank Printer"
+    // A spare jar is an accessory only for a mixer; "3 Jars" counts the mixer's jars, and food comes in jars.
+    if (/^jars?$/.test(m[0]) && (!/\b(?:mixer|grinder|blender|juicer)\b/.test(refNorm) || /\b\d+\s$/.test(main.slice(0, m.index)))) continue;
     // Beauty / grocery: "bottle", "refill", "pouch" describe packaging, not an accessory.
     if (/^(bottle|refills?|pouch|ink|skins?)$/.test(m[0]) && !ref.cats.includes('electronics')) continue; // "Garnier Skin Naturals"
     return true;
@@ -459,6 +462,28 @@ function variantAfter(ref: Reference, refP: Prepared, title: Prepared): string |
   return undefined;
 }
 
+/** A one-letter model suffix the search doesn't have: "EOS R50 V" is another camera than the "EOS R50". */
+function letterSuffix(refText: string, refP: Prepared, titleNorm: string): string | undefined {
+  const refNorm = normalize(refText);
+  for (const t of refP.list) {
+    if (!/^[a-z]{1,4}\d{1,4}$/.test(t)) continue;
+    const m = titleNorm.match(new RegExp(`\\b${t}\\s+([vsexrtci])\\b(?!\\s*[/&-])`));
+    if (m && !new RegExp(`\\b${t}\\s*${m[1]}\\b`).test(refNorm)) return `${t}${m[1]}`;
+  }
+  return undefined;
+}
+
+// Flavours: a search that names one ("pringles original", "lays classic salted") wants that one.
+const FLAVOURS = new Set(
+  'original classic plain salted pizza barbeque barbecue bbq cheese cheddar sour cream onion masala peri chilli chili tomato pepper mint chocolate vanilla strawberry mango orange lemon lime butterscotch caramel elaichi kesar pista badam almond almonds hazelnut cola guava litchi lychee pineapple grape banana jalapeno tangy spicy honey ginger garlic jeera pudina'.split(' '),
+);
+function otherFlavour(refText: string, title: string): string | undefined {
+  const mine = tokens(refText).filter((t) => FLAVOURS.has(t));
+  if (!mine.length) return undefined;
+  const head = tokens(title.split(/\s*[,(\[|:•]\s*/)[0]);
+  return head.find((t) => FLAVOURS.has(t) && !mine.includes(t) && !(t === 'original' || t === 'classic'));
+}
+
 /** Inches outside a screen size (that one is the size check's): a 15.6" laptop bag isn't the 17" one. */
 function inchClash(refText: string, titleNorm: string): string | undefined {
   const inch = (t: string) => [...t.matchAll(/\b(\d+(?:\.\d+)?)inch\b/g)].map((m) => Number(m[1]));
@@ -529,6 +554,11 @@ const TYPE_GROUPS: [string, RegExp][] = [
   ['kajal', /\b(?:kajal|kohl|eyeliner)\b/],
   ['lipstick', /\b(?:lipsticks?|lip color|lip crayon)\b/],
   ['foundation', /\bfoundations?\b/],
+  ['primer', /\bprimers?\b/],
+  ['fixer', /\b(?:fixer|fixing|setting) sprays?\b|\bmakeup fixer\b/],
+  ['scrub', /\bscrubs?\b/],
+  ['haircolour', /\b(?:hair colou?rs?|hair dye)\b/],
+  ['candy', /\b(?:cand(?:y|ies)|toffees?|lollipops?)\b/],
   ['microwave', /\b(?:microwave|otg)\b/],
   ['ricecooker', /\b(?:rice cooker|electric cooker)\b/],
   ['pressurecooker', /\bpressure cookers?\b/],
@@ -557,15 +587,29 @@ function typesOf(text: string): Set<string> {
   return new Set(TYPE_GROUPS.filter(([, re]) => re.test(t)).map(([g]) => g));
 }
 /** The listing names a kind of product the reference never mentions, and the reference names another kind. */
+// Kinds that make a listing that kind whatever else its name says: "Shampoo Hair Colour" is hair colour,
+// "Perfume Body Lotion" a lotion, "Coffee Candy" a candy, "Makeup Fixer Spray … Primer" a setting spray.
+const DOMINANT: [RegExp, string, RegExp?][] = [
+  [/\b(?:hair colou?rs?|hair dye)\b/, 'haircolour'],
+  [/\b(?:body|perfume) lotions?\b/, 'lotion'],
+  [/\b(?:cand(?:y|ies)|toffees?)\b/, 'candy', /\b(?:coffee|chocolates?|tea|milk)\b/],
+  [/\b(?:fixer|fixing|setting) sprays?\b|\bmakeup fixer\b/, 'fixer'],
+];
 function otherType(refText: string, title: string): boolean {
   const theirs = typesOf(namePart(title));
-  if (!theirs.size) return false;
   const mine = typesOf(refText);
+  if (!theirs.size) return false;
+  const head = normalize(namePart(title));
+  if (DOMINANT.some(([re, g, alone]) => re.test(head) && !mine.has(g) && (mine.size || alone?.test(normalize(refText))))) return true;
   return mine.size > 0 && ![...theirs].some((g) => mine.has(g));
 }
 
 const USED = /\b(?:refurbished|renewed|pre[- ]?owned|open[- ]?box|second[- ]?hand)\b|\(used\)|^used\b/i;
 const COMBO_WORD = /\b(?:combo|bundle|gift set|trio|kit|regime|regimen)\b/i;
+// Always an assortment, even with a pack count: "Pack of 4 Raid Combo Perfume Gift Set", "… Rakhi Gift Pack".
+const ASSORTED = /\b(?:gift sets?|hampers?|rakhi|trial pack|sampler|discovery (?:set|kit)|\d+\s+items?\s+in\s+the\s+set)\b/i;
+// "Papaya Scrub 50GM + Coconut Cream 50GM", "Gems 142g & Celebration 62g": named parts with their own sizes.
+const SIZED_PART = /[a-z]{3,}.*?\d+(?:\.\d+)?\s*(?:g|gm|gms|grams?|ml|kg|l|ltr|pcs|n)\b/i;
 /** "Niacinamide + Vitamin C Serum Combo", "Shampoo 185 ml & Conditioner 80 ml": two products sold together. */
 function isCombo(refText: string, title: string): boolean {
   const head = title.split('|')[0];
@@ -573,6 +617,9 @@ function isCombo(refText: string, title: string): boolean {
   // "Combo Pack of 2 … Shampoo", "Star Combo - Lay's … (Pack of 2)": more of the same thing, a size question.
   const multipack = /\b(?:pack|combo|set)\s+of\s+\d|\b\d+\s*(?:x|pcs|pieces|units)\b/i.test(head) && !/[+&]/.test(head);
   if (COMBO_WORD.test(head) && !COMBO_WORD.test(refText) && !multipack) return true;
+  if (ASSORTED.test(head) && !ASSORTED.test(refText)) return true;
+  const parts = head.split(/\s*[,(]\s*/)[0].split(/\s*[+&]\s*/);
+  if (parts.length >= 2 && parts.filter((p) => SIZED_PART.test(p.replace(/\b(?:pack|set) of \d+\b/i, ''))).length >= 2 && !/[+&]/.test(refText)) return true;
   const mine = typesOf(refText);
   mine.delete('oil'); // "Argan Oil & Lavender Shampoo": oil is an ingredient there
   if (!mine.size) return false;
@@ -585,9 +632,14 @@ const COVER_SEARCH = /\b(case|cover|protector|guard|tempered|glass|strap|skin|po
 // Searches that start with a product word, not a brand.
 const BRANDLESS = /^(mens?|womens?|kids?|boys?|girls?|baby|smart|wireless|bluetooth|true|gaming|electric|non stick|led|water|face|hair|body|sunscreen)\b/i;
 /** The search's first word (the brand) is in the listing, but only after its name ends. */
-function brandOutsideName(brand: string, title: string): boolean {
+function brandOutsideName(brand: string, title: string, afterName = true): boolean {
   const name = tokens(namePart(title));
-  if (name.length < 2 || hitIn(brand, prepare(namePart(title)))) return false;
+  if (name.length < 2) return false;
+  // "Gytree Total Menopause Support Daily Nutrition Boost Protein Powder" for "boost": deep inside another brand's name.
+  const words = normalize(title).split(' ');
+  const at = words.findIndex((w) => w === brand);
+  if (!afterName && at >= 5 && !/^(?:by|from|of)$/.test(words[at - 1]) && !words.slice(0, at).some((w) => w.startsWith(brand))) return true;
+  if (!afterName || hitIn(brand, prepare(namePart(title)))) return false;
   return !tokens(title).slice(0, 4).some((t) => t === brand || t.startsWith(brand));
 }
 const OILY = /\b(oil|ghee|vanaspati)\b/i;
@@ -602,7 +654,12 @@ function sizeStatus(ref: Quantity | undefined, l: Quantity | undefined, title: s
 }
 
 /** Score 0..1 plus the reasons, for one listing title. */
+// Sellers stuff other products' names into titles for search: "… Loved by Fans of PS5, Xbox Series X",
+// "Inspired by Davidoff Cool Water". What comes after such a phrase isn't this product.
+const NAME_DROP = /[\s,|(]+(?:(?:loved by )?fans,? of|alternative (?:to|for)|similar to|better than|inspired by|compared? (?:to|with))\b.*$/i;
+
 export function analyze(ref: Reference, title: string, qty = extractQuantity(title)): { score: number; why: MatchWhy } {
+  title = title.replace(NAME_DROP, '');
   const rt = tokens(ref.text).filter((t) => !isSizeToken(t));
   const titleNorm = normalize(title);
   const tp = prepare(title);
@@ -667,7 +724,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // The first word is usually the brand: another brand's serum isn't "similar" to this one.
   if (rt.length >= 2 && missing[0] === rt[0]) s = Math.min(s, 0.5);
   // The brand only in a shade or flavour name ("Matte Lipstick - Sugar Kisses" for "sugar matte lipstick").
-  else if (ref.mode === 'query' && rt.length >= 2 && !BRANDLESS.test(ref.text) && !COVER_SEARCH.test(ref.text) && !titleNorm.includes(`${rt[0]} ${rt[1]}`) && brandOutsideName(rt[0], title)) s = Math.min(s, 0.5);
+  else if (ref.mode === 'query' && !BRANDLESS.test(ref.text) && !COVER_SEARCH.test(ref.text) && (rt.length >= 2 ? !titleNorm.includes(`${rt[0]} ${rt[1]}`) : !!ref.qty && detectCategories(rt[0]).includes('general')) && brandOutsideName(rt[0], title, rt.length >= 2)) s = Math.min(s, 0.5);
   // "Wall Charger … Compatible for Samsung": the brand is only who it fits.
   else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}\\b`).test(titleNorm)) s = Math.min(s, 0.5);
   // "25W Samsung Compatible Charger": a third-party part, not the brand's own.
@@ -687,6 +744,10 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   const after = variantAfter(ref, refP, ref.cats.includes('electronics') ? tp : prepare(title.split(/\s*[,(\[|:•]\s*/)[0]));
   const clash = modelConflict(refP, tp) ?? (ref.qty?.unit !== 'inch' && qty?.unit !== 'inch' ? inchClash(ref.text, titleNorm) : undefined);
   if (clash && !extra.includes(clash)) extra.push(clash);
+  const suffix = ref.cats.includes('electronics') ? letterSuffix(ref.text, refP, titleNorm) : undefined;
+  if (suffix && !extra.includes(suffix)) extra.push(suffix);
+  const flavour = ref.cats.includes('grocery') && !ref.cats.includes('electronics') ? otherFlavour(ref.text, title) : undefined;
+  if (flavour && !extra.includes(flavour)) extra.push(flavour);
   if (after && !extra.includes(after)) extra.push(after);
   // "Tune 760NC Active Noise Cancelling", "WF-C700N … ANC": the model already says noise cancelling.
   if (refP.list.some((t) => /\dn?c?$/.test(t) && /\d(nc|n)$/.test(t))) extra.splice(0, extra.length, ...extra.filter((w) => w !== 'anc'));
@@ -814,7 +875,7 @@ const CATEGORY_WORDS: { re: RegExp; cats: Category[]; weak?: true }[] = [
   { cats: ['fashion'], re: /\b(top|cap|bag|ring)\b/i, weak: true },
   {
     cats: ['grocery'],
-    re: /\b(atta|rice|basmati|dal|ghee|sugar|salt|tea|coffee|biscuits?|cookies|chocolates?|maggi|noodles|pasta|snacks?|chips|namkeen|masala|spices?|milk|butter|cheese|paneer|bread|juice|cold drink|honey|jam|ketchup|sauce|cornflakes|oats|muesli|dry fruits|almonds|cashews?|detergent|washing powder|dishwash|toilet cleaner|floor cleaner|cooking oil|sunflower oil|mustard oil|surf|tide|ariel|harpic|dettol|lizol|vim|colgate|pepsodent|aashirvaad|fortune|saffola|amul|britannia|parle|haldiram|kelloggs|nescafe|bru|tata tea|red label|horlicks|bournvita|complan|kissan|sunfeast|cadbury|lays|kurkure|india gate|daawat|mdh|everest)\b/i,
+    re: /\b(atta|rice|basmati|dal|ghee|sugar|salt|tea|coffee|biscuits?|cookies|chocolates?|maggi|noodles|pasta|snacks?|chips|namkeen|masala|spices?|milk|butter|cheese|paneer|bread|juice|cold drink|honey|jam|ketchup|sauce|cornflakes|oats|muesli|dry fruits|almonds|cashews?|detergent|washing powder|dishwash|toilet cleaner|floor cleaner|cooking oil|sunflower oil|mustard oil|surf|tide|ariel|harpic|dettol|lizol|vim|colgate|pepsodent|aashirvaad|fortune|saffola|amul|britannia|parle|haldiram|kelloggs|nescafe|bru|tata tea|red label|horlicks|bournvita|complan|kissan|sunfeast|cadbury|lays|kurkure|india gate|daawat|mdh|everest|pringles|bingo|frooti|maaza|tang|rasna|nutella|pintola|veeba|funfoods|knorr|chings|yippee|unibic|mcvities|ferrero|kitkat|dairy milk|oreo|bikaji|epigamia|bisleri|kinley|thums up|sprite|coca cola|pepsi|red bull|paper boat|tropicana|catch|badshah|eastern|mother dairy)\b/i,
   },
   { cats: ['grocery', 'beauty'], re: /\b(oil)\b/i, weak: true },
   {
