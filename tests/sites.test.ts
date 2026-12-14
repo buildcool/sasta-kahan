@@ -99,6 +99,11 @@ describe('coupon prices, stock and rating counts', () => {
     expect(parse('flipkart').some((x) => x.ratingCount === 34456)).toBe(true);
     expect(parse('myntra').some((x) => x.ratingCount === 12300)).toBe(true);
   });
+  it("Nykaa's separate pack size goes into the title (only for single-size items)", () => {
+    const titles = parse('nykaa').map((x) => x.title);
+    expect(titles).toContain('Lakme Fluid SPF 50 PA++++ In-Vivo Tested Sunscreen With 1% Niacinamide & Ceramide, for Oily Skin, 50ml');
+    expect(titles).toContain('Lakme Matte Sunscreen SPF 50 PA+++, Niacinamide,UVA/B Protection,For Normal To Oily Skin');
+  });
   it('stock flags', () => {
     expect(parse('nykaa').every((x) => x.inStock === true)).toBe(true);
     expect(parse('tatacliq').some((x) => x.inStock === true)).toBe(true);

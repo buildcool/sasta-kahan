@@ -219,6 +219,10 @@ function pickPrice(o: Record<string, unknown>, keys: string[]): number | undefin
   return undefined;
 }
 
+const PACK_KEYS = ['packSize', 'pack_size', 'netQuantity', 'net_quantity'];
+const PACK_SIZE = /^\s*\d+(?:\.\d+)?\s*(?:ml|l|ltr|litres?|g|gm|gms|grams?|kg|pcs|pieces|tablets|capsules)\s*$/i;
+const SIZE_IN_TITLE = /\b\d+(?:\.\d+)?\s*(?:ml|l|ltr|litres?|g|gm|gms|grams?|kg|pcs|pieces|tablets|capsules)\b/i;
+
 export function absolutize(url: string | undefined, base: string): string | undefined {
   if (!url) return undefined;
   url = url.trim().replace(/&amp;/g, '&').replace(/&#x2F;/g, '/').replace(/&#x3D;/g, '=');
@@ -277,6 +281,10 @@ export function findProducts(root: unknown, site: SiteConfig): Listing[] {
         const extra = getPath(o, k);
         if (typeof extra === 'string' && extra && !fullTitle.includes(extra)) fullTitle += `, ${extra}`;
       }
+      // Nykaa's search keeps the size apart from the name ("packSize": "50ml"): without it the
+      // same product can't be told from its other sizes.
+      const pack = pickString(o, PACK_KEYS);
+      if (pack && PACK_SIZE.test(pack) && !fullTitle.includes(pack) && !SIZE_IN_TITLE.test(fullTitle)) fullTitle += `, ${pack}`;
       const couponRaw = site.json?.coupon ? pick(o, site.json.coupon) : undefined;
       const coupon = sanePrice(couponPrice(couponRaw), price);
       // Flipkart image URLs carry size placeholders: .../image/{@width}/{@height}/...?q={@quality}
