@@ -37,6 +37,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (run 11 review, 616 new searches) | 684 | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (runs 13–14 review) | 726 (+ 443 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (runs 14–15 review) | 726 (+ 487 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-14 (runs 15–16 review) | 726 (+ 520 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -136,6 +137,17 @@ error found in them was fixed; they stay as regression checks.
       nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
     - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
       "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
+27. Run 15 shards 0 and 3 (Croma 98 ok, Reliance 95, Netmeds 28, PharmEasy 32; Amazon blocked 316/407, Meesho and
+    Myntra blocked): of 119 "same product" picks, 10 were wrong; fixed: large appliances whose model codes are
+    unrelated (LG MJEN326SFW vs MC3286BLU, US-Q18DNXE vs AS-Q19XNXE), IFB series codes (SXN 7012 vs MBN 7012K),
+    "Nothing Phone (3)" vs "(4a)", LG OLED C5 vs G6, Vicks "Xtra Strong" vs plain, Glucon-D Nimbu Pani vs Regular.
+    A colour code on the same model (Haier HRD-2103BNSA vs HRD-2103CBS) stays the same product.
+26. Run 16 (`grocery-2.txt`, 408 grocery searches from Koramangala, Bengaluru): BigBasket 323 ok, Flipkart Minutes
+    285, Flipkart 249; Zepto and Instamart only from the app. 38 searches matched nowhere, almost all because the
+    sites don't stock them. Fixed: "Shudh Chakki" is Aashirvaad's plain atta; idly = idli; sugar-free, organic,
+    dry dates and instant tea are other products than the plain one ("Amul Sugar Free Dark Chocolate", "Dabur
+    Organic Honey", "Lion Dry Dates", "Society Masala Instant Tea"); "Buy 3 Get 1" and "Pack of 4 - 288 wipes"
+    count the whole bundle; "baby wipes 72" asks for 72.
 25. Run 15 leftovers and app fixes: glucose test strips ≠ a meter kit "with 25 strips" (both ways); a short beauty
     name whose line is plain words ("NIVEA Fresh Pure Shower Gel") is another line when both words are missing.
     App: scanning a barcode now cancels the running search; the language chip shows the phone's language until
@@ -234,12 +246,13 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
       Nykaa 43, Tata CLiQ 54, Ajio 45; Decathlon 0; Myntra blocked; Zepto/DMart need a location): Done 20–21.
 - [x] Run 14 shard 0 (Croma 67 ok, Netmeds 29 ok; Amazon blocked 331/337): Done 24.
 - [x] Run 15 shards 1–2 reviewed: Done 23.
-- [ ] Run 15 shards 0 and 3 (Amazon / Croma / Netmeds, Reliance / PharmEasy / Myntra): review when done.
+- [x] Run 15 shards 0 and 3 reviewed: Done 27.
 - [x] Amazon discover shard (run 49203996985): Amazon blocked 140 of 142 searches from the runners, so no seeds; Amazon stays phone-checked.
 - [x] Ajio / Tata CLiQ no-match review (run 10): no missed matches; they mostly don't stock the item. Croma: see Done 14. Myntra works only from phones (check `npm run live`).
 - [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
 - [x] `config/sites.json` version 3 (new sites, health category, brand stores): phones pick it up after merge.
       Bump it again with every later sites.json change that should reach installed apps.
-- [ ] Run 16 (`grocery-2.txt`, 408 grocery searches with a Bengaluru location: BigBasket, Flipkart Minutes, Flipkart, Zepto, Amazon Now): review when done.
+- [x] Run 16 (grocery with a location) reviewed: Done 26.
+- [ ] Next coverage run: fresh electronics / appliance shared titles (`seeds-4`) to check the new appliance code rules on more models.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).

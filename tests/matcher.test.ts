@@ -478,7 +478,7 @@ describe('run 13: shared products', () => {
     ['LG 4K Ultra HD Smart OLED evo TV, C5 ( 55 inch )', 'LG 139 cm (55 inches), OLED evo AI TV (G6) with alpha 11 Gen3 AI Processor 4K, VRR 165Hz', 'similar'],
     ['LG 32 L Convection Microwave, MJEN326SFW.DBKQILN ( Black )', 'LG 32 L Convection Microwave Oven with Motorized Rotisserie, MC3286BLU', 'similar'],
     ['LG 1.5 Ton 3 Star Split AC, US-Q18DNXE (Dual Inverter Compressor, Cools at 52 Degree C)', 'LG 6 in 1 Convertible 1.5 Ton 3 Star Inverter Split AC (2026 Model, Copper Condenser, AS-Q19XNXE.AMLG)', 'similar'],
-    ['Haier 190 L 3 Star Single Door Refrigerator (HRD-2103BNSA-P, Nickel Steel)', 'Haier 190 Litres 3 Star Direct Cool Single Door Refrigerator (HRD-2103CBS-P, Brushline Silver)', 'similar'],
+    ['Haier 190 L 3 Star Single Door Refrigerator (HRD-2103BNSA-P, Nickel Steel)', 'Haier 190 Litres 3 Star Direct Cool Single Door Refrigerator (HRD-2103CBS-P, Brushline Silver)', 'exact'], // same model, another finish
     ['IFB 7.0Kg Fully Automatic Front Load Washing Machine, SERENA SXN 7012 CMS ( Rich Silver )', 'IFB 7 kg Fully Automatic Front Loading Washing Machine, Mocha, SERENA MBN 7012K', 'similar'],
     ['IFB 7.0Kg Fully Automatic Front Load Washing Machine, SERENA SXN 7012 CMS ( Rich Silver )', 'IFB 7 kg 5 Star with Steam Refresh program, 9 Swirl Wash, Eco Inverter, Powered by AI with Wifi Fully Automatic Front Load Washing Machine with In-built Heater Silver, SERENA SXN 7012/SERENA SXN 7012 CMS', 'exact'],
     ['IFB 8.0Kg Fully Automatic Front Load Washing Machine, Senator SXN 8012K ( Silver )', 'IFB 8 kg Fully Automatic Front Load Washing Machine Brown, MBN 8014K CMS', 'similar'],
