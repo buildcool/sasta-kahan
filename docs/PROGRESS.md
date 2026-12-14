@@ -285,6 +285,6 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 17 (`seeds-4.txt`, 420 new shared titles) reviewed: Done 29.
 - [x] Run 18 (`seeds-5.txt`, 382 shared fashion and beauty titles) reviewed: Done 30.
 - [ ] Run 19: `typed-6.txt` (200 new everyday searches: home, kitchen, gaming, cameras, watches, bags, sports, tools,
-      stationery, toys, baby, nutrition, grooming), started after run 18: review when done.
+      stationery, toys, baby, nutrition, grooming; run 49423151488): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
