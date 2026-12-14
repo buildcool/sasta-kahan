@@ -1,4 +1,4 @@
-# mode	reference	listing title	truth (exact|color|size|variant|accessory|different)
+# mode	reference	listing title	truth (exact|color|fits|size|variant|accessory|different); fits = one of several products a vague query fits
 q	sony wh-1000xm5	Sony WH1000XM5 Wireless Noise Cancelling Headphones, 30Hrs Battery, Black	color
 q	sony wh-1000xm5	Sony WH-1000XM5 Bluetooth Headset (Black, On the Ear)	color
 q	sony wh-1000xm5	Sony WH-1000XM4 Wireless Noise Cancelling Headphones	variant
@@ -73,11 +73,11 @@ q	samsung galaxy buds fe	Samsung Galaxy Buds 3 Pro	different
 q	noise colorfit pro 6	Noise ColorFit Pro 6 Smart Watch with 1.85" AMOLED Display	exact
 q	noise colorfit pro 6	Noise ColorFit Pro 6 Max Smart Watch	variant
 q	noise colorfit pro 6	Noise ColorFit Pro 5 Smart Watch	different
-q	apple watch series 10	Apple Watch Series 10 GPS 42mm Jet Black Aluminium Case with Black Sport Band - S/M	exact
+q	apple watch series 10	Apple Watch Series 10 GPS 42mm Jet Black Aluminium Case with Black Sport Band - S/M	fits
 q	apple watch series 10	Apple Watch Series 9 GPS 41mm Midnight Aluminium Case	different
 q	apple watch series 10	Screen Protector Case Cover for Apple Watch Series 10 42mm	accessory
 q	apple watch series 10	Nylon Sport Loop Strap Band Compatible with Apple Watch Series 10	accessory
-q	macbook air m3	Apple MacBook Air 13" Laptop with M3 chip: 13.6-inch Liquid Retina Display, 8GB Unified Memory, 256GB SSD Storage	exact
+q	macbook air m3	Apple MacBook Air 13" Laptop with M3 chip: 13.6-inch Liquid Retina Display, 8GB Unified Memory, 256GB SSD Storage	fits
 q	macbook air m3	Apple MacBook Air Laptop: Apple M2 chip, 13.6-inch Liquid Retina Display, 16GB RAM, 256GB SSD	different
 q	macbook air m3	Apple MacBook Pro 14" M3 Laptop	variant
 q	macbook air m3	Laptop Sleeve Bag for MacBook Air M3 13 inch	accessory
@@ -95,15 +95,15 @@ q	playstation 5 slim	Sony PS5 DualSense Wireless Controller	accessory
 q	playstation 5 slim	Sony PlayStation 5 Slim Digital Edition	variant
 q	logitech m331 silent mouse	Logitech M331 Silent Plus Wireless Mouse, 2.4GHz with USB Nano Receiver - Black	exact
 q	logitech m331 silent mouse	Logitech M330 Silent Plus Wireless Mouse	different
-q	sandisk 128gb pendrive	SanDisk Ultra Flair USB 3.0 128GB Pen Drive	exact
-q	sandisk 128gb pendrive	SanDisk Ultra Dual Drive Luxe USB Type C 128GB	exact
+q	sandisk 128gb pendrive	SanDisk Ultra Flair USB 3.0 128GB Pen Drive	fits
+q	sandisk 128gb pendrive	SanDisk Ultra Dual Drive Luxe USB Type C 128GB	fits
 q	sandisk 128gb pendrive	SanDisk Ultra Flair USB 3.0 64GB Pen Drive	size
 q	samsung t7 1tb ssd	Samsung T7 1TB Portable SSD, up to 1,050 MB/s, USB 3.2 Gen.2 (MU-PC1T0T/WW), Titan Gray	exact
 q	samsung t7 1tb ssd	Samsung T7 Shield 1TB Portable SSD	variant
 q	samsung t7 1tb ssd	Samsung T7 2TB Portable SSD	size
-q	anker 20w charger	Anker 20W USB C Charger, PowerPort III Fast Charger	exact
+q	anker 20w charger	Anker 20W USB C Charger, PowerPort III Fast Charger	fits
 q	anker 20w charger	Anker 65W GaN Charger	different
-q	mi power bank 20000mah	Xiaomi Power Bank 4i 20000mAh 33W Fast Charging	exact
+q	mi power bank 20000mah	Xiaomi Power Bank 4i 20000mAh 33W Fast Charging	fits
 q	mi power bank 20000mah	Mi 10000mAh Power Bank 3i	different
 q	philips air fryer hd9252	PHILIPS Air Fryer HD9252/90 with Touch Panel, uses up to 90% less fat, 1400W, 4.1 Liter	exact
 q	philips air fryer hd9252	PHILIPS Air Fryer HD9200/90	different
@@ -115,10 +115,10 @@ q	canon eos 1500d	Canon EOS 3000D DSLR Camera	different
 q	canon eos 1500d	Camera Bag for Canon EOS 1500D	accessory
 q	canon pixma g3010	Canon PIXMA G3010 All-in-One Wireless Ink Tank Colour Printer	exact
 q	canon pixma g3010	Canon GI-790 Ink Bottle for G3010	accessory
-q	samsung 43 inch crystal 4k tv	Samsung 108 cm (43 inches) Crystal 4K Vivid Ultra HD Smart LED TV UA43CUE60AKLXL (Black)	exact
+q	samsung 43 inch crystal 4k tv	Samsung 108 cm (43 inches) Crystal 4K Vivid Ultra HD Smart LED TV UA43CUE60AKLXL (Black)	fits
 q	samsung 43 inch crystal 4k tv	Samsung 138 cm (55 inches) Crystal 4K Ultra HD Smart LED TV	size
 q	samsung 43 inch crystal 4k tv	Wall Mount Bracket for Samsung 43 inch TV	accessory
-q	lg 1.5 ton 5 star split ac	LG 1.5 Ton 5 Star DUAL Inverter Split AC (Copper, AI Convertible 6-in-1)	exact
+q	lg 1.5 ton 5 star split ac	LG 1.5 Ton 5 Star DUAL Inverter Split AC (Copper, AI Convertible 6-in-1)	fits
 q	lg 1.5 ton 5 star split ac	LG 1.5 Ton 3 Star DUAL Inverter Split AC	variant
 q	lg 1.5 ton 5 star split ac	LG 2 Ton 5 Star Split AC	size
 q	prestige popular svachh 5 litre pressure cooker	Prestige Popular Svachh Aluminium Pressure Cooker, 5 Litre	exact
@@ -128,10 +128,10 @@ q	prestige popular svachh 5 litre pressure cooker	Prestige Deluxe Plus Pressure 
 q	prestige popular svachh 5 litre pressure cooker	Prestige Pressure Cooker Gasket for 5 Litre Popular Svachh	accessory
 q	hawkins classic 3 litre pressure cooker	Hawkins Classic Aluminium Pressure Cooker, 3 Litre, Silver (CL3T)	exact
 q	hawkins classic 3 litre pressure cooker	Hawkins Contura Black 3 Litre	variant
-q	milton thermosteel 1 litre flask	Milton Thermosteel Flip Lid Flask, 1000 ml, Silver	exact
+q	milton thermosteel 1 litre flask	Milton Thermosteel Flip Lid Flask, 1000 ml, Silver	fits
 q	milton thermosteel 1 litre flask	Milton Thermosteel Flip Lid Flask, 500 ml	size
-q	lakme sunscreen spf 50	Lakme Sun Expert Tinted Sunscreen SPF 50 PA+++, 50 ml	exact
-q	lakme sunscreen spf 50	LAKMĒ Sun Expert SPF 50 PA+++ Ultra Matte Lotion Sunscreen 100 ml	exact
+q	lakme sunscreen spf 50	Lakme Sun Expert Tinted Sunscreen SPF 50 PA+++, 50 ml	fits
+q	lakme sunscreen spf 50	LAKMĒ Sun Expert SPF 50 PA+++ Ultra Matte Lotion Sunscreen 100 ml	fits
 q	lakme sunscreen spf 50	Lakme Sun Expert SPF 30 PA++ Ultra Matte Sunscreen	different
 q	lakme sunscreen spf 50	Lotus Herbals Safe Sun SPF 50	different
 q	minimalist sunscreen spf 50	Minimalist SPF 50 Sunscreen with Multi-Vitamins, 50 g	exact
@@ -154,9 +154,9 @@ q	himalaya neem face wash 150 ml	Himalaya Purifying Neem Face Wash 150 ml	exact
 q	himalaya neem face wash 150 ml	Himalaya Purifying Neem Face Wash 100 ml	size
 q	himalaya neem face wash 150 ml	Himalaya Oil Clear Lemon Face Wash 150 ml	different
 q	himalaya neem face wash 150 ml	Himalaya Purifying Neem Face Wash, 150ml (Pack of 2)	size
-q	dove shampoo 340 ml	Dove Intense Repair Shampoo 340 ml	exact
+q	dove shampoo 340 ml	Dove Intense Repair Shampoo 340 ml	fits
 q	dove shampoo 340 ml	Dove Hair Fall Rescue Conditioner 340 ml	different
-q	head and shoulders shampoo 650 ml	Head & Shoulders Anti Dandruff Shampoo, Cool Menthol, 650 ml	exact
+q	head and shoulders shampoo 650 ml	Head & Shoulders Anti Dandruff Shampoo, Cool Menthol, 650 ml	fits
 q	head and shoulders shampoo 650 ml	Head & Shoulders Shampoo 340 ml	size
 q	parachute coconut oil 500 ml	Parachute 100% Pure Coconut Oil, 500 ml	exact
 q	parachute coconut oil 500 ml	Parachute Advansed Aloe Vera Enriched Coconut Hair Oil 500 ml	variant
@@ -166,7 +166,7 @@ q	colgate strong teeth 200 g	Colgate Strong Teeth Toothpaste 100g Pack of 2	size
 q	colgate strong teeth 200 g	Colgate MaxFresh Toothpaste 200 g	different
 q	dove soap pack of 4	Dove Cream Beauty Bathing Bar 100 g (Pack of 4)	exact
 q	dove soap pack of 4	Dove Cream Beauty Bathing Bar 100 g	size
-q	gillette mach 3	Gillette Mach3 Manual Shaving Razor	exact
+q	gillette mach 3	Gillette Mach3 Manual Shaving Razor	fits
 q	gillette mach 3	Gillette Mach3 Cartridges, 4 count	accessory
 q	gillette mach 3	Gillette Mach 3 Turbo Razor	variant
 q	levis 511 jeans	Levi's Men's 511 Slim Fit Jeans	exact
@@ -179,13 +179,13 @@ q	nike revolution 7	Nike Revolution 7 EasyOn	variant
 q	asics gel kayano 30	ASICS Men's Gel-Kayano 30 Running Shoes	exact
 q	asics gel kayano 30	ASICS Gel-Kayano 31 Running Shoes	different
 q	asics gel kayano 30	ASICS GEL-KAYANO 30 Running Shoes For Men	exact
-q	puma smash v2	Puma Unisex-Adult Smash v2 L Sneakers	exact
+q	puma smash v2	Puma Unisex-Adult Smash v2 L Sneakers	fits
 q	puma smash v2	Puma Smash v3 Sneakers	different
 q	crocs classic clog	Crocs Unisex-Adult Classic Clog	exact
 q	crocs classic clog	Crocs Unisex Classic Lined Clog	variant
 q	crocs classic clog	Jibbitz Charms for Crocs Classic Clog	accessory
-q	casio vintage watch	Casio Vintage A158WA-1Q Digital Watch	exact
-q	safari trolley bag 65 cm	Safari Pentagon 65 cms Medium Check-in Polypropylene Hard Sided Trolley Bag	exact
+q	casio vintage watch	Casio Vintage A158WA-1Q Digital Watch	fits
+q	safari trolley bag 65 cm	Safari Pentagon 65 cms Medium Check-in Polypropylene Hard Sided Trolley Bag	fits
 q	safari trolley bag 65 cm	Safari Pentagon 55 cms Cabin Trolley	size
 q	amul taaza toned milk 500 ml	Amul Taaza Toned Milk 500 ml	exact
 q	amul taaza toned milk 500 ml	Amul Taaza Toned Milk 1 L	size
@@ -206,7 +206,7 @@ q	aashirvaad atta 10 kg	Aashirvaad Shudh Chakki Atta 5 kg	size
 q	fortune sunflower oil 1 l	Fortune Sunlite Refined Sunflower Oil 1 L Pouch	exact
 q	fortune sunflower oil 1 l	Fortune Sunlite Refined Sunflower Oil 5 L Jar	size
 q	fortune sunflower oil 1 l	Fortune Rice Bran Health Oil 1 L	different
-q	india gate basmati rice 5 kg	India Gate Basmati Rice Classic 5 kg	exact
+q	india gate basmati rice 5 kg	India Gate Basmati Rice Classic 5 kg	fits
 q	india gate basmati rice 5 kg	India Gate Feast Rozzana Basmati Rice 5 kg	variant
 q	india gate basmati rice 5 kg	India Gate Basmati Rice Super 1 kg	size
 q	tata salt 1 kg	Tata Salt Vacuum Evaporated Iodised Salt 1 kg	exact
@@ -248,24 +248,24 @@ q	coca cola 2 l	Diet Coke 1.25 L	different
 q	surf excel easy wash 1 kg	Surf Excel Easy Wash Detergent Powder 1 kg	exact
 q	surf excel easy wash 1 kg	Surf Excel Quick Wash Detergent Powder 1 kg	different
 q	surf excel easy wash 1 kg	Surf Excel Easy Wash 3 kg	size
-q	surf excel matic liquid 2 l	Surf Excel Matic Front Load Liquid Detergent 2 L	exact
+q	surf excel matic liquid 2 l	Surf Excel Matic Front Load Liquid Detergent 2 L	fits
 q	surf excel matic liquid 2 l	Surf Excel Matic Top Load Liquid Detergent 2 L	variant
-q	harpic toilet cleaner 1 l	Harpic Power Plus Disinfectant Toilet Cleaner Liquid 1 L	exact
+q	harpic toilet cleaner 1 l	Harpic Power Plus Disinfectant Toilet Cleaner Liquid 1 L	fits
 q	harpic toilet cleaner 1 l	Harpic Power Plus Toilet Cleaner 500 ml	size
 q	harpic toilet cleaner 1 l	Harpic Bathroom Cleaner 1 L	different
-q	lizol floor cleaner 975 ml	Lizol Disinfectant Surface & Floor Cleaner Liquid, Citrus, 975 ml	exact
+q	lizol floor cleaner 975 ml	Lizol Disinfectant Surface & Floor Cleaner Liquid, Citrus, 975 ml	fits
 q	lizol floor cleaner 975 ml	Lizol Floor Cleaner Floral 2 L	size
 q	pampers pants m 76	Pampers All round Protection Pants, Medium size baby diapers (M), 76 Count	exact
 q	pampers pants m 76	Pampers Pants Large 64 Count	different
 q	pampers pants m 76	Pampers Premium Care Pants Medium 54 count	variant
-q	pedigree adult 3 kg	Pedigree Adult Dry Dog Food, Chicken & Vegetables, 3 kg	exact
+q	pedigree adult 3 kg	Pedigree Adult Dry Dog Food, Chicken & Vegetables, 3 kg	fits
 q	pedigree adult 3 kg	Pedigree Puppy Dry Dog Food, Chicken & Milk 3 kg	variant
 q	pedigree adult 3 kg	Pedigree Adult Dry Dog Food 10 kg	size
-q	duracell aa battery	Duracell Ultra Alkaline AA Battery, 8 Pieces	exact
+q	duracell aa battery	Duracell Ultra Alkaline AA Battery, 8 Pieces	fits
 q	duracell aa battery	Duracell AAA Batteries 8 pcs	different
 q	fevicol 1 kg	Fevicol MR Synthetic Resin Adhesive 1 kg	exact
-q	fevicol 1 kg	Fevicol SH Synthetic Resin Adhesive 1 kg	variant
-q	yoga mat	Boldfit Yoga Mat for Women and Men, 6mm	exact
+q	fevicol 1 kg	Fevicol SH Synthetic Resin Adhesive 1 kg	fits
+q	yoga mat	Boldfit Yoga Mat for Women and Men, 6mm	fits
 q	yoga mat	Yoga Mat Bag Carrier	accessory
 p	Apple iPhone 15 (128 GB) - Black	Apple iPhone 15 (Black, 128 GB)	exact
 p	Apple iPhone 15 (128 GB) - Black	Apple iPhone 15 (Blue, 128 GB)	color

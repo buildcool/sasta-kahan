@@ -1,10 +1,21 @@
 import type { Category, Listing, MatchLabel, MatchWhy, Quantity, ScoredListing } from './types.ts';
 
-const STOP = new Set(['for', 'with', 'and', 'the', 'of', 'in', 'on', 'a', 'an', 'to', 'by', 'from', 'new', 'buy', 'online', 'best', 'all', 'pack', 'combo', 'set', 'pc', 'pcs', 'piece', 'pieces', 'free', 'off']);
+// Deciding whether a listing is the product the user means.
+//
+// A title is read in two parts: the *name* (the words before the first ",", "(", "|", " - ", "with"…,
+// e.g. "boAt Airdopes 141 ANC TWS Earbuds") and the rest (features, colour, size). The reference's words
+// must all be in the listing, and the listing's name must not add a word that makes it another product
+// ("ANC", "Shield", "Cow", "Zero Sugar"). Model numbers are compared however they're written
+// ("WH-1000XM5" = "WH1000XM5", "Mach 3" = "Mach3", "Pro+" = "Pro Plus", "2nd Gen" = "2").
+// Sizes are compared separately: same product in another size is "size", never "exact".
+// bench/*.tsv + scripts/bench.ts measure how often the labels are right.
+
+const STOP = new Set(['for', 'with', 'and', 'the', 'of', 'in', 'on', 'a', 'an', 'to', 'by', 'from', 'new', 'buy', 'online', 'best', 'all', 'pack', 'combo', 'set', 'pc', 'pcs', 'piece', 'pieces', 'free', 'off', 'count', 'n', 'x', 'pa', 'plus_']);
 
 // Unit words after a number get one spelling, so "5 litre", "5 L" and "5Ltr" are the same token ("5l").
-const UNIT_WORDS = 'millilit(?:er|re)s?|mls?|lit(?:er|re)s?|ltrs?|lt|l|kilo(?:gram)?s?|kgs?|grams?|gms?|gm|gr|g|gb|tb|mah|watts?|w|inch(?:es)?|mm|cm|tons?|hz|mp';
-const UNIT_AFTER_NUMBER = new RegExp(`(\\d)\\s*(${UNIT_WORDS})(?![a-z])`, 'g');
+const UNIT_WORDS = 'millilit(?:er|re)s?|mls?|lit(?:er|re)s?|ltrs?|lt|l|kilo(?:gram)?s?|kgs?|grams?|gms?|gm|gr|g|gb|tb|mah|watts?|w|inch(?:es)?|mm|cms?|tons?|hz|mp';
+// Only a number on its own: "v2 L" (Puma Smash v2 L) is not 2 litres.
+const UNIT_AFTER_NUMBER = new RegExp(`(?<![a-z\\d.])(\\d+(?:\\.\\d+)?)\\s*(${UNIT_WORDS})(?![a-z])`, 'g');
 
 function canonicalUnit(u: string): string {
   if (/^(millilit|mls?$)/.test(u)) return 'ml';
@@ -13,6 +24,7 @@ function canonicalUnit(u: string): string {
   if (/^(gram|gms?$|gm$|gr$|g$)/.test(u)) return 'g';
   if (/^watt/.test(u)) return 'w';
   if (/^inch/.test(u)) return 'inch';
+  if (/^cms?$/.test(u)) return 'cm';
   if (/^ton/.test(u)) return 'ton';
   return u;
 }
@@ -25,9 +37,26 @@ export function normalize(s: string): string {
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
+    .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
+    .replace(/(\d)\s*%/g, '$1pct') // 10% → 10pct
+    .replace(/\b([a-z]+\d+[a-z]*)\/\d{2}\b/g, '$1') // HD9252/90, BT3211/15: regional SKU suffix
+    .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
+    .replace(/[®™©]/g, ' ')
+    .replace(/([a-z0-9])\+(?=\s|$|[^a-z0-9])/g, '$1 plus') // Pro+ → pro plus
+    .replace(/\s\+\s/g, ' ') // "Niacinamide 10% + Zinc"
+    .replace(/(\d+)\s*(?:st|nd|rd|th)\b/g, '$1') // 2nd gen → 2 gen
+    .replace(/\bultra\s*hd\b/g, 'uhd')
+    .replace(/\bultra[\s-]+(portable|light(?:weight)?|thin|soft|fast|clear|bright|smooth|comfort)\b/g, '$1') // descriptive "ultra"
+    .replace(/\bdigital\s+slr\b/g, 'dslr')
+    .replace(/\b(slim|regular|skinny|relaxed|straight|tapered|loose|comfort)\s+fit\b/g, '$1fit')
+    .replace(/\ball\s+round\b/g, 'allround')
+    .replace(/\bfull\s*hd\b/g, 'fhd')
+    .replace(/\bmoisturi[sz](?:ing|er|ers)\b/g, 'moisturiser')
+    .replace(/\bcolou?r/g, 'color')
     .replace(UNIT_AFTER_NUMBER, (_, d: string, u: string) => d + canonicalUnit(u)) // "50 ml" → "50ml", "5 Litre" → "5l"
-    .replace(/\b(spf|pa|ipx|ip)\s+(\d+)/g, '$1$2') // "SPF 50" → "spf50"
-    .replace(/[^a-z0-9+.]+/g, ' ')
+    .replace(/\b(spf|ipx|ip)\s+(\d+)/g, '$1$2') // "SPF 50" → "spf50"
+    .replace(/([a-z])-(?=\d)|(\d)-(?=[a-z])/g, '$1$2') // WH-1000XM5 → wh1000xm5, Gel-Kayano stays two words
+    .replace(/[^a-z0-9.]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -39,19 +68,24 @@ export function tokens(s: string): string[] {
     .filter((t) => t && !STOP.has(t));
 }
 
-const SIZE_TOKEN = /^(\d+(?:\.\d+)?)(ml|l|g|kg|gb|tb)$/;
+const SIZE_TOKEN = /^(\d+(?:\.\d+)?)(ml|l|g|kg|gb|tb|cm|inch|ton)$/;
 const isSizeToken = (t: string) => SIZE_TOKEN.test(t);
 /** Tokens that identify a model: contain digits (iphone "15", "181", "spf50") — must match. */
 const isModelToken = (t: string) => /\d/.test(t) && !isSizeToken(t);
 
 // "5G" on a phone is the network, not 5 grams.
-const NETWORK_CONTEXT = /\b(phone|mobile|smartphone|router|dongle|hotspot|sim|lte|volte|tablet|wi-?fi|ram|storage|\d+\s*gb)\b/i;
+const NETWORK_CONTEXT =
+  /\b(phones?|mobile|smartphone|router|dongle|hotspot|sim|lte|volte|tablet|wi-?fi|ram|storage|\d+\s*gb|iphone|galaxy|redmi|oneplus|realme|vivo|oppo|iqoo|poco|moto|motorola|pixel|nokia|lava|infinix|tecno|itel|nothing|narzo|nord|jiofi|jio)\b/i;
 
 export function extractQuantity(title: string): Quantity | undefined {
   const networkG = NETWORK_CONTEXT.test(title);
   const found: { value: number; unit: Quantity['unit'] }[] = [];
-  for (const t of normalize(title).split(' ')) {
-    const m = t.match(SIZE_TOKEN);
+  const t = title.toLowerCase();
+  // "12 x 70 g", "70 g x 12": the size of one item.
+  const mult = t.match(/(\d+)\s*(?:x|\*)\s*(\d+(?:\.\d+)?)\s*(ml|g|gm|gms|l|kg|ltr)\b|(\d+(?:\.\d+)?)\s*(ml|g|gm|gms|l|kg|ltr)\s*(?:x|\*)\s*(\d+)\b/);
+  const each = mult ? normalize(mult[1] ? `${mult[2]}${mult[3]}` : `${mult[4]}${mult[5]}`) : undefined;
+  for (const tok of normalize(title).split(' ')) {
+    const m = tok.match(SIZE_TOKEN);
     if (!m) continue;
     let value = parseFloat(m[1]);
     let unit: Quantity['unit'];
@@ -72,31 +106,57 @@ export function extractQuantity(title: string): Quantity | undefined {
       case 'tb':
         (unit = 'gb'), (value *= 1024);
         break;
+      case 'cm':
+        (unit = 'inch'), (value /= 2.54);
+        break;
+      case 'inch':
+        unit = 'inch';
+        break;
+      case 'ton':
+        unit = 'ton';
+        break;
       default:
         unit = 'gb';
     }
-    if (value > 0) found.push({ value, unit });
+    if (value > 0) found.push({ value: Math.round(value * 100) / 100, unit });
   }
-  const t = title.toLowerCase();
-  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?(\d+)\s*(?:pcs|pieces|n)\)?|combo of (\d+)|buy (?:1|one) get (?:1|one)/);
+  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls)\)?|combo of (\d+)|buy (?:1|one) get (?:1|one)/);
   let pack = 1;
   if (packM) pack = /buy (1|one) get/.test(packM[0]) ? 2 : parseInt(packM.slice(1).find(Boolean) ?? '1', 10);
-  if (!(pack >= 1 && pack <= 50)) pack = 1;
+  if (!(pack >= 1 && pack <= 200)) pack = 1;
   if (!found.length) return pack > 1 ? { value: 1, unit: 'pcs', pack } : undefined;
-  // Storage: biggest number (128GB beats 8GB RAM). Volume/weight: first mention.
-  const pickQ = found.some((f) => f.unit === 'gb') ? found.filter((f) => f.unit === 'gb').sort((a, b) => b.value - a.value)[0] : found[0];
+  // Storage: biggest number (128GB beats 8GB RAM). Volume/weight: one item ("12 x 70 g"), else the first mention.
+  // Screen / bag size only when there's nothing else.
+  const gb = found.filter((f) => f.unit === 'gb');
+  const mass = found.filter((f) => f.unit === 'ml' || f.unit === 'g');
+  const tons = found.filter((f) => f.unit === 'ton');
+  let pickQ: { value: number; unit: Quantity['unit'] };
+  if (tons.length) pickQ = tons[0];
+  else if (gb.length) pickQ = gb.sort((a, b) => b.value - a.value)[0];
+  else if (mass.length) {
+    const eachQ = each ? extractQuantity(each) : undefined;
+    pickQ = eachQ ? { value: eachQ.value, unit: eachQ.unit } : mass[0];
+    // "840 g (Pack of 12)" where 840 g is the total: one item is 70 g.
+    if (!eachQ && pack > 1 && mass.length > 1 && Math.abs(mass[0].value - mass[1].value * pack) < 1) pickQ = mass[1];
+  } else pickQ = found[0];
   return { ...pickQ, pack };
 }
 
 /** Creams are sold by ml on one site and by g on another — treat the two as comparable. */
 const comparableUnits = (a: Quantity['unit'], b: Quantity['unit']) => a === b || (/^(ml|g)$/.test(a) && /^(ml|g)$/.test(b));
 
+/** Same size: same amount per item and the same number of items (2 × 100 g is not one 200 g pack). */
 export function sameQuantity(a?: Quantity, b?: Quantity): boolean {
-  if (!a || !b) return true; // unknown → don't penalise
-  if (!comparableUnits(a.unit, b.unit)) return false;
-  const ta = a.value * a.pack;
-  const tb = b.value * b.pack;
-  return Math.abs(ta - tb) / Math.max(ta, tb) < 0.03;
+  return quantityStatus(a, b) !== 'different';
+}
+
+function quantityStatus(a?: Quantity, b?: Quantity): 'same' | 'different' | 'unknown' {
+  if (!a || !b) return 'unknown';
+  // "pack of 4" with no size per item: only the count can be compared.
+  if (a.unit === 'pcs' || b.unit === 'pcs') return a.pack === b.pack ? 'same' : 'different';
+  if (!comparableUnits(a.unit, b.unit)) return 'unknown';
+  const close = (x: number, y: number) => Math.abs(x - y) / Math.max(x, y) < 0.03;
+  return close(a.value, b.value) && a.pack === b.pack ? 'same' : 'different';
 }
 
 /** ₹ per 100ml / 100g / piece — only meaningful for consumables. */
@@ -106,12 +166,6 @@ export function unitPrice(price: number, q?: Quantity): ScoredListing['unitPrice
   if (q.unit === 'ml' || q.unit === 'g') return { value: (price / total) * 100, per: `100${q.unit}` };
   if (q.unit === 'pcs' && q.pack > 1) return { value: price / q.pack, per: 'piece' };
   return undefined;
-}
-
-function weight(t: string, i: number): number {
-  if (i === 0) return 3; // first word is usually the brand
-  if (isModelToken(t)) return 2;
-  return 1;
 }
 
 export interface Reference {
@@ -126,67 +180,199 @@ export function makeReference(text: string, mode: Reference['mode']): Reference 
   return { text, qty: extractQuantity(text), mode, cats: detectCategories(text) };
 }
 
-function tokenHit(t: string, ct: Set<string>, ctNorm: string): boolean {
-  if (ct.has(t)) return true;
+// Same thing, different words. Each group's words count as each other.
+const SYNONYM_GROUPS = [
+  ['xiaomi', 'mi', 'redmi'],
+  ['moto', 'motorola'],
+  ['tv', 'television', 'led', 'smarttv'],
+  ['mobile', 'smartphone', 'phone'],
+  ['pendrive', 'pen', 'flash', 'drive', 'usb'],
+  ['earbuds', 'tws', 'earphones', 'headset', 'buds'],
+  ['headphones', 'headphone', 'headset'],
+  ['soap', 'bar', 'bathing'],
+  ['facewash', 'face', 'cleanser'],
+  ['moisturiser', 'cream', 'lotion'],
+  ['ac', 'conditioner'],
+  ['fridge', 'refrigerator'],
+  ['geyser', 'heater'],
+  ['trolley', 'luggage', 'suitcase', 'bag'],
+  ['sneakers', 'shoes'],
+  ['tshirt', 't', 'tee'],
+  ['coca', 'coke'],
+  ['ps5', 'playstation'],
+  ['gb', 'storage'],
+];
+const SYNONYMS = new Map<string, Set<string>>();
+for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(SYNONYMS.get(w) ?? []), ...g.filter((x) => x !== w)]));
+
+// Words that describe a product rather than tell products apart: a listing's name may have them
+// when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
+const GENERIC = new Set(
+  (
+    'earbuds earbud earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
+    'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
+    'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
+    'fan ceiling cooler purifier cleaner vacuum iron water heater geyser ' +
+    'pressure cooker aluminium aluminum stainless steel induction base compatible outer inner lid mixer grinder juicer jars jar kettle electric ' +
+    'flask bottle hot cold insulated lunch box container dinner ' +
+    'sunscreen sun screen face wash facewash serum cream moisturiser lotion gel hair skin body men women mens womens unisex adult adults boys girls kids ' +
+    'oil shampoo conditioner soap bar bathing toothpaste tooth paste anticavity handwash hand liquid powder detergent disinfectant ' +
+    'pure fresh natural organic herbal ayurvedic instant refill pouch tin carton tetra sachet can pet ' +
+    'biscuits biscuit cookies noodles chocolate coffee tea rice atta flour ghee butter milk salt sugar honey juice drink ketchup sauce ' +
+    'jeans shirt shirts tshirt tee shoes shoe running walking sports sneakers sneaker casual formal cotton regular fit slim mid rise ' +
+    'original genuine latest edition model series version with without combo pack charger cable ' +
+    'dog cat food dry wet ' +
+    'trolley bag luggage suitcase check cabin hard soft sided shell medium large small polypropylene polycarbonate ' +
+    'gb ram rom storage expandable memory ssd console noise cancelling over ear in one gps ' +
+    'razor shaving trimmer beard cordless rechargeable purifying pasteurised pasteurized refined iodised iodized evaporated shudh chakki ' +
+    'masala glucose allround protection beauty slimfit regularfit skinnyfit relaxedfit straightfit taperedfit comfortfit dslr camera split star'
+  ).split(' '),
+);
+
+// Colours never make a different product here (they rarely change the price).
+const COLORS = new Set(
+  'black white blue red green grey gray silver rose pink purple violet yellow orange brown beige navy teal titanium graphite midnight starlight onyx jet space mint lavender lilac maroon cream multicolor multicolour transparent clear'.split(' '),
+);
+
+/** Product words in a listing title: brand, line, model — before the features list. */
+export function namePart(title: string): string {
+  const parts = title.split(/\s*[,(\[|:•]\s*|\s+[-–—]\s+|\s+(?:with|for|featuring|includes?|including|having)\s+/i).filter((p) => tokens(p).length > 0);
+  return parts[0] ?? title;
+}
+
+interface Prepared {
+  list: string[];
+  set: Set<string>;
+  /** Neighbouring tokens joined: "mach 3" → "mach3", "ce 4 lite" → "ce4", "ce4lite". */
+  joins: Set<string>;
+}
+
+function prepare(text: string): Prepared {
+  const list = tokens(text);
+  const set = new Set(list);
+  const joins = new Set<string>();
+  for (let i = 0; i < list.length; i++) {
+    let j = list[i];
+    for (let k = i + 1; k < Math.min(list.length, i + 3); k++) {
+      j += list[k];
+      joins.add(j);
+    }
+  }
+  return { list, set, joins };
+}
+
+/** Is reference token `t` (followed by `next`) in the prepared text? */
+function hitIn(t: string, p: Prepared, next?: string): boolean {
+  if (p.set.has(t) || p.joins.has(t)) return true;
+  // "10% niacinamide" vs "niacinamide 10"
+  if (/^\d+(\.\d+)?pct$/.test(t) ? p.set.has(t.slice(0, -3)) : /^\d+(\.\d+)?$/.test(t) && p.set.has(t + 'pct')) return true;
+  if (next && p.set.has(t + next)) return true; // "mach 3" in the ref, "mach3" in the listing
+  const syn = SYNONYMS.get(t);
+  if (syn) for (const s of syn) if (p.set.has(s)) return true;
   if (isModelToken(t)) return false; // numbers must match exactly: 50 ≠ 50ml, 181 ≠ 1810
-  return ctNorm.includes(' ' + t) || (t.length > 4 && ctNorm.includes(t));
+  // Plurals and word endings: shoe/shoes, cooker/cookers, sneaker/sneakers.
+  for (const w of p.list) {
+    if (w.length > 2 && !/\d/.test(w) && (w.startsWith(t) || t.startsWith(w)) && Math.abs(w.length - t.length) <= 2 && Math.min(w.length, t.length) >= 3) return true;
+  }
+  return false;
+}
+
+function weight(t: string, i: number): number {
+  if (i === 0) return 3; // first word is usually the brand
+  if (isModelToken(t)) return 2;
+  return 1;
 }
 
 /** Weighted share of the reference words (from index `from`) found in `text` (no penalties). */
 function coverage(rt: string[], text: string, from = 0): number {
-  const norm = ' ' + text + ' ';
-  const set = new Set(text.split(' '));
+  const p = prepare(text);
   let hit = 0;
   let total = 0;
   rt.forEach((t, i) => {
     if (i < from) return;
     const w = weight(t, i);
     total += w;
-    if (tokenHit(t, set, norm)) hit += w;
+    if (hitIn(t, p, rt[i + 1]) || (i > 0 && p.set.has(rt[i - 1] + t))) hit += w;
   });
   return total ? hit / total : 0;
 }
 
 // Accessories sold "for" a product: "Lens Protector for iPhone 15", "Cable compatible with iPhone 15".
 const FOR_RE = /\b(?:for|compatible with|compatible for|suitable for|designed for|fits|fit for|works with|made for)\b/;
-// Accessory words — only checked for electronics, where "cover" or "band" isn't part of a normal product name.
-const ACCESSORY_RE = /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|bag|dock|hub)\b/g;
+// Accessory words: parts and add-ons sold for a product rather than the product itself.
+const ACCESSORY_RE =
+  /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|bag|dock|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle)\b/g;
 // "Aluminium Case" (Apple Watch), "Charging Case" (earbuds), "without charger" are part of the product.
-const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl)\s$/;
+const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water)\s$/;
 
-function isAccessory(ref: Reference, rt: string[], titleNorm: string): boolean {
+function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: string): boolean {
   const refNorm = normalize(ref.text);
-  if (new RegExp(ACCESSORY_RE.source).test(refNorm)) return false; // they're looking for an accessory
+  const refAcc = new Set([...refNorm.matchAll(new RegExp(ACCESSORY_RE.source, 'g'))].map((m) => m[0].replace(/s$/, '')));
   const f = titleNorm.match(FOR_RE);
-  if (f && coverage(rt, titleNorm.slice(0, f.index).trim()) < 0.5 && coverage(rt, titleNorm) >= 0.5) return true;
-  if (!ref.cats.includes('electronics')) return false;
-  // "Spigen Ultra Hybrid iPhone 15 Case": an accessory word among the first words (before any "with …").
-  const main = titleNorm.split(/\b(?:with|includes?|including)\b/)[0].split(' ').slice(0, 10).join(' ');
+  if (f && coverage(rt, titleNorm.slice(0, f.index).trim()) < 0.5 && coverage(rt, titleNorm) >= 0.5 && !refAcc.size) return true;
+  // An accessory word in the listing's name the reference doesn't have: "Spigen iPhone 15 Case", "Gasket for…".
+  const main = normalize(namePart(title)).split(' ').slice(0, 12).join(' ');
   for (const m of main.matchAll(ACCESSORY_RE)) {
-    if (!NOT_ACCESSORY_BEFORE.test(main.slice(0, m.index))) return true;
+    if (refAcc.has(m[0].replace(/s$/, ''))) continue;
+    if (NOT_ACCESSORY_BEFORE.test(main.slice(0, m.index))) continue;
+    // Beauty / grocery: "bottle", "refill", "pouch" describe packaging, not an accessory.
+    if (/^(bottle|refills?|pouch|ink)$/.test(m[0]) && !ref.cats.includes('electronics')) continue;
+    return true;
   }
   return false;
 }
 
 // Words that make a different model / variant next to the product's own words:
-// "iPhone 15 Plus", "Galaxy S24 FE", "Tata Salt Lite", "Himalayan Pink Salt". Not used for beauty/fashion, where titles
-// are full of words like "Ultra Matte" that don't change the product.
-const VARIANTS: Partial<Record<Category, string[]>> = {
-  electronics: ['pro', 'max', 'plus', 'ultra', 'mini', 'lite', 'fe', 'neo', 'prime', 'air', 'slim', 'se', 'edge', 'fold', 'flip', 'nano', 'turbo'],
-  grocery: ['lite', 'light', 'rock', 'pink', 'black', 'sendha', 'low', 'diet', 'zero', 'sugarfree', 'refill'],
-  home: ['plus', 'pro', 'deluxe', 'mini', 'max', 'neo', 'duo'],
-};
+// "iPhone 15 Plus", "Galaxy S24 FE", "Tata Salt Lite", "Himalayan Pink Salt".
+const VARIANT_WORDS = new Set(
+  'pro max plus ultra mini lite fe neo prime air slim se edge fold flip nano turbo anc cellular elite shield signature digital deluxe duo rock sendha low diet zero sugarfree gold care classic select lil junior kids baby puppy kitten'.split(' '),
+);
+// Grocery: a colour word is another product ("Pink Salt", "Black Salt", "Black Tea").
+const GROCERY_VARIANTS = new Set(['pink', 'black', 'brown', 'red', 'green', 'white', 'himalayan']);
+const isVariant = (w: string, ref: Reference) => VARIANT_WORDS.has(w) || (ref.cats.includes('grocery') && GROCERY_VARIANTS.has(w));
 
-function variantWord(ref: Reference, rt: string[], ct: string[]): string | undefined {
-  const words = new Set(ref.cats.flatMap((c) => VARIANTS[c] ?? []));
-  if (!words.size) return undefined;
-  const rs = new Set(rt);
-  // Model suffixes come after the name ("15 Plus"); grocery variants usually come before it too ("Pink Salt").
-  const before = ref.cats.includes('grocery') ? 2 : 0;
-  for (let i = 0; i < ct.length; i++) {
-    if (!rs.has(ct[i])) continue;
-    const near = [...ct.slice(Math.max(0, i - before), i), ...ct.slice(i + 1, i + 3)].find((w) => words.has(w) && !rs.has(w));
-    if (near) return near;
+const ramOf = (title: string) => title.toLowerCase().match(/(\d+)\s*gb\s*(?:ram|\+)/)?.[1] ?? title.toLowerCase().match(/\bram\s*(\d+)\s*gb/)?.[1];
+
+/**
+ * Words in the listing's name (or, in product mode, anywhere in it) that the reference doesn't have
+ * and that make it another product: "ANC", "Cow", "Zero Sugar", "Shield".
+ */
+function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
+  const name = prepare(namePart(title));
+  const refName = prepare(namePart(ref.text));
+  // Words before the first reference word are the brand ("Apple iPhone 15", "Cadbury Bournvita").
+  const hits = name.list.map((t, i) => hitIn(t, refP, name.list[i + 1]) || (i > 0 && refP.set.has(name.list[i - 1] + t)));
+  const firstHit = hits.indexOf(true);
+  const lastHit = hits.lastIndexOf(true);
+  const out: string[] = [];
+  let ended = false;
+  name.list.forEach((t, i) => {
+    if (firstHit < 0 || i < firstHit || ended) return;
+    if (isVariant(t, ref) && !hits[i]) {
+      out.push(t);
+      return;
+    }
+    // After the reference's last word, the name ends at the first word that only describes it ("… 141 ANC | TWS Earbuds").
+    if (GENERIC.has(t) || COLORS.has(t) || isSizeToken(t)) {
+      if (i > lastHit) ended = true;
+      return;
+    }
+    if (/^\d+(\.\d+)?(w|mah|hz|mp|mm|pct)$/.test(t) || /^\d+\.\d+$/.test(t) || t.length === 1) return;
+    // Covered by the reference, also as part of a joined word ("airdopes141") or the other way round.
+    if (hitIn(t, refP, name.list[i + 1]) || (i > 0 && refP.set.has(name.list[i - 1] + t))) return;
+    if (ref.mode === 'query' && !isVariant(t, ref) && !isModelToken(t) && refName.list.length <= 2) return;
+    out.push(t);
+  });
+  return out;
+}
+
+/** A variant word right after the reference's words, anywhere in the title: "Phone (2a) Plus", "Galaxy S24 FE". */
+function variantAfter(ref: Reference, refP: Prepared, title: Prepared): string | undefined {
+  for (let i = 0; i < title.list.length; i++) {
+    if (!hitIn(title.list[i], refP)) continue;
+    const next = title.list.slice(i + 1, i + 3).find((w) => isVariant(w, ref) || (!GENERIC.has(w) && !COLORS.has(w) && !isSizeToken(w)));
+    if (next && isVariant(next, ref) && !hitIn(next, refP)) return next;
   }
   return undefined;
 }
@@ -194,49 +380,53 @@ function variantWord(ref: Reference, rt: string[], ct: string[]): string | undef
 function sizeStatus(ref?: Quantity, l?: Quantity): MatchWhy['size'] {
   if (!ref) return 'none';
   if (!l) return 'unknown';
-  return sameQuantity(ref, l) ? 'same' : 'different';
+  const s = quantityStatus(ref, l);
+  return s === 'unknown' ? 'unknown' : s;
 }
 
 /** Score 0..1 plus the reasons, for one listing title. */
 export function analyze(ref: Reference, title: string, qty = extractQuantity(title)): { score: number; why: MatchWhy } {
   const rt = tokens(ref.text).filter((t) => !isSizeToken(t));
   const titleNorm = normalize(title);
-  const ctList = tokens(title).filter((t) => !isSizeToken(t));
-  const ct = new Set(ctList);
-  const ctNorm = ' ' + titleNorm + ' ';
+  const tp = prepare(title);
+  tp.list = tp.list.filter((t) => !isSizeToken(t));
   const found: string[] = [];
   const missing: string[] = [];
+
+  // In product mode only the reference's name has to be in the listing (its feature list is marketing).
+  const refName = ref.mode === 'product' ? tokens(namePart(ref.text)).filter((t) => !isSizeToken(t)) : rt;
+  const need = ref.mode === 'product' ? new Set(refName) : undefined;
 
   // Recall: how much of the reference does the listing contain?
   let hit = 0;
   let total = 0;
   rt.forEach((t, i) => {
-    const w = weight(t, i);
+    const w = weight(t, i) * (need && !need.has(t) ? 0.1 : 1);
     total += w;
-    if (tokenHit(t, ct, ctNorm)) {
+    if (hitIn(t, tp, rt[i + 1]) || (i > 0 && tp.set.has(rt[i - 1] + t))) {
       hit += w;
       found.push(t);
     } else {
       missing.push(t);
-      if (isModelToken(t)) hit -= w; // "airdopes 141" must not match "airdopes 181"
+      if (isModelToken(t) && (!need || need.has(t))) hit -= w; // "airdopes 141" must not match "airdopes 181"
     }
   });
   let s = rt.length ? Math.max(0, hit / total) : 0;
 
+  const refP = prepare(ref.text);
   if (ref.mode === 'product' && s) {
-    // Product mode: precision over the start of the listing title, where the
-    // identifying words are ("Dry Matte Fluid" vs "Tinted Matte Fluid").
-    const rs = new Set(rt);
-    const rNorm = ' ' + normalize(ref.text) + ' ';
-    const head = ctList.slice(0, Math.max(8, rt.length));
+    // Product mode: precision over the listing's name, where the identifying words are
+    // ("Dry Matte Fluid" vs "Tinted Matte Fluid").
+    const head = tokens(namePart(title)).filter((t) => !isSizeToken(t));
     let pHit = 0;
     let pTotal = 0;
     head.forEach((t, i) => {
+      if (GENERIC.has(t) || COLORS.has(t)) return;
       const w = weight(t, i);
       pTotal += w;
-      if (tokenHit(t, rs, rNorm)) pHit += w;
+      if (hitIn(t, refP, head[i + 1]) || (i > 0 && refP.set.has(head[i - 1] + t))) pHit += w;
     });
-    const precision = pTotal ? pHit / pTotal : 0;
+    const precision = pTotal ? pHit / pTotal : 1;
     s = precision ? (2 * s * precision) / (s + precision) : 0;
   }
 
@@ -247,9 +437,33 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (rt.length >= 2 && missing[0] === rt[0]) s = Math.min(s, 0.5);
 
   const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty) };
-  const variant = variantWord(ref, rt, ctList);
-  if (variant) why.variant = variant;
-  if (s >= 0.5 && isAccessory(ref, rt, titleNorm)) why.accessory = true;
+  // Phones: another RAM is another variant (and another price).
+  const rr = ramOf(ref.text);
+  const lr = ramOf(title);
+  const extra = extraWords(ref, refP, title);
+  const after = variantAfter(ref, refP, tp);
+  if (after && !extra.includes(after)) extra.push(after);
+  if (rr && lr && rr !== lr) extra.push(`${lr}gb ram`);
+  if (extra.length) {
+    why.extra = extra;
+    why.variant = extra.find((w) => isVariant(w, ref)) ?? extra[0];
+  }
+  // A missing word that isn't just a description ("shampoo" for a conditioner) means another product.
+  const important = missing.filter((t) => (!need || need.has(t)) && !(GENERIC.has(t) && found.some(isModelToken)));
+  if (important.length && found.length >= 1) {
+    if (ref.mode === 'query') {
+      // Every word of a search counts ("shampoo" for a conditioner); a long search may have one the site writes differently.
+      const variantOrModel = important.some((t) => isVariant(t, ref) || isModelToken(t));
+      if (rt.length < 6 || important.length > 1 || variantOrModel) s = Math.min(s, 0.5);
+      else s = Math.min(s, 0.9);
+    } else if (important.some(isModelToken)) {
+      s = Math.min(s, 0.5); // "Airdopes 131" for "Airdopes 141"
+    } else if (important.some((t) => !GENERIC.has(t) && !COLORS.has(t))) {
+      // Product mode: a word of the product's name is missing ("Galaxy S24 Ultra" → "Galaxy S24").
+      s = Math.min(s, 0.8);
+    }
+  }
+  if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
   return { score: s, why };
 }
 
@@ -259,12 +473,13 @@ export const score = (ref: Reference, title: string) => analyze(ref, title).scor
 export function label(ref: Reference, s: number, why: MatchWhy): MatchLabel {
   if (why.accessory) return 'different';
   const exactThreshold = ref.mode === 'query' ? 0.99 : 0.85;
-  if (s >= exactThreshold) {
+  const sameName = s >= exactThreshold && !why.variant;
+  if (sameName) {
     if (why.size === 'different') return 'size';
-    // Can't confirm it's the same thing: a variant word, or the listing doesn't say its size.
-    return why.variant || why.size === 'unknown' ? 'similar' : 'exact';
+    // Can't confirm it's the same thing: the listing doesn't say its size.
+    return why.size === 'unknown' ? 'similar' : 'exact';
   }
-  if (s >= 0.55) return why.size === 'different' ? 'size' : 'similar';
+  if (s >= 0.55) return 'similar';
   return 'different';
 }
 

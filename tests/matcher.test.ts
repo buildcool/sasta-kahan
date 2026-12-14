@@ -43,10 +43,11 @@ describe('score', () => {
   });
   it('product mode separates variants', () => {
     const r = makeReference('Lakme Sun Expert Dry Matte Fluid SPF 50 PA++++ Sunscreen 50 ml', 'product');
-    const same = score(r, 'Lakme Sun Expert Dry Matte Fluid SPF 50 PA++++ Sunscreen - 50 ml');
-    const variant = score(r, 'Lakme Sun Expert Tinted Matte Fluid SPF 50 Sunscreen with 1% Ceramide');
-    expect(same).toBeGreaterThan(0.85);
-    expect(variant).toBeLessThan(0.85);
+    const same = match(r.text, 'Lakme Sun Expert Dry Matte Fluid SPF 50 PA++++ Sunscreen - 50 ml', 'product');
+    const variant = match(r.text, 'Lakme Sun Expert Tinted Matte Fluid SPF 50 Sunscreen with 1% Ceramide', 'product');
+    expect(same.match).toBe('exact');
+    expect(variant.match).not.toBe('exact');
+    expect(variant.why?.variant).toBe('tinted');
   });
 });
 

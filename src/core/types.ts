@@ -193,7 +193,7 @@ export interface SiteResult {
 export interface Quantity {
   value: number;
   /** Normalised unit: ml, g, gb, tb, pcs */
-  unit: 'ml' | 'g' | 'gb' | 'tb' | 'pcs';
+  unit: 'ml' | 'g' | 'gb' | 'tb' | 'pcs' | 'inch' | 'ton';
   pack: number;
 }
 
@@ -208,6 +208,8 @@ export interface MatchWhy {
   size: 'same' | 'different' | 'unknown' | 'none';
   /** A variant word the search doesn't have ("pro", "lite", "plus"…). */
   variant?: string;
+  /** Words in the listing's name that the reference doesn't have ("anc", "shield", "cow"). */
+  extra?: string[];
   /** The listing is an accessory for the product (case, cable, protector…). */
   accessory?: boolean;
 }
