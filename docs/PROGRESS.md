@@ -134,6 +134,14 @@ error found in them was fixed; they stay as regression checks.
       nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
     - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
       "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
+17. Run 11 shard 0 and run 12 shards 1–2 (baby, stationery, car, pets, toys, tools, regional grocery):
+    - a brand + appliance-type search fits any of its lines and models ("havells ceiling fan 1200 mm" = Reo
+      Vaayu, "racold geyser 15 l", "goldmedal extension cord", "ambrane 10000mah power bank", LED bulbs,
+      drills, helmets, chimneys, gas stoves); groceries and beauty keep their variants ("Amul Cow Ghee" ≠ "amul ghee");
+    - a fan heater isn't a fan; "Pack of 20" bulbs are another size (big packs count unless they're pads,
+      wipes, strips…); a searched count isn't a pack ("connector pens 25" = "Set of 25");
+    - a whistle is a spare only for cookers; "G29 Driving Force Wired Controller" is the G29;
+      mouthwash / deodorant / Awaleha are just the product's type.
 16. Medicines: a strength isn't a tablet count ("Dolo 650 Tablet", "Combiflam 400"), and a letter after the
     name is another formula ("Becosules Z", "Pan-D", "Neurobion Forte RF"). Offers: "Save ₹2,000 with HDFC"
     is read, and "for Prime members" / VIP / Insider / NeuPass offers need that membership.
@@ -155,9 +163,9 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 10 shards 0 and 3 reviewed (see Done 14). Amazon blocked 489 of 668, Myntra and Meesho all: phone-only.
 - [x] Next coverage run: run 11 (`typed-3.txt`, 616 searches, started) and `typed-4.txt` (357 searches:
       baby, stationery, car and bike, pets, toys, tools, regional grocery) ready as `lab/jobs/typed-4.json`.
-- [ ] Run 11 shard 0 (Amazon, Croma, Netmeds, Meesho, health) still running at 12:20 UTC: review when done
-      (`node scripts/lab-fetch.ts 49257159986 <dir>`). Shards 1–3 reviewed (Done 15).
-- [ ] Run 12 (49285036467, typed-4, started 12:21 UTC): review the same way.
+- [x] Run 11 shard 0 reviewed (Amazon blocked 592/616, Meesho all; Croma 86 ok, Netmeds 46 ok): see Done 17.
+- [x] Run 12 shards 1–2 reviewed (Flipkart 262 ok of 357, Ajio, Poorvika, Nykaa, Tata CLiQ, Decathlon): Done 17.
+- [ ] Run 12 shards 0 and 3 (Amazon, Croma, Netmeds, Reliance, PharmEasy…): review when done.
 - [ ] Run 13 (49287366460, product mode, `seeds-2.txt`: 430 titles from Flipkart, Nykaa, Tata CLiQ, Reliance,
       Ajio, Croma, Poorvika, Decathlon, PharmEasy, Netmeds): review exact picks and near misses.
 - [x] Amazon discover shard (run 49203996985): Amazon blocked 140 of 142 searches from the runners, so no seeds; Amazon stays phone-checked.

@@ -358,5 +358,9 @@ describe('run 10: brands, supplies and appliances', () => {
     ['syska led bulb 9 w', 'Syska 9 W Basic Standard B22 LED Bulb, White, Pack of 20', 'size'],
     ['faber castell connector pens 25', 'FABER-CASTELL 25 Connector Pens, Set of 25, Asssorted', 'exact'],
     ['car vacuum cleaner', 'Velixo 7 PCS Car Cleaning Kit with Mini Vacuum 7PCS cck Vehicle Interior Cleaner', 'similar'],
+    ['logitech g29', 'logitech G29 Driving Force Wired Controller for Playstation 4, Playstation 5, Windows, Mac', 'exact'],
+    ['ps5', 'Sony DualSense Wireless Controller for PS5', 'different'],
+    ['listerine cool mint', 'Listerine Coolmint Mouthwash 250 ml', 'exact'],
+    ['dabur chyawanprash 500 g', 'Dabur Chyawanprash Awaleha 500 gm', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
