@@ -35,6 +35,7 @@ export function normalize(s: string): string {
     .replace(/[̀-ͯ]/g, '') // Lakmé → Lakme
     .toLowerCase()
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
+    .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
@@ -244,7 +245,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'earbuds earbud truly camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'earbuds earbud truly naturals smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -369,10 +370,13 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   if (f && coverage(rt, titleNorm) >= 0.5) {
     const before = titleNorm.slice(0, f.index).trim();
     // "Metal Strap Compatible with Mi Band 9": an accessory word before the "for" that the search doesn't have.
+    // "Case for iPhone 15", not "Clogs for Men": what follows the "for" names the product.
+    const AUDIENCE = /^(?:men|mens|women|womens|kids|boys|girls|unisex|adults?|baby|babies|all|dry|oily|normal|sensitive|skin|hair|face|home|daily|everyday|use|and)$/;
+    const aimed = titleNorm.slice((f.index ?? 0) + f[0].length).trim().split(' ').slice(0, 3).some((w) => rt.includes(w) && !AUDIENCE.test(w) && !GENERIC.has(w));
     const accBefore = [...before.matchAll(new RegExp(ACCESSORY_RE.source, 'g'))].some((m) => !refAcc.has(m[0].replace(/s$/, '')));
-    if (coverage(rt, before) < 0.5 && (!refAcc.size || accBefore)) return true;
+    if (aimed && coverage(rt, before) < 0.5 && (!refAcc.size || accBefore)) return true;
     // With an accessory word there, the brand alone doesn't make it the product: "Canon GI 790 Ink Bottles - Compatible PIXMA G3010".
-    if (accBefore && rt.length >= 3 && coverage(rt, before, 1) < 0.5) return true;
+    if (aimed && accBefore && rt.length >= 3 && coverage(rt, before, 1) < 0.5) return true;
   }
   // An accessory word in the listing's name the reference doesn't have: "Spigen iPhone 15 Case", "Gasket for…".
   // Short brackets are dropped first, so "Galaxy A15 (5G) Bumper Case" keeps its "Bumper Case".
@@ -383,7 +387,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     if (/^liners?$/.test(m[0]) && /\b(?:eye|lip|panty|pant)\s$/.test(main.slice(0, m.index))) continue; // "Eye Liner"
     if (m[0] === 'ink' && /^ink\s+(?:tank|efficient|advantage)\b/.test(main.slice(m.index))) continue; // "Ink Tank Printer"
     // Beauty / grocery: "bottle", "refill", "pouch" describe packaging, not an accessory.
-    if (/^(bottle|refills?|pouch|ink)$/.test(m[0]) && !ref.cats.includes('electronics')) continue;
+    if (/^(bottle|refills?|pouch|ink|skins?)$/.test(m[0]) && !ref.cats.includes('electronics')) continue; // "Garnier Skin Naturals"
     return true;
   }
   return false;
@@ -402,7 +406,7 @@ const isVariant = (w: string, ref: Reference) =>
   (VARIANT_WORDS.has(w) && !(ref.cats.includes('fashion') && !ref.cats.includes('electronics') && FASHION_FITS.has(w))) ||
   (ref.cats.includes('grocery') && GROCERY_VARIANTS.has(w));
 
-const ramOf = (title: string) => title.toLowerCase().match(/(\d+)\s*gb\s*(?:ram|\+)/)?.[1] ?? title.toLowerCase().match(/\bram\s*(\d+)\s*gb/)?.[1];
+const ramOf = (title: string) => title.toLowerCase().match(/(\d+)\s*gb\s*(?:ram|\+|[-/]\s*\d{2,4}\s*(?:gb|tb)\b)/)?.[1] ?? title.toLowerCase().match(/\bram\s*(\d+)\s*gb/)?.[1];
 
 /**
  * Words in the listing's name (or, in product mode, anywhere in it) that the reference doesn't have
@@ -551,7 +555,7 @@ function otherType(refText: string, title: string): boolean {
 }
 
 const USED = /\b(?:refurbished|renewed|pre[- ]?owned|open[- ]?box|second[- ]?hand)\b|\(used\)|^used\b/i;
-const COMBO_WORD = /\b(?:combo|bundle|gift set)\b/i;
+const COMBO_WORD = /\b(?:combo|bundle|gift set|trio|kit|regime|regimen)\b/i;
 /** "Niacinamide + Vitamin C Serum Combo", "Shampoo 185 ml & Conditioner 80 ml": two products sold together. */
 function isCombo(refText: string, title: string): boolean {
   const head = title.split('|')[0];
