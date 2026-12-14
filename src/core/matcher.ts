@@ -797,6 +797,20 @@ function diaperSizes(text: string): Set<string> {
   for (const m of t.matchAll(/(?:^|[\s(\[,\/-])(newborn|nb|xs|small|s|medium|m|large|l|xl|xxl|2xl|xxxl|3xl)(?=$|[\s)\],\/-])/g)) out.add(DIAPER_SIZE[m[1]]);
   return out;
 }
+/** "25 Glucometer Test Strips" vs "BG-03 with 25 strips Glucometer": the refill pack and the meter kit are two products. */
+function stripsClash(refText: string, title: string): string | undefined {
+  const DEVICE = /\b(?:glucometer|glucose (?:meter|monitor))\b/;
+  const WITH = /(?:\bwith|\bincludes?|\+|&)\s+(?:free\s+)?\d*\s*(?:test\s*)?strips?\b/;
+  const KIT = /\b(?:kit|machine|device|monitoring system)\b/;
+  const kit = (x: string) => DEVICE.test(x) && (WITH.test(x) || KIT.test(x));
+  const strips = (x: string) => /\bstrips?\b/.test(x) && !kit(x);
+  const r = refText.toLowerCase();
+  const t = title.toLowerCase();
+  if (strips(r) && kit(t)) return 'glucometer';
+  if (kit(r) && strips(t)) return 'strips only';
+  return undefined;
+}
+
 function diaperClash(refText: string, title: string): string | undefined {
   if (!DIAPER.test(refText) && !DIAPER.test(title)) return undefined;
   const [mine, theirs] = [diaperSizes(refText), diaperSizes(title)];
@@ -1250,6 +1264,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const nappy = diaperClash(ref.text, title);
   if (nappy) extra.push(nappy);
+  const meter = stripsClash(ref.text, title);
+  if (meter && !extra.includes(meter)) extra.push(meter);
   // Refurbished / renewed units and combos or bundles are other offers than the product itself.
   if (USED.test(title) && !USED.test(ref.text)) why.offer = 'refurbished';
   else if (isCombo(ref.text, title)) why.offer = 'combo';
@@ -1272,6 +1288,11 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
       // Product mode: a word of the product's name is missing ("Galaxy S24 Ultra" → "Galaxy S24").
       s = Math.min(s, 0.8);
     }
+  }
+  // "NIVEA Fresh Pure Shower Gel": a short name whose line is made of plain words; with both of them missing it's another line.
+  if (ref.mode === 'product' && refName.length <= 6 && ref.cats.includes('beauty') && !ref.cats.includes('health')) {
+    const line = refName.slice(1, 4).filter((t) => GENERIC.has(t) && !COLORS.has(t) && !isSizeToken(t) && !/\d/.test(t));
+    if (line.length >= 2 && line.every((t) => missing.includes(t))) s = Math.min(s, 0.8);
   }
   // Electronics shared from another site: brand, line and model ("JBL Tune 770NC", "Sony WF-C510") all there is the
   // product, however many feature words the two sites add ("Wireless Over Ear ANC … Google Fast Pair").
