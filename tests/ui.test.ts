@@ -74,3 +74,22 @@ describe.each(['en', 'hinglish', 'hi'] as Lang[])('screens render (%s)', (lang) 
     expect(html).not.toMatch(/\bloc\.[a-z]+/);
   });
 });
+
+describe('share summary', () => {
+  it('lists the same product first, cheapest first, and labels similar items', async () => {
+    const { summaryText } = await import('../src/ui/format.ts');
+    const { translate } = await import('../src/i18n.ts');
+    const t = ((k: Parameters<typeof translate>[1], v?: Parameters<typeof translate>[2]) => translate('en', k, v)) as Parameters<typeof summaryText>[2];
+    const mk = (id: string, price: number, match: 'exact' | 'similar' | 'size' | 'different', title: string): SiteResult => ({
+      site: site(id),
+      status: 'ok',
+      listings: [],
+      best: { title, price, url: `https://${id}.example/p`, score: 1, match } as SiteResult['best'],
+    });
+    const text = summaryText('lakme sunscreen', [mk('amazon', 400, 'exact', 'A'), mk('flipkart', 200, 'similar', 'Lakme Sun Expert Tinted'), mk('nykaa', 350, 'exact', 'N'), mk('myntra', 100, 'different', 'X')], t);
+    const lines = text.split('\n').filter((l) => l.startsWith('•'));
+    expect(lines.map((l) => l.split(':')[0])).toEqual(['• Nykaa', '• Amazon', '• Flipkart']);
+    expect(lines[2]).toContain('[Similar — check name: Lakme Sun Expert Tinted]');
+    expect(text).not.toContain('Myntra');
+  });
+});
