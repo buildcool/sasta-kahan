@@ -55,6 +55,7 @@ export function normalize(s: string): string {
     .replace(/\b(?:up\s?to\s+)?\d+(?:\.\d+)?\s*(?:mb|gb)\s*(?:\/\s*s(?:ec)?|ps)\b/g, ' ') // "100 MB/s": a speed, not a model number
     .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1') // "Air" here isn't the MacBook Air variant
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
+    .replace(/\b(\d{1,3})\s*-?\s*packs?\b/g, '$1pack') // "12 pack" too
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
     .replace(/\b(\d{1,4})\s*(?:s\b|nos\b|(?=\s*(?:tablets?|capsules?|softgels?|tabs)\b))/g, '$1pack ') // "15 Tablets", "15's": a count, not a model
     .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
@@ -145,7 +146,7 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
     }
     if (value > 0) found.push({ value: Math.round(value * 100) / 100, unit });
   }
-  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels)\)?|strip of (\d+)|\b(\d+)\s*['’]s\b|combo of (\d+)|buy (?:1|one) get (?:1|one)/);
+  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels)\)?|strip of (\d+)|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b|buy (?:1|one) get (?:1|one)/);
   let pack = 1;
   if (packM) pack = /buy (1|one) get/.test(packM[0]) ? 2 : parseInt(packM.slice(1).find(Boolean) ?? '1', 10);
   if (!(pack >= 1 && pack <= 200)) pack = 1;
@@ -517,6 +518,17 @@ function diaperClash(refText: string, title: string): string | undefined {
   return `size ${[...theirs][0]}`;
 }
 
+/** A 2 kg pack is powder, a 2 L one liquid: the sites treat ml and g alike for creams, not for detergents. */
+function formClash(ref: Reference, l: Quantity | undefined, title: string): string | undefined {
+  const r = ref.qty?.unit;
+  if (!r || !l || r === l.unit || !/^(ml|g)$/.test(r) || !/^(ml|g)$/.test(l.unit)) return undefined;
+  const liquid = (t: string) => /\b(?:liquid|gel)\b/i.test(t);
+  const powder = (t: string) => /\b(?:powder|bar|cake)\b/i.test(t);
+  if (l.unit === 'ml' && liquid(title) && !liquid(ref.text)) return 'liquid';
+  if (l.unit === 'g' && powder(title) && !powder(ref.text) && liquid(ref.text)) return 'powder';
+  return undefined;
+}
+
 /** Inches outside a screen size (that one is the size check's): a 15.6" laptop bag isn't the 17" one. */
 function inchClash(refText: string, titleNorm: string): string | undefined {
   const inch = (t: string) => [...t.matchAll(/\b(\d+(?:\.\d+)?)inch\b/g)].map((m) => Number(m[1]));
@@ -798,6 +810,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (suffix && !extra.includes(suffix)) extra.push(suffix);
   const flavour = ref.cats.includes('grocery') && !ref.cats.includes('electronics') ? otherFlavour(ref.text, title) : undefined;
   if (flavour && !extra.includes(flavour)) extra.push(flavour);
+  const form = formClash(ref, qty, title);
+  if (form && !extra.includes(form)) extra.push(form);
   if (after && !extra.includes(after)) extra.push(after);
   // "Tune 760NC Active Noise Cancelling", "WF-C700N … ANC": the model already says noise cancelling.
   if (refP.list.some((t) => /\dn?c?$/.test(t) && /\d(nc|n)$/.test(t))) extra.splice(0, extra.length, ...extra.filter((w) => w !== 'anc'));

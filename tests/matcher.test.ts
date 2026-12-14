@@ -247,5 +247,9 @@ describe('baby, stationery and bike oil wording', () => {
     ['motul 7100 4t 10w50 1 l', 'Motul 7100 4T 20W-50 Fully Synthetic Engine Oil (1 L)', 'different'],
     ['casio fx-82ms calculator', 'Casio FX-82MS 2nd Gen Non-Programmable Scientific Calculator', 'exact'],
     ['neutrogena ultra sheer sunscreen', 'Neutrogena Ultra Sheer Mineral Sunscreen Lotion SPF 70', 'similar'],
+    ['ariel matic front load 2 kg', 'Ariel Matic Liquid Detergent Front Load 2 L', 'similar'],
+    ['ariel matic front load 2 kg', 'Ariel Matic Front Load Detergent Powder 2 kg', 'exact'],
+    ['maggi masala noodles 12 pack', 'MAGGI 2-Minute Masala Instant Noodles, 70g (Pack of 12)', 'exact'],
+    ['maggi masala noodles 12 pack', 'MAGGI 2-Minute Masala Instant Noodles, 70g (Pack of 4)', 'size'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
