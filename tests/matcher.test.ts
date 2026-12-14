@@ -109,6 +109,9 @@ describe('normalize', () => {
     expect(normalize('1 Kg')).toBe('1kg');
     expect(normalize('55" TV')).toBe('55inch tv');
     expect(normalize('2 in 1')).toBe('2 in 1');
+    expect(normalize("Dolo 650 Tablet 15's")).toBe('dolo 650 tablet 15pack');
+    expect(normalize('Dolo 650 Mg Tablets')).toBe('dolo 650 tablets');
+    expect(normalize('Combiflam 20 Tablets')).toBe('combiflam 20pack tablets');
   });
 });
 
@@ -336,5 +339,10 @@ describe('run 10: brands, supplies and appliances', () => {
     ['nike hoodie', 'Nike Sportswear Womens Hooded Jacket', 'different'],
     ['mdh kasuri methi', 'MDH Kasoori Methi, 50Gm, 50 g', 'exact'],
     ['sparx slippers', 'Sparx Men Flip Flops, Navy, White , 9', 'exact'],
+    ['dolo 650', "Dolo 650 Tablet 15's", 'exact'],
+    ['evion 400', "Evion 400 Capsule 20's", 'exact'],
+    ['liv 52 tablets', "Himalaya Liv 52 Tablet 100's", 'exact'],
+    ['liv 52 tablets', "Himalaya Liv 52 VET Tablet 60's", 'similar'],
+    ['combiflam 20 tablets', 'Combiflam Strip Of 20 Tablets', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });

@@ -65,7 +65,10 @@ export function normalize(s: string): string {
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/\b(\d{1,3})\s*-?\s*packs?\b/g, '$1pack') // "12 pack" too
     .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
-    .replace(/\b(\d{1,4})\s*(?:s\b|nos\b|(?=\s*(?:tablets?|capsules?|softgels?|tabs)\b))/g, '$1pack ') // "15 Tablets", "15's": a count, not a model
+    .replace(/\bliv\s*-?\s*52\b/g, 'liv52') // a name, not 52 tablets
+    // "15 Tablets", "15's": a count, not a model. "Dolo 650 Tablet", "Dolo 650 Mg Tablets": the strength.
+    .replace(/\b(\d{1,4})\s*(?:s\b|nos\b|(?=\s*(?:tablets|capsules|softgels|tabs|(?:tablet|capsule|softgel)\s*\(s\))))/g, (m, n: string, at: number, all: string) =>
+      /\d$/.test(m.trim()) && Number(n) > 200 && /[a-z]\s*$/.test(all.slice(0, at)) && !/\b(?:of|strip|pack|box|bottle)\s*$/.test(all.slice(0, at)) ? m : `${n}pack `)
     .replace(/\b([a-z]+\d+[a-z]*)\/(?:\d{2}|[a-z]{2})\b/g, '$1') // HD9252/90, BT3211/15, WF-C700N/BZ: regional SKU suffix
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
     .replace(/[®™©]/g, ' ')
@@ -117,7 +120,8 @@ const NETWORK_CONTEXT =
 export function extractQuantity(title: string, prefer?: Quantity['unit']): Quantity | undefined {
   const networkG = NETWORK_CONTEXT.test(title);
   const found: { value: number; unit: Quantity['unit'] }[] = [];
-  const t = title.toLowerCase();
+  // "Liv 52 Tablets" is a name; "Dolo 650 Tablets" a strength: neither is a count.
+  const t = title.toLowerCase().replace(/\bliv\s*-?\s*52\b/g, 'liv52').replace(/([a-z]\s+)(\d{3,4})(\s*(?:tablets?|capsules?)\b)/g, '$1$2 strength$3');
   // "12 x 70 g", "70 g x 12": the size of one item.
   const mult = t.match(/(\d+)\s*(?:x|\*)\s*(\d+(?:\.\d+)?)\s*(ml|g|gm|gms|l|kg|ltr)\b|(\d+(?:\.\d+)?)\s*(ml|g|gm|gms|l|kg|ltr)\s*(?:x|\*)\s*(\d+)\b/);
   const each = mult ? normalize(mult[1] ? `${mult[2]}${mult[3]}` : `${mult[4]}${mult[5]}`) : undefined;
@@ -159,7 +163,7 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
     }
     if (value > 0) found.push({ value: Math.round(value * 100) / 100, unit });
   }
-  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels)\)?|strip of (\d+)|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b|buy (?:1|one) get (?:1|one)/);
+  const packM = t.match(/pack of (\d+)|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?\b(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels)\)?|strip of (\d+)|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b|buy (?:1|one) get (?:1|one)/);
   let pack = 1;
   if (packM) pack = /buy (1|one) get/.test(packM[0]) ? 2 : parseInt(packM.slice(1).find(Boolean) ?? '1', 10);
   if (!(pack >= 1 && pack <= 200)) pack = 1;
@@ -442,7 +446,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
 // Words that make a different model / variant next to the product's own words:
 // "iPhone 15 Plus", "Galaxy S24 FE", "Tata Salt Lite", "Himalayan Pink Salt".
 const VARIANT_WORDS = new Set(
-  'pro max plus ultra mini lite fe neo prime air slim se edge fold flip nano turbo anc cellular elite shield signature digital deluxe duo rock sendha low diet zero sugarfree gold care classic select lil junior kids baby puppy kitten'.split(' '),
+  'pro max plus ultra mini lite fe neo prime air slim se edge fold flip nano turbo anc cellular elite shield signature digital deluxe duo rock sendha low diet zero sugarfree gold care classic select lil junior kids baby puppy kitten ds vet forte'.split(' '),
 );
 // Grocery: a colour word is another product ("Pink Salt", "Black Salt", "Black Tea").
 const GROCERY_VARIANTS = new Set(['pink', 'black', 'brown', 'red', 'green', 'white', 'himalayan', 'multigrain', 'multigrains', 'highprotein', 'crystal', 'khapli', 'sharbati', 'unsalted', 'ragi', 'millet', 'millets', 'jowar', 'bajra', 'garlic', 'kesar', 'elaichi', 'broken', 'mogra', 'tibar', 'dubar', 'sella', 'steam', 'parboiled']); // rice grades: "Mogra/Broken" is the cheap one
