@@ -212,7 +212,6 @@ const SYNONYM_GROUPS = [
   ['headphones', 'headphone', 'headset'],
   ['soap', 'bar', 'bathing'],
   ['facewash', 'face', 'cleanser'],
-  ['moisturiser', 'cream', 'lotion'],
   ['ac', 'conditioner'],
   ['fridge', 'refrigerator'],
   ['geyser', 'heater'],
@@ -302,10 +301,15 @@ function hitIn(t: string, p: Prepared, next?: string): boolean {
   if (next && p.set.has(t + next)) return true; // "mach 3" in the ref, "mach3" in the listing
   const syn = SYNONYMS.get(t);
   if (syn) for (const s of syn) if (p.set.has(s)) return true;
+  // A cream sold as "moisturiser" — but not when the listing says it's a lotion or gel.
+  if (t === 'cream' && p.set.has('moisturiser') && !p.set.has('lotion') && !p.set.has('gel')) return true;
   if (isModelToken(t)) return false; // numbers must match exactly: 50 ≠ 50ml, 181 ≠ 1810
   // Plurals and word endings: shoe/shoes, cooker/cookers, sneaker/sneakers.
   for (const w of p.list) {
-    if (w.length > 2 && !/\d/.test(w) && (w.startsWith(t) || t.startsWith(w)) && Math.abs(w.length - t.length) <= 2 && Math.min(w.length, t.length) >= 3) return true;
+    if (w.length < 3 || /\d/.test(w) || Math.min(w.length, t.length) < 3) continue;
+    const [short, long] = w.length <= t.length ? [w, t] : [t, w];
+    // Only real endings: "beardo" is a brand, not more than one beard.
+    if (long.startsWith(short) && /^(s|es|e|d|ed|r|er|ing)$/.test(long.slice(short.length))) return true;
   }
   return false;
 }
@@ -441,6 +445,14 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
 
 // Searches for something that goes on a device ("iphone 15 case"): the device is what it fits.
 const COVER_SEARCH = /\b(case|cover|protector|guard|tempered|glass|strap|skin|pouch|stand|holder|mount|band)\b/i;
+// Searches that start with a product word, not a brand.
+const BRANDLESS = /^(mens?|womens?|kids?|boys?|girls?|baby|smart|wireless|bluetooth|true|gaming|electric|non stick|led|water|face|hair|body|sunscreen)\b/i;
+/** The search's first word (the brand) is in the listing, but only after its name ends. */
+function brandOutsideName(brand: string, title: string): boolean {
+  const name = tokens(namePart(title));
+  if (name.length < 2 || hitIn(brand, prepare(namePart(title)))) return false;
+  return !tokens(title).slice(0, 4).some((t) => t === brand || t.startsWith(brand));
+}
 const OILY = /\b(oil|ghee|vanaspati)\b/i;
 
 function sizeStatus(ref: Quantity | undefined, l: Quantity | undefined, title: string, oil = false): MatchWhy['size'] {
@@ -503,6 +515,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (ref.mode === 'query' && rt.length >= 3 && coverage(rt, titleNorm, 1) < 0.5) s = Math.min(s, 0.5);
   // The first word is usually the brand: another brand's serum isn't "similar" to this one.
   if (rt.length >= 2 && missing[0] === rt[0]) s = Math.min(s, 0.5);
+  // The brand only in a shade or flavour name ("Matte Lipstick - Sugar Kisses" for "sugar matte lipstick").
+  else if (ref.mode === 'query' && rt.length >= 2 && !BRANDLESS.test(ref.text) && !COVER_SEARCH.test(ref.text) && brandOutsideName(rt[0], title)) s = Math.min(s, 0.5);
   // "Wall Charger … Compatible for Samsung": the brand is only who it fits.
   else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}\\b`).test(titleNorm)) s = Math.min(s, 0.5);
 
@@ -517,8 +531,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   const clash = modelConflict(refP, tp);
   if (clash && !extra.includes(clash)) extra.push(clash);
   if (after && !extra.includes(after)) extra.push(after);
-  // "Tune 760NC Active Noise Cancelling": the model already says noise cancelling.
-  if (refP.list.some((t) => /\dnc$/.test(t))) extra.splice(0, extra.length, ...extra.filter((w) => w !== 'anc'));
+  // "Tune 760NC Active Noise Cancelling", "WF-C700N … ANC": the model already says noise cancelling.
+  if (refP.list.some((t) => /\dn?c?$/.test(t) && /\d(nc|n)$/.test(t))) extra.splice(0, extra.length, ...extra.filter((w) => w !== 'anc'));
   if (rr && lr && rr !== lr) extra.push(`${lr}gb ram`);
   if (extra.length) {
     why.extra = extra;
