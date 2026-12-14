@@ -22,7 +22,7 @@ import { parseHTML } from 'linkedom';
 import { chooseConfig } from '../src/core/configData.ts';
 import type { UserLocation } from '../src/core/location.ts';
 import { condenseTitle, makeReference } from '../src/core/matcher.ts';
-import { checkSiteWith, canCheck, readProductPage, type Net, type SiteCheck } from '../src/core/search.ts';
+import { checkSiteWith, canCheck, readProductPage, siteWanted, type Net, type SiteCheck } from '../src/core/search.ts';
 import type { ScoredListing, SiteConfig } from '../src/core/types.ts';
 
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -131,7 +131,7 @@ async function runSite(site: SiteConfig) {
     const { text, from } = inputs[i];
     const ref = job.mode === 'product' ? makeReference(text, 'product') : makeReference(text, 'query');
     const query = job.mode === 'product' ? condenseTitle(text) : text;
-    if (!job.allSites && !job.sites && !site.categories.some((c) => ref.cats.includes(c)) && !ref.cats.includes('general')) continue;
+    if (!job.allSites && !siteWanted(site, ref)) continue; // the app's own choice of sites
     if (from === site.id) continue; // a seed isn't compared with the site it came from
     const can = canCheck(site, { fetch: async () => ({ status: 0, body: '' }), cookies: async () => ({}) }, location);
     if (can !== 'yes') {

@@ -48,7 +48,7 @@ jobs:
         if: always()
         run: |
           cd lab-out
-          tar czf ../lab-out.tgz results.jsonl summary.md $( [ "$(du -sm raw | cut -f1)" -lt 40 ] && echo raw )
+          tar czf ../lab-out.tgz results.jsonl summary.md $( [ "$(du -sm raw | cut -f1)" -lt 12 ] && echo raw )
           echo "=====LAB-BEGIN $(stat -c %s ../lab-out.tgz)====="
           base64 -w 30000 ../lab-out.tgz
           echo "=====LAB-END====="
