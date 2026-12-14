@@ -470,6 +470,17 @@ describe('run 13: shared products', () => {
   };
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
+    // run 17
+    ['LG 12 kg Front Loading Fully Automatic Washing Machine, FHD1207STB, Platinum Black', 'LG 12.0Kg Fully Automatic Front Load Washing Machine,  FX1412N5O ANBQEIL ( Onyx Black )', 'similar'],
+    ['Samsung 138 cm (55 Inch) 4K QLED Smart LED TV (55Q7F)', 'Samsung OLED 4K Ultra HD Smart TV 2026, QA55S85HAELXL ( 55 inch )', 'similar'],
+    ['Samsung 138 cm (55 Inch) 4K QLED Smart LED TV (55Q7F)', 'Samsung 138 cm (55 inch) QLED Ultra HD (4K) Smart Tizen TV QA55Q7FAAULXL', 'exact'],
+    ['Samsung 138 cm (55 Inch) 4K QLED Smart LED TV (55Q7F)', 'Samsung 108 cm (43 inch) QLED Ultra HD (4K) Smart Tizen TV QA43Q7FAAULXL', 'size'],
+    ['LG 109.22 cm (43 inch) 4K UHD Smart LED WebOS TV, Black, 43UA82006LA', 'LG 108 cm (43 inch) Ultra HD (4K) LED Smart WebOS TV with 4K Super Upscaling, 43UA83006LA', 'similar'],
+    ['Hisense 139 cm (55 inch) 4K QLED TV (55Q6S)', 'Hisense 108 cm (43 inch) QLED Full HD Smart Google TV, 43E5S', 'similar'],
+    ['Panasonic 1.5 Ton 3 Star Fixed Speed Window Air Conditioner, CW-LN183CM (2-Way Swing, Powerful Mode, 48 C Operation, PM0.1 Filter, 195-265V)', 'Panasonic 2026 Model 1.5 Ton 3 Star Window Fixed Speed AC, CW-LN183CM, White', 'exact'],
+    ['Carrier 1.5 Ton 3 Star Inverter Split Air Conditioner, Xcel Edge GXI, CAI18CE3R36F0', 'CARRIER 2025 Model 1.5 Ton 3 Star Split Inverter AC, XCEL LUMO Gxi (19k) 1.5 Ton', 'similar'],
+    ['LG 32L Convection Microwave Oven with Diet Fry (MC3286BLU, Black)', 'LG 32 L Convection Microwave Oven with Motorized Rotisserie, MC3286BLU', 'exact'],
+    ['Zebronics Zeb-Sound Feast 400 Bluetooth Speaker ( Black )', 'ZEBRONICS Sound Feast 400, BTv5.0, 11h backup, TWS mode, AUX, mSD 60 W Bluetooth Speaker, Black, Mono Channel', 'exact'],
     ['ADIDAS Men Ultraboost 5 Running Shoes', 'adidas Women White ULTRABOOST 5 Running Shoes', 'similar'],
     ['Skechers ARCH FIT - TAKAR Sneakers For Men, Black , 7', 'SKECHERS Arch Fit - Brightest Day Sandals', 'different'],
     ['Axe Dark Temptation 3 In 1 Body, Face & Hair Wash For Men', "AXE Dark Temptation Men's Deodorant, 150ml", 'different'],

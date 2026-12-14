@@ -58,6 +58,7 @@ export function normalize(s: string): string {
     .replace(/\b([a-z]{3,})\/[a-z]{3,}\b/g, '$1') // BigBasket's bilingual names: "Atta/Godihittu", "Ghee/Tuppa"
     .replace(/\bhigh\s+protein\b/g, 'highprotein')
     .replace(/\bm\.a\.c\b\.?/g, 'mac') // M.A.C
+    .replace(/\bzeb[\s-]+(?=[a-z])/g, '').replace(/\barmor\b/g, 'armour') // Zebronics' "Zeb-Sound Feast" is the "Sound Feast"; US spelling
     .replace(/\bair\s+conditioners?\b/g, 'ac').replace(/\bblood\s+pressure\b/g, 'bp').replace(/\bgeneration\b/g, 'gen') // the same thing, spelt out
     .replace(/\bmicro\s?sd(?:xc|hc)?\b/g, 'microsd') // microSDXC, Micro SD
     .replace(/\b(?:usb[\s-]*)?type[\s-]*c\b|\busb[\s-]*c\b/g, 'typec') // Type-C, USB-C: a port, not a model
@@ -666,7 +667,29 @@ function codesOf(text: string): string[] {
     .toLowerCase()
     .split(/[\s,()[\]|:;]+/)
     .map((w) => w.replace(/\.[a-z]{3,}$/, '').replace(/[-/]/g, ''))
-    .filter((w) => w.length >= 7 && /^[a-z]{1,6}\d/.test(w) && /\d[a-z0-9]*[a-z]/.test(w) && !/^\d|(?:mah|gb|tb|mm|cm|ml|kg|hz|mp|inch|watts?)$/.test(w));
+    .filter((w) => w.length >= 7 && /^[a-z]{1,6}\d/.test(w) && /\d[a-z0-9]*[a-z]/.test(w) && !/^[a-z]{1,6}[\d.]+(?:mah|gb|tb|mm|cm|ml|kg|hz|mp|inch|watts?)$/.test(w));
+}
+// TV model codes start with the screen size ("43UA82006LA", "55Q7F"); Samsung and Sony put a letter or two before it
+// ("QA55S85HAELXL", "K-55XR80M2").
+function tvCodesOf(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[\s,()[\]|:;]+/)
+    .map((w) => w.replace(/[-/.]/g, '').replace(/^(?:qa|ua|kd|k)(?=\d{2}[a-z])/, ''))
+    .filter((w) => w.length >= 5 && /^\d{2,3}[a-z]{1,4}\d/.test(w) && !/(?:inch|inches|cm|hz|mp|gb)$/.test(w));
+}
+/** "55Q7F" isn't "QA55S85HAELXL", "43UA82006LA" isn't "43UA83006LA"; a QLED isn't the OLED. */
+function tvClash(refText: string, title: string): string | undefined {
+  const tv = /\b(?:tv|television)\b/i;
+  if (!tv.test(refText) || !tv.test(title)) return undefined;
+  const [mine, theirs] = [tvCodesOf(refText), tvCodesOf(title)];
+  // The size digits aside: "43Q7F" is the 55Q7F in another size.
+  const body = (x: string) => x.replace(/^\d{2,3}/, '');
+  if (mine.length && theirs.length && !theirs.some((t) => mine.some((r) => body(t).startsWith(body(r)) || body(r).startsWith(body(t))))) return theirs[0];
+  const panel = (x: string) => (/\bqd[\s-]?oled\b/i.test(x) ? 'qd-oled' : /(?<![\w-])oled\b/i.test(x) ? 'oled' : /\bqled\b/i.test(x) ? 'qled' : undefined);
+  const [pm, pt] = [panel(refText), panel(title)];
+  if (pm && pt && pm !== pt) return pt;
+  return undefined;
 }
 function codeClash(refText: string, title: string): string | undefined {
   const mine = codesOf(refText);
@@ -780,6 +803,24 @@ function variantAfter(ref: Reference, refP: Prepared, title: Prepared): string |
 }
 
 /**
+ * Product mode, electronics: the product's line word followed by another word in place of the product's
+ * variant word ("Xcel Edge GXI" vs "XCEL LUMO Gxi"): another model of the line.
+ */
+function subLineClash(ref: Reference, refP: Prepared, title: Prepared, titleNorm: string): string | undefined {
+  if (ref.mode !== 'product' || !ref.cats.includes('electronics')) return undefined;
+  const r = refP.list;
+  const plain = (w?: string) => !!w && w.length > 2 && /^[a-z]+$/.test(w) && !GENERIC.has(w) && !COLORS.has(w) && !isSizeToken(w);
+  for (let i = 1; i < r.length - 1; i++) {
+    const [a, b] = [r[i], r[i + 1]];
+    if (!plain(a) || !isVariant(b, ref) || hitIn(b, title)) continue;
+    const j = title.list.indexOf(a);
+    const c = j >= 0 ? title.list[j + 1] : undefined;
+    if (plain(c) && !hitIn(c!, refP) && new RegExp(`\\b${a}\\s+${c}\\b`).test(titleNorm)) return c; // right after it: not "Oven with Motorized …"
+  }
+  return undefined;
+}
+
+/**
  * Searched words that only show up after the listing's name ("Cerelac Baby Cereal, Wheat Apple Cherry"):
  * the word right after them there is part of the variant too.
  */
@@ -818,6 +859,17 @@ function letterSuffix(refText: string, refP: Prepared, titleNorm: string): strin
     if (!/^[a-z]{1,4}\d{1,4}$/.test(t)) continue;
     const m = titleNorm.match(new RegExp(`\\b${t}\\s+([vsexrtci])\\b(?!\\s*[/&-])`));
     if (m && !new RegExp(`\\b${t}\\s*${m[1]}\\b`).test(refNorm)) return `${t}${m[1]}`;
+  }
+  return undefined;
+}
+
+/** "Zebronics Transformer-M" is the mouse of the "Transformer" set: a letter hyphenated to the product's name word. */
+function hyphenLetter(refText: string, refP: Prepared, title: string): string | undefined {
+  const [r, t] = [refText.toLowerCase(), title.toLowerCase()];
+  for (const w of refP.list) {
+    if (!/^[a-z]{4,}$/.test(w) || GENERIC.has(w)) continue;
+    const m = t.match(new RegExp(`\\b${w}-([a-z])\\b(?![-'])`));
+    if (m && !new RegExp(`\\b${w}[\\s-]?${m[1]}\\b`).test(r)) return `${w}-${m[1]}`;
   }
   return undefined;
 }
@@ -1266,9 +1318,11 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   const fitsCut = prepare(title.split(/\b(?:compatible|works with|suitable for)\b/i)[0]);
   fitsCut.list = fitsCut.list.filter((t) => !isSizeToken(t));
   const after = variantAfter(ref, refP, ref.cats.includes('electronics') ? fitsCut : prepare(title.split(/\s*[,(\[|:•]\s*/)[0]));
+  const sub = subLineClash(ref, refP, tp, titleNorm);
+  if (sub && !extra.includes(sub)) extra.push(sub);
   const clash = modelConflict(refP, tp) ?? (ref.qty?.unit !== 'inch' && qty?.unit !== 'inch' ? inchClash(ref.text, titleNorm) : undefined);
   if (clash && !extra.includes(clash)) extra.push(clash);
-  const suffix = ref.cats.includes('electronics') ? letterSuffix(ref.text, refP, titleNorm) : undefined;
+  const suffix = ref.cats.includes('electronics') ? letterSuffix(ref.text, refP, titleNorm) ?? hyphenLetter(ref.text, refP, title) : undefined;
   if (suffix && !extra.includes(suffix)) extra.push(suffix);
   const flavour = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') && (ref.cats.includes('grocery') || ref.cats.includes('health') || /\bflavou?r/i.test(title) || PET_FOOD.test(ref.text)) ? otherFlavour(ref.text, title, ref.mode === 'product') : undefined;
   if (flavour && !extra.includes(flavour)) extra.push(flavour);
@@ -1316,7 +1370,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
@@ -1448,7 +1502,7 @@ export function pickBest(scored: ScoredListing[], ref?: Reference): ScoredListin
 const CATEGORY_WORDS: { re: RegExp; cats: Category[]; weak?: true }[] = [
   {
     cats: ['electronics'],
-    re: /\b(phones?|mobile|smartphone|iphone|galaxy|redmi|oneplus|realme|vivo|oppo|pixel|poco|iqoo|motorola|moto|nothing phone|laptop|notebook|tablet|ipad|macbook|earbuds?|airdopes|airpods|buds|headphones?|headset|earphones?|neckband|speaker|soundbar|smart ?watch|smartwatch|tv|television|monitor|camera|dslr|gopro|ssd|hdd|hard disk|pen ?drive|memory card|router|charger|power ?bank|trimmer|shaver|refrigerator|fridge|washing machine|ac|air conditioner|microwave|printer|keyboard|mouse|console|playstation|ps5|xbox|kindle|alexa|echo dot|fire tv|chromecast|boat|jbl|sony|samsung|apple|xiaomi|lenovo|asus|acer|dell|hp|lg|noise|fire-?boltt|amazfit|canon|epson|nikon|logitech|sandisk|seagate|crucial|kingston|tp-?link|dyson|ifb|whirlpool|voltas|daikin|haier|panasonic|bosch|msi|pixma|ecotank|deskjet|\d+\s?gb)\b/i,
+    re: /\b(phones?|mobile|smartphone|iphone|galaxy|redmi|oneplus|realme|vivo|oppo|pixel|poco|iqoo|motorola|moto|nothing phone|laptop|notebook|tablet|ipad|macbook|earbuds?|airdopes|airpods|buds|headphones?|headset|earphones?|neckband|speaker|soundbar|smart ?watch|smartwatch|tv|television|monitor|camera|dslr|gopro|ssd|hdd|hard disk|pen ?drive|memory card|router|charger|power ?bank|trimmer|shaver|refrigerator|fridge|washing machine|ac|air conditioner|microwave|printer|keyboard|mouse|console|playstation|ps5|xbox|kindle|alexa|echo dot|fire tv|chromecast|boat|jbl|zebronics|portronics|boult|mivi|ptron|ambrane|sony|samsung|apple|xiaomi|lenovo|asus|acer|dell|hp|lg|noise|fire-?boltt|amazfit|canon|epson|nikon|logitech|sandisk|seagate|crucial|kingston|tp-?link|dyson|ifb|whirlpool|voltas|daikin|haier|panasonic|bosch|msi|pixma|ecotank|deskjet|\d+\s?gb)\b/i,
   },
   {
     cats: ['electronics', 'home'],
@@ -1463,7 +1517,7 @@ const CATEGORY_WORDS: { re: RegExp; cats: Category[]; weak?: true }[] = [
     cats: ['beauty'],
     re: /\b(sunscreen|sunblock|spf|serum|moisturi[sz]er|face ?wash|cleanser|toner|lipstick|lip ?balm|kajal|mascara|eyeliner|foundation|concealer|primer|blush|highlighter|hair oil|hair mask|body lotion|lotion|perfume|deo|deodorant|nail polish|makeup|kohl|face mask|sheet mask|scrub|lakme|maybelline|minimalist|mamaearth|nivea|loreal|plum|cetaphil|neutrogena|dot (and|&) key|derma ?co|biotique|wow|foxtale|cerave|ponds|garnier|olay|vaseline|swiss beauty|kay beauty|mcaffeine|bella vita|beardo)\b/i,
   },
-  { cats: ['beauty', 'grocery'], re: /\b(shampoo|conditioner|soap|body ?wash|toothpaste|handwash|hand wash|dove|himalaya|dabur|patanjali)\b/i },
+  { cats: ['beauty', 'grocery'], re: /\b(shampoo|(?<!air\s+)conditioner|soap|body ?wash|toothpaste|handwash|hand wash|dove|himalaya|dabur|patanjali)\b/i },
   { cats: ['beauty'], re: /\b(cream|gel|lip|mask|wash)\b/i, weak: true },
   {
     cats: ['fashion'],
