@@ -77,6 +77,7 @@ export function normalize(s: string): string {
     .replace(/\b(?:with\s+)?(?:active\s+)?noise\s+cancell?(?:ation|ing)\b/g, (m) => (/active/.test(m) ? ' anc ' : ' noise cancelling '))
     .replace(/[®™©]/g, ' ')
     .replace(/([a-z])\+(?=\s|$|[^a-z0-9])/g, '$1 plus').replace(/\b([a-z]+\d{1,3})\+(?=\s|$|[^a-z0-9])/g, '$1 plus') // Pro+ → pro plus (but "120+ Sports Modes" is a count)
+    .replace(/\b(pro|max|ultra|note|lite|plus)\s\+(?=\s)/g, '$1 plus') // "Redmi Note 15 Pro + 5G" is the Pro+
     .replace(/\s\+\s/g, ' ') // "Niacinamide 10% + Zinc"
     .replace(/(\d+)\s*(?:st|nd|rd|th)\b/g, '$1') // 2nd gen → 2 gen
     .replace(/\bultra\s*hd\b/g, 'uhd')
@@ -298,7 +299,7 @@ const GENERIC = new Set(
     'premium salted potato chips namkeen wafers snacks flavourful rich ' +
     'external solid state drive hard disk hdd nvme pcie mu mimo gigabit router wifi mirrorless body pen usb ' +
     'typec fast faster cooling heating energy saving efficient powerful lightest lighter thinnest slimmest smallest newest best bestselling stylish trendy durable superior mp longlasting sunlite ' +
-    'mouthwash deodorant deo awaleha usa protein intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins ' +
+    'mouthwash deodorant deo awaleha usa protein gaming intank inkjet electricals prosound supercompact manual compact optical multivitamin multivitamins ' +
     'unpolished bele hittu akki pudi kalu sakkare bella' // Kannada on BigBasket: "Toor Dal/Togari Bele"
   ).split(' '),
 );
@@ -1070,6 +1071,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   else if (s >= 0.5 && /\b(?:glucometer|glucose meter|bp monitor|nebuli[sz]er)\b/i.test(ref.text) && !/\b(?:strips?|lancets?|masks?|cuffs?)\b/i.test(ref.text) && /\b(?:test strips?|lancets?)\b/i.test(title) && !/(?:\bwith|\bincludes?|\+)\s+(?:free\s+)?\d*\s*(?:test strips?|lancets?)\b/i.test(title)) why.accessory = true;
   // "Seagate 512 GB Xbox Series X S Portable SSD", "DualSense Wireless Controller": made for a console.
   else if (s >= 0.5 && CONSOLE.test(ref.text) && !STORAGE.test(ref.text) && STORAGE.test(title) && !/\bconsole\b/i.test(title)) why.accessory = true;
+  // "Super Mario Galaxy 2 Switch | … Nintendo Switch Game": a game for the console.
+  else if (s >= 0.5 && CONSOLE.test(ref.text) && !/\bgames?\b/i.test(ref.text) && /\bgames?\b/i.test(title) && !/\bconsole\b/i.test(title)) why.accessory = true;
   // The search's last word naming what the listing is for: "Football Shoes" for "nivia football",
   // "Cycle Water Bottle" for "decathlon cycle".
   else if (s >= 0.5 && ref.mode === 'query' && rt.length >= 2) {
