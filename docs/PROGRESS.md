@@ -134,6 +134,16 @@ error found in them was fixed; they stay as regression checks.
       nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
     - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
       "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
+19. Run 13 shard 3 and run 12 shard 0 (Reliance, PharmEasy, Croma, Netmeds):
+    - AC part numbers with the same number and other letters are other models (ATKM50XV ≠ FTKM50TV,
+      IA518NXUS ≠ IE518QNURS); the same start is the same model (FTKC35XV = FTKC35XV16WAA);
+    - flavours now count for medicines and supplements too ("Digene Mint" ≠ Orange, ON Vanilla ≠ Chocolate,
+      "Protinex Original" ≠ Chocolate), and in any listing that says "Flavour";
+    - a glucometer isn't its test strips; baby powder isn't baby soap; "New Baby" diapers are size NB, and
+      "Diaper(s)" isn't size S; "aquaguard filter" isn't a "Water Purifier with … Filter Technology";
+    - matched now: "Manual Razor", "Compact Speaker", "Optical Mouse", "Cord-Free" vacuum, a charger whose
+      "Compatible with … iPhone SE" list isn't its name, "SRS-XB100/HZIN", and shared titles with a wattage
+      the listing doesn't state (Sony XB100, Dyson V8, Marshall Emberton II) once the model itself matches.
 18. Run 13 (430 shared product titles from 11 stores, searched on every other store):
     - men's vs women's is another product (Skechers Go Walk 6, Ultraboost 5, Air Jordan 1, Revital H);
     - sneakers aren't sandals or slides; earbuds aren't over-ear headphones (Flipkart's "Headset" is either);
@@ -174,9 +184,10 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 11 shard 0 reviewed (Amazon blocked 592/616, Meesho all; Croma 86 ok, Netmeds 46 ok): see Done 17.
 - [x] Run 12 shards 1–2 reviewed (Flipkart 262 ok of 357, Ajio, Poorvika, Nykaa, Tata CLiQ, Decathlon): Done 17.
 - [x] Run 12 shard 3 (Reliance 39 ok, PharmEasy 15 ok; Myntra blocked) reviewed: no wrong picks.
-- [ ] Run 12 shard 0 (Amazon, Croma, Netmeds…): review when done.
+- [x] Run 12 shard 0 reviewed (Croma 45 ok, Netmeds 20 ok; Amazon blocked 280/357, Meesho all): Done 19.
 - [x] Run 13 shards 1–2 reviewed (Flipkart 233 ok of 300, Poorvika 77, Nykaa 70, Tata CLiQ 102; Ajio blocked): Done 18.
-- [ ] Run 13 shards 0 and 3: review when done. (Run 13 = `seeds-2.txt`: 430 titles from Flipkart, Nykaa, Tata CLiQ, Reliance,
+- [x] Run 13 shard 3 reviewed (Reliance 69 ok, PharmEasy 35 ok; Myntra blocked): Done 19.
+- [ ] Run 13 shard 0: review when done. (Run 13 = `seeds-2.txt`: 430 titles from Flipkart, Nykaa, Tata CLiQ, Reliance,
       Ajio, Croma, Poorvika, Decathlon, PharmEasy, Netmeds): review exact picks and near misses.
 - [x] Amazon discover shard (run 49203996985): Amazon blocked 140 of 142 searches from the runners, so no seeds; Amazon stays phone-checked.
 - [x] Ajio / Tata CLiQ no-match review (run 10): no missed matches; they mostly don't stock the item. Croma: see Done 14. Myntra works only from phones (check `npm run live`).
