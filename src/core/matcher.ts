@@ -54,6 +54,7 @@ export function normalize(s: string): string {
     .replace(/(\d)\s*%/g, '$1pct') // 10% → 10pct
     .replace(/\b([a-z]{3,})\/[a-z]{3,}\b/g, '$1') // BigBasket's bilingual names: "Atta/Godihittu", "Ghee/Tuppa"
     .replace(/\bhigh\s+protein\b/g, 'highprotein')
+    .replace(/\bm\.a\.c\b\.?/g, 'mac') // M.A.C
     .replace(/\bair\s+conditioners?\b/g, 'ac').replace(/\bblood\s+pressure\b/g, 'bp').replace(/\bgeneration\b/g, 'gen') // the same thing, spelt out
     .replace(/\bmicro\s?sd(?:xc|hc)?\b/g, 'microsd') // microSDXC, Micro SD
     .replace(/\b(?:usb[\s-]*)?type[\s-]*c\b|\busb[\s-]*c\b/g, 'typec') // Type-C, USB-C: a port, not a model
@@ -90,10 +91,14 @@ export function normalize(s: string): string {
 export function tokens(s: string): string[] {
   // "Nothing Ear (a)", "nothing ear a": here "a" is the model, not the article.
   const keepA = /\(\s*a\s*\)/i.test(s) || /\s[aA]$/.test(s.trim());
-  return normalize(s)
+  const words = normalize(s)
     .split(' ')
-    .map((t) => t.replace(/^\.+|\.+$/g, ''))
-    .filter((t) => t && (!STOP.has(t) || (keepA && t === 'a')));
+    .map((t) => t.replace(/^\.+|\.+$/g, ''));
+  // "3 x 50 g" is a count; "Xbox Series X", "Evofox Elite X" name a model.
+  const modelX = (i: number) => i > 0 && !(/^\d/.test(words[i - 1] ?? '') && /^\d/.test(words[i + 1] ?? ''));
+  // "2 in 1 Mopping", "5 in 1 Convertible": a feature, not model 2 or 5.
+  const nIn1 = (i: number) => (/^\d$/.test(words[i]) && words[i + 1] === 'in' && words[i + 2] === '1') || (words[i] === '1' && words[i - 1] === 'in' && /^\d$/.test(words[i - 2] ?? ''));
+  return words.filter((t, i) => t && !nIn1(i) && (!STOP.has(t) || (keepA && t === 'a') || (t === 'x' && modelX(i))));
 }
 
 const SIZE_TOKEN = /^(\d+(?:\.\d+)?)(ml|l|g|kg|gb|tb|cm|inch|ton|pack)$/;
@@ -665,6 +670,7 @@ const TYPE_GROUPS: [string, RegExp][] = [
   ['straightener', /\b(?:straighteners?|straightening brush)\b/],
   ['trimmer', /\b(?:trimmers?|shavers?|groomer)\b/],
   ['powerbank', /\bpower ?banks?\b/],
+  ['charger', /\b(?:chargers?|charging (?:pad|stand|dock)s?)\b/], // a power bank isn't the wireless charger
   ['audio', /\b(?:earbuds?|earphones?|headphones?|headsets?|neckband|tws|true wireless)\b/],
   ['speaker', /\b(?:speakers?|soundbars?)\b/],
   // Sports: a table tennis table isn't its bat or ball, a shuttlecock isn't the racket.
@@ -712,6 +718,8 @@ function isCombo(refText: string, title: string): boolean {
   const toolKit = /\b(?:drill|tool|tools|repair|screwdriver|socket|bits?|first aid|cricket|starter|cleaning|lens|building|soldering|glucometer|meter|monitor)\s+kit\b/i;
   if (COMBO_WORD.test(head.replace(toolKit, ' ')) && !COMBO_WORD.test(refText) && !multipack) return true;
   if (ASSORTED.test(head) && !ASSORTED.test(refText)) return true;
+  // "Racquet & Smart Machine + 45ml Refill" for "mortein refill": the refill comes with the device.
+  if (/\brefills?\b/i.test(refText) && /\b(?:machine|racquet|bat|device)\b/i.test(head) && !/\b(?:machine|racquet|bat|device)\b/i.test(refText)) return true;
   const parts = head.split(/\s*[,(]\s*/)[0].split(/\s*[+&]\s*/);
   if (parts.length >= 2 && parts.filter((p) => SIZED_PART.test(p.replace(/\b(?:pack|set) of \d+\b/i, ''))).length >= 2 && !/[+&]/.test(refText)) return true;
   const mine = typesOf(refText);
@@ -737,7 +745,7 @@ function brandOutsideName(brand: string, title: string, afterName = true): boole
   return !tokens(title).slice(0, 4).some((t) => t === brand || t.startsWith(brand));
 }
 // Brands that are also everyday words, or part of other products' names.
-const WORD_BRANDS = /^(?:boost|rasna|tang|vim|surf|tide|catch|eastern|dove|axe|lux|pears|eno|bru|glow|fiama|joy|park avenue|wild stone|yardley)$/;
+const WORD_BRANDS = /^(?:mac|boost|rasna|tang|vim|surf|tide|catch|eastern|dove|axe|lux|pears|eno|bru|glow|fiama|joy|milo|action|campus|max|liberty|metro|red|yardley)$/;
 const OILY = /\b(oil|ghee|vanaspati)\b/i;
 
 const PACK_SEARCH = /\b(?:packs?|combo|sets?|pairs?|pcs|pieces|bundle|multipack)\b|\d\s*(?:x|\*)\s*\d/i;
@@ -838,7 +846,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // One-word brand search ("boost", "rasna"): titles open with the brand, so the word deep inside
   // another brand's name ("MOIZ XL Hydro Boost Cream", "Jiva Ayurveda Rasna Saptak Kwath"), or only in
   // a longer word ("Immunity Booster"), is another product.
-  else if (ref.mode === 'query' && rt.length === 1 && WORD_BRANDS.test(rt[0]) && ![0, 1].includes(titleNorm.split(' ').indexOf(rt[0]))) s = Math.min(s, 0.5);
+  else if (ref.mode === 'query' && rt.length <= 2 && WORD_BRANDS.test(rt[0]) && ![0, 1].includes(titleNorm.split(' ').indexOf(rt[0]))) s = Math.min(s, 0.5);
   // "Wall Charger … Compatible for Samsung": the brand is only who it fits.
   else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}`).test(titleNorm)) s = Math.min(s, 0.5); // "JioBharat B2 … Locked for Jio Network"
   // "25W Samsung Compatible Charger": a third-party part, not the brand's own.
@@ -847,6 +855,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // The product's own part number in the listing outweighs how differently the site words the rest.
   if (partFound && s >= 0.6) s = Math.max(s, 0.9);
   if (otherType(ref.text, title)) s = Math.min(s, 0.5);
+  // "Accu-Chek Active Glucose Monitor with 10 Strips" for "accu-chek active strips": the meter, not the refill.
+  if (/\b(?:strips?|lancets?)\b/i.test(ref.text) && !/\b(?:glucometer|meter|monitor|kit)\b/i.test(ref.text) && /\b(?:glucometer|glucose (?:meter|monitor)|monitoring system)\b(?!\s+(?:test\s+)?strips?)/i.test(title)) s = Math.min(s, 0.5);
 
   const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty, title, OILY.test(ref.text)) };
   // A search without a size or a pack wants one item: "Pack of 3", "3 x 141 g" is another size of it,
