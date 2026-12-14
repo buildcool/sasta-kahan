@@ -136,6 +136,11 @@ error found in them was fixed; they stay as regression checks.
       nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
     - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
       "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
+25. Run 15 leftovers and app fixes: glucose test strips ≠ a meter kit "with 25 strips" (both ways); a short beauty
+    name whose line is plain words ("NIVEA Fresh Pure Shower Gel") is another line when both words are missing.
+    App: scanning a barcode now cancels the running search; the language chip shows the phone's language until
+    one is picked; login / logout no longer undo a settings change made a moment before. Lab: a shard whose sites
+    all skip (Instamart is app-only) no longer fails the run.
 24. Run 14 shard 0 (Croma 67 ok, Netmeds 29 ok; Amazon blocked 331/337, Meesho all): a model code the search
     didn't give is one of the products it asks for ("IdeaPad Slim 3 15IRH10"); "Intel Core i5" = i5; "240 FPS",
     "5.3K", "Eau De Parfum", "Personal Air Cooler", "Microwave Oven" are descriptions; 1 TB = "1000 GB" drives;
@@ -235,5 +240,6 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
 - [x] `config/sites.json` version 3 (new sites, health category, brand stores): phones pick it up after merge.
       Bump it again with every later sites.json change that should reach installed apps.
+- [ ] Run 16 (`grocery-2.txt`, 408 grocery searches with a Bengaluru location: BigBasket, Flipkart Minutes, Flipkart, Zepto, Amazon Now): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
