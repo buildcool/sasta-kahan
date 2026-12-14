@@ -230,6 +230,9 @@ describe('lab run 10 mistakes', () => {
   it.each([
     ['xbox series x', 'NINTENDO Switch OLED Gaming Console, White, Loved by Fans, of PlayStation PS5 PRO,PS4,Xbox Series,Steam Deck Oled', 'different'],
     ['philips hl7756 mixer grinder', 'PHILIPS HL7756 Mixer Juicer Jar', 'different'],
+    ['xiaomi 43 inch fhd smart tv', 'Xiaomi 109.22 cm (43 inch) FHD Google TV, L43MB-AFIN', 'exact'],
+    ['lenovo tab m11', 'Lenovo M11 27.94 cm (11 inch) Wi-Fi Tablet, 8 GB RAM, 128 GB, Seafoam Green, ZAD', 'exact'],
+    ['honeywell air touch v1', 'Honeywell Touch V1 Air Purifier', 'exact'],
     ['bajaj gx 1 mixer grinder', 'BAJAJ GX 1 500 W Juicer Mixer Grinder, GX 1 Black (410569) | 3 Jars | Black', 'exact'],
     ['canon eos r50', 'Canon EOS R50 V Mirrorless Camera Body with RF-S14-30mm Lens, Black', 'similar'],
     ['bblunt shampoo', 'BBLUNT 5 Minute Shampoo Hair Colour - 03 Chocolate Dark Brown', 'different'],
@@ -474,5 +477,13 @@ describe('run 13: shared products', () => {
     ['Samsung 236 L 2 Star Frost Free Double Door Refrigerator, RT40H28W2PNL, Elegant Inox', 'Samsung 236 L Frost Free Double Door 2 Star Refrigerator  with Digital Inverter, 2026 Model, GRAY SILVER, RT40H28W2QHL', 'exact'],
     // Only the brand in common.
     ['Crompton 40 L Room/Personal Air Cooler, White, Maroon, Marvel 40 Liter Personal Cooler', 'Crompton Brio 1000 W Dry Iron ( Blue )', 'different'],
+    ['Samsung 653 L 3 Star Side by Side Refrigerator, RS76CG8103S9HL, RefiInox', 'Samsung Galaxy Buds 3 ( White )', 'different'],
+    ['MOTOROLA Edge 60 Fusion 5G (PANTONE Amazonite, 256 GB), 12 GB RAM', 'Motorola Pad 60 Neo 27.94 cm (11 Inch) WiFi Tablet with Pen, 6 GB RAM, 128 GB ROM, Pantone Bronze Green', 'different'],
+    // Brand and the kind of product in common is a similar product.
+    ['TRESemme Keratin Smooth Conditioner 340 ml', 'Tresemme Hydra Matrix Professional Conditioner - 190 ml', 'similar'],
+    ['Adidas Men Sports Track Pant M 3S SJ PT Grey', "ADIDAS Men's Grey M 3S SJ TO PT Trackpants", 'similar'],
+    // Samsung and Lenovo drop "Galaxy" and "Tab" on Reliance.
+    ['Samsung Galaxy M36 5G (Black, 8GB RAM, 128GB Storage)', 'Samsung M36 5G 128 GB, 8 GB RAM, Black, Mobile Phone', 'exact'],
+    ['Samsung Galaxy Tab S10 FE 5G (Gray, 8GB RAM, 128GB)', 'Samsung S10 FE 27.7 cm (10.9 inch) Wi-Fi + 5G Tablet with Pen, 128 GB, 8 GB RAM, Gray', 'exact'],
   ])('%s ← %s', (ref, title, want) => expect(lab(ref, title)).toBe(want));
 });

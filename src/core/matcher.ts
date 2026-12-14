@@ -250,6 +250,7 @@ const SYNONYM_GROUPS = [
   ['moto', 'motorola'],
   ['charger', 'adapter'],
   ['racket', 'racquet'],
+  ['tab', 'tablet'],
   ['tv', 'television', 'led', 'smarttv'],
   ['mobile', 'smartphone', 'phone'],
   ['pendrive', 'pen', 'flash', 'drive', 'usb'],
@@ -357,6 +358,9 @@ function hitIn(t: string, p: Prepared, next?: string): boolean {
   if (t === 'innerwear' && /\b(?:trunks?|briefs?|boxers?|vests?|bras?|panty|panties|hipsters?|bikini|camisoles?|innerwears?)\b/.test(p.list.join(' '))) return true; // the kind names it
   // "Air Cooler" is one word in the listing: "symphony diet cooler" still names it. Not a water purifier for an air purifier.
   if (/^(?:fryer|purifier|cooler)$/.test(t) && p.set.has('air' + t)) return true;
+  if (t === 'air' && ['airpurifier', 'aircooler', 'airfryer'].some((w) => p.set.has(w))) return true; // "Honeywell Touch V1 Air Purifier"
+  if (/^air(?:purifier|cooler|fryer)$/.test(t) && p.set.has('air')) return true;
+  if (t === 'smart' && p.set.has('tv') && ['google', 'android', 'webos', 'tizen', 'fire'].some((w) => p.set.has(w))) return true; // a Google TV is a smart TV
   if (/^air(?:fryer|purifier|cooler)$/.test(t) && p.set.has(t.slice(3)) && !p.set.has('water')) return true;
   const syn = SYNONYMS.get(t);
   if (syn) for (const s of syn) if (p.set.has(s)) return true;
@@ -948,6 +952,9 @@ function sizeStatus(ref: Quantity | undefined, l: Quantity | undefined, title: s
 // "Inspired by Davidoff Cool Water". What comes after such a phrase isn't this product.
 const NAME_DROP = /[\s,|(]+(?:(?:loved by )?fans,? of|alternative (?:to|for)|similar to|better than|inspired by|compared? (?:to|with))\b.*$/i;
 
+/** Words two titles can share without being the same kind of product. */
+const GUARD_NOISE = new Set(['with', 'for', 'and', 'the', 'pack', 'set', 'of', 'watt', 'watts', 'star', 'new', 'pcs', 'piece', 'pieces', 'box', 'free', 'combo', 'men', 'mens', 'women', 'womens', 'kids', 'boys', 'girls', 'unisex', 'india', 'ram', 'rom', 'storage', '5g', '4g', 'pantone', '4k', '8k', 'uhd', 'fhd', 'led', 'smart']);
+
 export function analyze(ref: Reference, title: string, qty = extractQuantity(title)): { score: number; why: MatchWhy } {
   // "EOS R50 … Body with RF-S 18-45 mm": a camera with its lens is the kit.
   if (/\bkit\b/i.test(ref.text) && !/\bkit\b/i.test(title) && /\b\d{2,3}\s*-\s*\d{2,3}\s*mm\b/i.test(title) && /\b(?:camera|lens|eos|alpha|mirrorless|dslr)\b/i.test(title)) title += ' Kit';
@@ -986,7 +993,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     // describes it; the brand, line and model are what make it this product.
     const w = weight(t, i) * ((need && !need.has(t)) || (need && unstated(t)) ? extraWeight : partFound && GENERIC.has(t) ? 0.2 : need && techName && GENERIC.has(t) && !/^(?:wireless|wired|smart)$/.test(t) ? 0.4 : 1);
     total += w;
-    if (hitIn(t, tp, rt[i + 1]) || (i > 0 && tp.set.has(rt[i - 1] + t))) {
+    // Reliance drops Samsung's "Galaxy": "Samsung M36 5G", "Samsung S10 FE … Tablet".
+    if (hitIn(t, tp, rt[i + 1]) || (i > 0 && tp.set.has(rt[i - 1] + t)) || (t === 'galaxy' && tp.set.has('samsung'))) {
       hit += w;
       found.push(t);
     } else {
@@ -1031,8 +1039,9 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   }
   // Product mode: only the brand in common ("Crompton Brio Dry Iron" for a "Crompton 40 L Air Cooler") isn't a similar product.
   if (need) {
-    const own = [...need].filter((t, i) => i > 0 && t !== rt[0] && !GENERIC.has(t) && !COLORS.has(t) && !isSizeToken(t) && !/^\d+(?:\.\d+)?$/.test(t));
-    if (own.length >= 2 && !own.some((t) => found.includes(t))) s = Math.min(s, 0.45);
+    const own = [...need].filter((t, i) => i > 0 && t !== rt[0] && t.length > 2 && !COLORS.has(t) && !isSizeToken(t) && !/^\d/.test(t));
+    const shared = found.filter((t) => t !== rt[0] && (t.length > 2 || /\d/.test(t)) && !COLORS.has(t) && !isSizeToken(t) && !/^\d+(?:\.\d+)?$/.test(t) && !GUARD_NOISE.has(t));
+    if (own.length >= 2 && !shared.length) s = Math.min(s, 0.45);
   }
 
   // Brand plus one common word ("Prestige … Cooker") isn't the product when the words that
