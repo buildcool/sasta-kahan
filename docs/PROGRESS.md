@@ -32,6 +32,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (run 3 + run 7 review) | 495 (+ 22 product-mode cases) | 100 % | 96.7 % | 100 % |
 | 2026-12-14 (runs 3/7/8/9 review, sports) | 568 (+ `lab-sports.tsv`) | 100 % | 99.4 % | 100 % |
 | 2026-12-14 (run 10 review, 668 new searches) | 618 (+ `lab-run10.tsv`) | 100 % | 99.5 % | 100 % |
+| 2026-12-14 (new categories, offline) | 634 | 100 % | 99.5 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -98,6 +99,16 @@ error found in them was fixed; they stay as regression checks.
       for biscuits, "Trolley Bag" for a suitcase, "Facial Wash", "Tava".
     - Poorvika answers searches for things it doesn't sell with HTTP 404: now "not sold here" (`emptyStatus`,
       config version 6).
+13. New categories checked offline before their lab run (`lab/queries/typed-4.txt`, 357 searches: baby,
+    stationery, car and bike, pets, toys, tools, lighting, regional grocery, kitchen, appliances). Fixed:
+    - diapers: another size (M vs L) is another product; "Large" = "L", "Extra Large" = "XL"; "Diapers",
+      "Size" in the title only describe;
+    - baby-only brands (Cerelac, NAN, Similac, Avent, Lal Tail…): "Baby", "Infant Formula", "Stage" describe;
+      a flavour after the comma counts ("…, Wheat Apple Cherry" is not "wheat apple"); bottle nipples are spares;
+    - liquid vs powder detergent (2 L vs 2 kg) is another product; "12 pack" is a pack count like "pack of 12";
+    - pens ("Ball Pen"), bike oil ("4T … Synthetic Engine Oil"), calculators ("Scientific"), glue, paint,
+      fans ("BLDC"), "PIC 20.0" = "PIC 20";
+    - a drill or tool kit is one product (not a combo); cooker valves and whistles are spares.
 
 Amazon from GitHub's US runners: 104 of 142 searches blocked (run 3), so Amazon is only checked from phones
 (`npm run live` on an Indian connection) and from saved fixtures.
@@ -115,9 +126,10 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
       Poorvika, Nykaa, Tata CLiQ, Decathlon, brand stores) reviewed by hand, see Done 12.
 - [ ] Run 10 shards 0 and 3 (Amazon, Myntra, Meesho, Croma, Reliance, health sites): review the same way
       (`node scripts/lab-fetch.ts 49241027016 <dir>`, then `lab-rescore.ts <dir> --all`).
-- [ ] Next coverage run: another ~600 searches (more brands per category, regional grocery, stationery,
-      auto accessories, baby), so the total typed corpus passes 1,600.
-- [ ] Amazon discover shard (run 49203996985) → Amazon seeds for product mode.
+- [x] Next coverage run: run 11 (`typed-3.txt`, 616 searches, started) and `typed-4.txt` (357 searches:
+      baby, stationery, car and bike, pets, toys, tools, regional grocery) ready as `lab/jobs/typed-4.json`.
+- [ ] Review run 11 (49257159986) the same way; then start typed-4 (`lab/trigger.json`) and review it.
+- [x] Amazon discover shard (run 49203996985): Amazon blocked 140 of 142 searches from the runners, so no seeds; Amazon stays phone-checked.
 - [ ] Ajio / Croma / Tata CLiQ nomatch review; Myntra works only from phones (check `npm run live`).
 - [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
 - [x] `config/sites.json` version 3 (new sites, health category, brand stores): phones pick it up after merge.
