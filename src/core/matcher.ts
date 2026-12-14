@@ -382,7 +382,7 @@ const VARIANT_WORDS = new Set(
   'pro max plus ultra mini lite fe neo prime air slim se edge fold flip nano turbo anc cellular elite shield signature digital deluxe duo rock sendha low diet zero sugarfree gold care classic select lil junior kids baby puppy kitten'.split(' '),
 );
 // Grocery: a colour word is another product ("Pink Salt", "Black Salt", "Black Tea").
-const GROCERY_VARIANTS = new Set(['pink', 'black', 'brown', 'red', 'green', 'white', 'himalayan', 'multigrain', 'multigrains', 'highprotein', 'crystal', 'khapli', 'sharbati', 'unsalted', 'ragi', 'millet', 'millets', 'jowar', 'bajra', 'garlic', 'kesar', 'elaichi']);
+const GROCERY_VARIANTS = new Set(['pink', 'black', 'brown', 'red', 'green', 'white', 'himalayan', 'multigrain', 'multigrains', 'highprotein', 'crystal', 'khapli', 'sharbati', 'unsalted', 'ragi', 'millet', 'millets', 'jowar', 'bajra', 'garlic', 'kesar', 'elaichi', 'broken', 'mogra', 'tibar', 'dubar', 'sella', 'steam', 'parboiled']); // rice grades: "Mogra/Broken" is the cheap one
 // Fashion: fit and cut words describe the garment ("511 Slim"), they aren't another model.
 const FASHION_FITS = new Set(['slim', 'skinny', 'regular', 'relaxed', 'straight', 'tapered', 'taper', 'bootcut', 'boot', 'leg', 'mid', 'low', 'rise', 'classic', 'lite', 'light', 'air']);
 const isVariant = (w: string, ref: Reference) =>
