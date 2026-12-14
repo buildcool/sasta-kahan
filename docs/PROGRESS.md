@@ -134,6 +134,9 @@ error found in them was fixed; they stay as regression checks.
       nail lacquer = polish; "Slim Men Jeans" = slim fit; U.S. Polo = us polo; Kasoori = Kasuri;
     - matched now: "Charger in the Box", "Full Sleeve" jackets, "Back Strap Clogs", "Boxer Shorts",
       "Tempered Glass Screen Protector", "Canon R10" for "canon eos r10".
+16. Medicines: a strength isn't a tablet count ("Dolo 650 Tablet", "Combiflam 400"), and a letter after the
+    name is another formula ("Becosules Z", "Pan-D", "Neurobion Forte RF"). Offers: "Save ₹2,000 with HDFC"
+    is read, and "for Prime members" / VIP / Insider / NeuPass offers need that membership.
 
 Amazon from GitHub's US runners: 104 of 142 searches blocked (run 3), so Amazon is only checked from phones
 (`npm run live` on an Indian connection) and from saved fixtures.
@@ -155,6 +158,8 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [ ] Run 11 shard 0 (Amazon, Croma, Netmeds, Meesho, health) still running at 12:20 UTC: review when done
       (`node scripts/lab-fetch.ts 49257159986 <dir>`). Shards 1–3 reviewed (Done 15).
 - [ ] Run 12 (49285036467, typed-4, started 12:21 UTC): review the same way.
+- [ ] Run 13 (49287366460, product mode, `seeds-2.txt`: 430 titles from Flipkart, Nykaa, Tata CLiQ, Reliance,
+      Ajio, Croma, Poorvika, Decathlon, PharmEasy, Netmeds): review exact picks and near misses.
 - [x] Amazon discover shard (run 49203996985): Amazon blocked 140 of 142 searches from the runners, so no seeds; Amazon stays phone-checked.
 - [x] Ajio / Tata CLiQ no-match review (run 10): no missed matches; they mostly don't stock the item. Croma: see Done 14. Myntra works only from phones (check `npm run live`).
 - [x] Decathlon added. Tira, Pepperfry, FirstCry, 1mg, Apollo: no prices in their plain pages (skipped).
