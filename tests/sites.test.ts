@@ -68,6 +68,10 @@ describe('requests', () => {
 });
 
 describe('blocked pages', () => {
+  it('Myntra "Site Maintenance" page (what it shows bots) is blocked, not "no results"', () => {
+    const r = parseResponse(site('myntra'), '<!doctype html><html><head><title>Site Maintenance</title></head><body><h1>Oops! Something went wrong</h1></body></html>', parseHtml);
+    expect(r.status).toBe('blocked');
+  });
   it('detects amazon captcha', () => {
     const r = parseResponse(site('amazon'), '<html>Enter the characters you see below</html>', parseHtml);
     expect(r.status).toBe('blocked');
@@ -110,5 +114,20 @@ describe('empty pages', () => {
   it('Amazon "No results for" is a real empty result', () => {
     const r = parseResponse(site('amazon'), '<html><body>No results for xyzzy.</body></html>', parseHtml);
     expect(r.status).toBe('empty');
+  });
+});
+
+describe('Flipkart fashion grid (Dec 2026)', () => {
+  const { status, listings } = parseResponse(site('flipkart'), fixture('search-flipkart-fashion'), parseHtml);
+  it('reads the products', () => {
+    expect(status).toBe('ok');
+    expect(listings.length).toBeGreaterThanOrEqual(15);
+  });
+  it('Levi\'s 511 is the same product as "levis 511 jeans", 512 and 527 are not', async () => {
+    const { makeReference, scoreListings, pickBest } = await import('../src/core/matcher.ts');
+    const scored = scoreListings(makeReference('levis 511 jeans', 'query'), listings);
+    expect(pickBest(scored)?.match).toBe('exact');
+    expect(pickBest(scored)?.title).toMatch(/511/);
+    expect(scored.filter((l) => /\b(512|527)\b/.test(l.title)).every((l) => l.match !== 'exact')).toBe(true);
   });
 });

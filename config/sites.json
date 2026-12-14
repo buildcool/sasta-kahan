@@ -76,6 +76,7 @@
       "base": "https://www.myntra.com",
       "search": "https://www.myntra.com/{q}",
       "slugQuery": true,
+      "blockedMarkers": ["<title>Site Maintenance</title>"],
       "categories": ["beauty", "fashion", "home"],
       "app": "com.myntra.android",
       "json": {

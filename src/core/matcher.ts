@@ -330,7 +330,11 @@ const VARIANT_WORDS = new Set(
 );
 // Grocery: a colour word is another product ("Pink Salt", "Black Salt", "Black Tea").
 const GROCERY_VARIANTS = new Set(['pink', 'black', 'brown', 'red', 'green', 'white', 'himalayan']);
-const isVariant = (w: string, ref: Reference) => VARIANT_WORDS.has(w) || (ref.cats.includes('grocery') && GROCERY_VARIANTS.has(w));
+// Fashion: fit and cut words describe the garment ("511 Slim"), they aren't another model.
+const FASHION_FITS = new Set(['slim', 'skinny', 'regular', 'relaxed', 'straight', 'tapered', 'taper', 'bootcut', 'boot', 'leg', 'mid', 'low', 'rise', 'classic', 'lite', 'light', 'air']);
+const isVariant = (w: string, ref: Reference) =>
+  (VARIANT_WORDS.has(w) && !(ref.cats.includes('fashion') && !ref.cats.includes('electronics') && FASHION_FITS.has(w))) ||
+  (ref.cats.includes('grocery') && GROCERY_VARIANTS.has(w));
 
 const ramOf = (title: string) => title.toLowerCase().match(/(\d+)\s*gb\s*(?:ram|\+)/)?.[1] ?? title.toLowerCase().match(/\bram\s*(\d+)\s*gb/)?.[1];
 
