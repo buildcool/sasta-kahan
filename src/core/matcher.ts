@@ -915,6 +915,8 @@ const NAME_DROP = /[\s,|(]+(?:(?:loved by )?fans,? of|alternative (?:to|for)|sim
 export function analyze(ref: Reference, title: string, qty = extractQuantity(title)): { score: number; why: MatchWhy } {
   // "EOS R50 … Body with RF-S 18-45 mm": a camera with its lens is the kit.
   if (/\bkit\b/i.test(ref.text) && !/\bkit\b/i.test(title) && /\b\d{2,3}\s*-\s*\d{2,3}\s*mm\b/i.test(title) && /\b(?:camera|lens|eos|alpha|mirrorless|dslr)\b/i.test(title)) title += ' Kit';
+  const twin = /\b(twin|dual|double)[\s-]+lens\b/i.exec(ref.text);
+  if (twin && !/\b(?:twin|dual|double)[\s-]+lens\b/i.test(title) && (title.match(/\b\d{2,3}\s*-\s*\d{2,3}\s*mm\b/gi) ?? []).length >= 2) title += ` ${twin[1]} Lens`;
   title = title.replace(NAME_DROP, '').replace(/(\b[A-Za-z]+-?[A-Za-z]*\d+[A-Za-z0-9]*)\/[A-Z]{2,5}\b/g, '$1'); // "SRS-XB100/HZIN": a region suffix
   const rt = tokens(ref.text).filter((t) => !isSizeToken(t));
   const titleNorm = normalize(title);
@@ -1046,6 +1048,9 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   }
   const gen = ref.mode === 'query' && ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? generationAfter(rt, title) : undefined;
   if (gen && !extra.includes(gen)) extra.push(gen);
+  // "R50 with RF-S 18-45mm and RF-S 55-210mm": the twin-lens kit, another (dearer) box than the one-lens kit.
+  const lenses = (x: string) => (x.match(/\b\d{2,3}\s*-\s*\d{2,3}\s*mm\b/gi) ?? []).length + (/\b(?:twin|dual|double)[\s-]+(?:lens|zoom)\b/i.test(x) ? 2 : 0);
+  if (lenses(title) >= 2 && lenses(ref.text) < 2 && !extra.includes('twin lens')) extra.push('twin lens');
   const kind = kindClash(ref.text, title);
   if (kind && !extra.includes(kind)) extra.push(kind);
   const sex = genderClash(ref.text, title);

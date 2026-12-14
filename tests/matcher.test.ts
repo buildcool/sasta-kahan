@@ -372,6 +372,8 @@ describe('run 10: brands, supplies and appliances', () => {
     ['coway airmega 150', 'Coway AP-1019C Replacement Filter for Airmega 150 Air Purifier', 'different'],
     ['canon eos r50 kit', 'Canon EOS R50 Mirrorless Camera Body with RF - S 18 - 45 mm f/4.5 - 6.3 IS STM, Black', 'exact'],
     ['canon eos r50 kit', 'Canon EOS R50 Mirrorless Camera Body Only, Black', 'different'],
+    ['canon eos r50 kit', 'Canon EOS R50 Mirrorless Camera with RF-S 18-45mm IS STM and RF-S 55-210mm IS STM Kit', 'similar'],
+    ['nikon z50 twin lens kit', 'Nikon Z50 Mirrorless Camera with 16-50mm and 50-250mm Lens', 'exact'],
     ['yonex nanoray badminton racket', 'YONEX Nanoray Light 18 I Black Strung Badminton Racquet Pack of: 1, 77 g', 'exact'],
     ['van heusen innerwear trunk', 'VAN HEUSEN Colour Fresh And Solid Solid Men Trunk', 'exact'],
     ['van heusen innerwear', 'Van Heusen Men Slim Fit Formal Shirt', 'different'],
