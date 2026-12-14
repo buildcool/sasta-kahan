@@ -42,6 +42,17 @@ jobs:
         run: node scripts/lab.ts --job=${{ matrix.job }} --shard=${{ matrix.shard }} --out=lab-out
       - run: cat lab-out/summary.md >> "$GITHUB_STEP_SUMMARY"
         if: always()
+      # Artifacts can't always be downloaded where the results are analysed, so the results also go
+      # into the log: gzip + base64 between markers (scripts/lab-fetch.ts puts them back together).
+      - name: Results in the log
+        if: always()
+        run: |
+          cd lab-out
+          tar czf ../lab-out.tgz results.jsonl summary.md $( [ "$(du -sm raw | cut -f1)" -lt 40 ] && echo raw )
+          echo "=====LAB-BEGIN $(stat -c %s ../lab-out.tgz)====="
+          base64 -w 30000 ../lab-out.tgz
+          echo "=====LAB-END====="
+
       - name: Name
         id: n
         if: always()
