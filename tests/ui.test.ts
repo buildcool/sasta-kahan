@@ -85,6 +85,7 @@ describe('share summary', () => {
       status: 'ok',
       listings: [],
       best: { title, price, url: `https://${id}.example/p`, score: 1, match } as SiteResult['best'],
+      manualUrl: '',
     });
     const text = summaryText('lakme sunscreen', [mk('amazon', 400, 'exact', 'A'), mk('flipkart', 200, 'similar', 'Lakme Sun Expert Tinted'), mk('nykaa', 350, 'exact', 'N'), mk('myntra', 100, 'different', 'X')], t);
     const lines = text.split('\n').filter((l) => l.startsWith('•'));
