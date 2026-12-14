@@ -36,6 +36,7 @@ export function normalize(s: string): string {
     .toLowerCase()
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
+    .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
     .replace(/&/g, ' and ')
     .replace(/(\d)\s*(?:"|''|”|″)/g, '$1inch')
     .replace(/\bpa\s*\++/g, 'pa') // PA+++ → pa
@@ -458,6 +459,14 @@ function variantAfter(ref: Reference, refP: Prepared, title: Prepared): string |
   return undefined;
 }
 
+/** Inches outside a screen size (that one is the size check's): a 15.6" laptop bag isn't the 17" one. */
+function inchClash(refText: string, titleNorm: string): string | undefined {
+  const inch = (t: string) => [...t.matchAll(/\b(\d+(?:\.\d+)?)inch\b/g)].map((m) => Number(m[1]));
+  const [mine, theirs] = [inch(normalize(refText)), inch(titleNorm)];
+  if (mine.length && theirs.length && !theirs.some((x) => mine.some((y) => Math.abs(x - y) <= 0.3))) return `${theirs[0]}inch`;
+  return undefined;
+}
+
 // Letter + number model codes ("m3", "s24", "v2", "a55"). Hours, watts and the like aren't models.
 const CODE = /^([a-z]{1,3})(\d{1,4})$/;
 const NOT_CODE = new Set(['h', 'hr', 'hrs', 'w', 'mp', 'hz', 'mm', 'cm', 'db', 'ip', 'ipx', 'spf', 'x', 'k', 'ms', 'mbps', 'gen', 'usb', 'ddr', 'lpddr', 'bt', 'hdr', 'pct']);
@@ -481,6 +490,7 @@ function modelConflict(refP: Prepared, title: Prepared): string | undefined {
     const theirs = title.list.filter((t) => re.test(t));
     if (mine.length && theirs.length && !theirs.some((t) => mine.includes(t))) return theirs[0];
   }
+
   // A number after a name word: "Bip 6" for "amazfit bip 5", "Slim 5" for "ideapad slim 3".
   for (let i = 1; i < refP.list.length; i++) {
     const [w, n] = [refP.list[i - 1], refP.list[i]];
@@ -675,7 +685,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // Phones put the variant anywhere ("Phone (2a) Plus"); groceries and clothes only in the head, before the
   // features ("Saffola Oats, 12g High Protein" is plain oats). BigBasket: "Atta/Godihittu - Multigrains".
   const after = variantAfter(ref, refP, ref.cats.includes('electronics') ? tp : prepare(title.split(/\s*[,(\[|:•]\s*/)[0]));
-  const clash = modelConflict(refP, tp);
+  const clash = modelConflict(refP, tp) ?? (ref.qty?.unit !== 'inch' && qty?.unit !== 'inch' ? inchClash(ref.text, titleNorm) : undefined);
   if (clash && !extra.includes(clash)) extra.push(clash);
   if (after && !extra.includes(after)) extra.push(after);
   // "Tune 760NC Active Noise Cancelling", "WF-C700N … ANC": the model already says noise cancelling.
