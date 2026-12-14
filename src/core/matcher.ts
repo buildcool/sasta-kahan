@@ -392,6 +392,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   const refAcc = new Set([...refNorm.matchAll(new RegExp(ACCESSORY_RE.source, 'g'))].map((m) => m[0].replace(/s$/, '')));
   // A charger is sold as an "adapter" too.
   if (refAcc.has('charger')) refAcc.add('adapter').add('adaptor');
+  if (/\bextension\s+(?:cord|board|box|socket)s?\b|\bspike\s*guard\b/.test(refNorm)) ['cable', 'cord', 'wire', 'socket', 'adapter', 'adaptor', 'guard'].forEach((w) => refAcc.add(w)); // "3.5-Meter Cable Extension Cord"
   if (refAcc.has('case') || refAcc.has('cover')) refAcc.add('case').add('cover'); // "Back Cover" for a case search
   // Screen protection goes by several names: "Tempered Glass Screen Protector".
   if (['tempered', 'protector', 'guard'].some((w) => refAcc.has(w))) ['tempered', 'protector', 'guard'].forEach((w) => refAcc.add(w));
@@ -467,7 +468,7 @@ const PART_NUMBER = /^(?=(?:[^a-z]*[a-z]){2})(?=(?:\D*\d){2})[a-z0-9]{6,}$/;
 
 /** Home appliances and kitchenware: "havells ceiling fan 1200 mm" is any Havells ceiling fan of that size. */
 const APPLIANCE_NOUN =
-  /\b(?:fan|geyser|water heater|kettle|iron|pressure cooker|cooker|mixer|grinder|juicer|purifier|cooler|chimney|gas stove|stove|water bottle|bottle|lunch box|tiffin|flask|tawa|kadai|kadhai|frying pan|bulb|batten|ac|air conditioner|refrigerator|fridge|washing machine|air ?fryer|induction|cooktop|toaster|otg|vacuum cleaner|dinner set)\b/;
+  /\b(?:fan|geyser|water heater|kettle|iron|pressure cooker|cooker|mixer|grinder|juicer|purifier|cooler|chimney|gas stove|stove|water bottle|bottle|lunch box|tiffin|flask|tawa|kadai|kadhai|frying pan|bulb|batten|ac|air conditioner|refrigerator|fridge|washing machine|air ?fryer|induction|cooktop|toaster|otg|vacuum cleaner|dinner set|extension (?:cord|board)|spike guard|helmet|drill|power ?bank|powerbank|tyre inflator|car charger|dash ?cam|tube light|led batten|mouse|keyboard)\b/;
 const applianceSearch = (ref: Reference) =>
   APPLIANCE_NOUN.test(normalize(ref.text)) && !ref.cats.some((c) => c === 'beauty' || c === 'grocery' || c === 'fashion');
 
@@ -488,7 +489,7 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
     applianceSearch(ref) &&
     new RegExp(`\\b(?:${/geyser|water heater/.test(noun) ? 'geyser|water heater' : noun})`).test(normalize(title)) &&
     !COMBO_WORD.test(title) &&
-    refName.list.filter((w) => !GENERIC.has(w) && !COLORS.has(w) && !isSizeToken(w) && !/^\d/.test(w)).length <= 1;
+    refName.list.filter((w) => !GENERIC.has(w) && !COLORS.has(w) && !isSizeToken(w) && !/^\d/.test(w) && !noun.split(' ').includes(w)).length <= 1;
   name.list.forEach((t, i) => {
     if (firstHit < 0 || i < firstHit || ended) return;
     if (isVariant(t, ref) && !hits[i]) {
@@ -787,7 +788,7 @@ const OILY = /\b(oil|ghee|vanaspati)\b/i;
 
 const PACK_SEARCH = /\b(?:packs?|combo|sets?|pairs?|pcs|pieces|bundle|multipack)\b|\d\s*(?:x|\*)\s*\d/i;
 /** "Pack of 3", "Combo of 2", "3 x 141 g", "150ml x 2": several of the item sold together. */
-function multipack(title: string): boolean {
+function multipack(title: string, refText = ''): boolean {
   const t = title.toLowerCase();
   const n = Number(
     t.match(/\b(?:pack|combo|set)\s+of\s*:?\s*(\d+)\b/)?.[1] ??
@@ -796,7 +797,9 @@ function multipack(title: string): boolean {
       t.match(/\((\d+)\s*(?:pack|pcs)\)/)?.[1] ??
       1,
   );
-  return n >= 2 && n <= 12; // "Pack of 36 Sanitary Pads" counts pads, not packs
+  // "Pack of 36 Sanitary Pads" counts pads, not packs; "LED Bulb, Pack of 20" is 20 bulbs.
+  if (new RegExp(`\\b${n}\\b`).test(refText)) return false; // "connector pens 25" → "Set of 25"
+  return n >= 2 && (n <= 12 || (n <= 100 && !/\b(?:pads?|diapers?|nappies|pants|wipes|tissues?|sheets|napkins|liners|bags?|buds|swabs|tablets|capsules|sachets|pieces|pcs|count|strips|plasters|bandages?|band aids?)\b/.test(t)));
 }
 
 function sizeStatus(ref: Quantity | undefined, l: Quantity | undefined, title: string, oil = false): MatchWhy['size'] {
@@ -898,7 +901,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty, title, OILY.test(ref.text)) };
   // A search without a size or a pack wants one item: "Pack of 3", "3 x 141 g" is another size of it,
   // so its price isn't set against single items.
-  if (why.size === 'none' && multipack(title) && !PACK_SEARCH.test(ref.text)) why.size = 'different';
+  if (why.size === 'none' && multipack(title, ref.text) && !PACK_SEARCH.test(ref.text)) why.size = 'different';
   // Phones: another RAM is another variant (and another price).
   const rr = ramOf(ref.text);
   const lr = ramOf(title);

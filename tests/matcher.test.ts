@@ -353,5 +353,10 @@ describe('run 10: brands, supplies and appliances', () => {
     ['orient electric fan', 'Orient Electric Orient Glint Fan Heater 2000 W', 'different'],
     ['philips one blade', 'PHILIPS OneBlade Intimate Trimmer for Woman', 'similar'],
     ['amul ghee 1 l', 'Amul Cow Ghee 1 L', 'similar'],
+    ['goldmedal extension cord', 'Goldmedal Twister 16A 3-Pin Universal Socket 3.5-Meter Cable Extension Cord 3  Socket Extension Board', 'exact'],
+    ['ambrane 10000mah power bank', 'ambrane Neos 11 10000 mAh 12.5W Fast Charging Power Bank (1 Type C & 1 Micro USB Ports)', 'exact'],
+    ['syska led bulb 9 w', 'Syska 9 W Basic Standard B22 LED Bulb, White, Pack of 20', 'size'],
+    ['faber castell connector pens 25', 'FABER-CASTELL 25 Connector Pens, Set of 25, Asssorted', 'exact'],
+    ['car vacuum cleaner', 'Velixo 7 PCS Car Cleaning Kit with Mini Vacuum 7PCS cck Vehicle Interior Cleaner', 'similar'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
