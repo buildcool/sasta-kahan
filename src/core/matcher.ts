@@ -42,6 +42,7 @@ export function normalize(s: string): string {
     .toLowerCase()
     .replace(/\b(\d{1,4})\s*['’‘`´]\s*s\b/g, '$1 nos') // "15's" is a count; "MX Master 3S", "iPhone 5s" are models
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
+    .replace(/\bpc\s+jewell?ers?\b/g, 'pcjeweller') // the brand: "pc" alone is a piece count
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
     .replace(/\ball\s*-?\s*out\b/g, 'allout').replace(/\bfacial\s+wash\b/g, 'face wash').replace(/\btava\b/g, 'tawa').replace(/\bcord[\s-]*free\b/g, 'cordless').replace(/\bin[\s-]+tank\b/g, 'intank').replace(/\bpro\s+sound\b/g, 'prosound').replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\b(\d+)\.0\b/g, '$1') // the All Out brand, not "Night Out"
@@ -795,6 +796,16 @@ function careKindClash(ref: Reference, title: string): string | undefined {
   return theirs[0];
 }
 
+/** "Nikon Z50 II" isn't the "Z50", "EOS R6 Mark II" isn't the "R6": a version numeral right after the model number. */
+function romanClash(refText: string, title: string): string | undefined {
+  const [r, t] = [normalize(refText), normalize(title)];
+  for (const m of t.matchAll(/\b([a-z]{0,4}\d{1,4}[a-z]{0,2})\s+(?:mark\s+|mk\s*)?(ii|iii|iv)\b/g)) {
+    if (!new RegExp(`\\b${m[1]}\\b`).test(r)) continue;
+    if (!new RegExp(`\\b${m[1]}\\s+(?:mark\\s+|mk\\s*)?${m[2]}\\b`).test(r)) return m[2];
+  }
+  return undefined;
+}
+
 /** "Non Padded Bra" isn't the "Padded Bra": a "non-" word against the plain word. */
 // Makeup: a shade number is another shade ("Tea Rose 10" / "Bloodmoon 20", "Lazy Sunday 150" / "Nude 635").
 const MAKEUP = /\b(?:lipsticks?|lip\s*(?:liners?|gloss|tint|crayon|stain)|lips|foundation|concealer|kajal|kohl|eye\s*liner|nail\s+(?:polish|paint|enamel|lacquer)|blush)\b/i;
@@ -1461,7 +1472,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;

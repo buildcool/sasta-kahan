@@ -340,6 +340,12 @@ describe('baby products', () => {
 describe('run 10: brands, supplies and appliances', () => {
   const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
   it.each([
+    // run 19
+    ['nikon z50', 'NIKON Z50 II Mirrorless Camera Body with 16-50 Lens, Black', 'similar'],
+    ['canon r6 mark ii', 'Canon EOS R6 Mark II Mirrorless Camera Body', 'exact'],
+    ['fogg marco deodorant', 'FOGG Marco Deodorant with II Long Lasting Perfume Body Spray - For Men, 175 ml', 'exact'],
+    ['pc jeweller', 'PC Chandra Jewellers Gemini Horoscope Pendant 14kt Yellow Gold Pendant', 'different'],
+    ['pc jeweller', 'Pc Jeweller Cailin Tri-Toned Diamond & Pearl Pendant', 'exact'],
     ['boost 500 g', 'MOIZ XL HYDRO BOOST Cream 500gm', 'different'],
     ['boost 500 g', 'Baidyanath Asli Ayurved Chyawanprash Special Pack 500 Gm | Immunity Booster, 500g', 'different'],
     ['boost 500 g', 'Boost Nutrition Drink, 500 g', 'exact'],
