@@ -584,6 +584,11 @@ describe('run 13: shared products', () => {
     ['Muscleblaze Chocolate Peanut Butter | Creamy | High Protein | No Trans Fat | Energy Booster', 'MuscleBlaze Chocolate Peanut Butter - Crunchy 750 gm', 'similar'],
     ['Accu-Chek Instant | 50 Test Strips', "Accu-Chek Instant Blood Glucose Test Strips 100's", 'size'],
     // run 29
+    ["Haldiram's Namkeen - Navratan Mix, 200 g", "Haldiram's All In One Namkeen, 3 x 200 g", 'similar'],
+    ['Tata Sampann Pure Raisins Seedless, Kishmish, 200 g', 'Tata Sampann Seedless Black Raisins 200g | Naturally Sweet Kishmish', 'similar'],
+    ['Tata Sampann Pure Raisins Seedless, Kishmish, 200 g', 'Tata Sampann Premium Kishmish / Raisins, 1 x 200 g', 'exact'],
+    ['Nua Complete Comfort Sanitary Pads |Essentials Pack| Heavy Flow XL+, 30 pcs', 'Nua Complete Comfort Pads (3XL+,5XL,4L)With Disposal Covers| Zero Irritation Promise Sanitary Pad, Pack of 30', 'similar'],
+    ['Whisper Choice Ultra Sanitary Pads - XL, For Heavy Flow, 40 pcs', 'Whisper Choice ultra xl Sanitary Pad, Pack of 40', 'exact'],
     ['Gillette Mach 3, Shaving Razor For Men, 1 Handle + 2 Extra Cartridges', 'Gillette Mach 3 Shaving Blades Pack Of 6, 6 Razor Blades(s)', 'different'],
     ['Gillette Mach 3, Shaving Razor For Men, 1 Handle + 2 Extra Cartridges', 'Gillette Mach3 Razor with 2 Cartridges', 'exact'],
     ['Optimum Nutrition Gold Standard 100% Whey Protein Powder - 2 lbs, with Micronised Creatine Whey Protein, 1.032 kg, Double Rich Chocolate', 'Optimum Nutrition (On) Gold Standard 100% Whey Protein Double Rich Chocolate Flavour 907Gm Powder, 907g Oral Powder', 'similar'],

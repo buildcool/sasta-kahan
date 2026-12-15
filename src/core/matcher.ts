@@ -1003,7 +1003,7 @@ function sugarFreeClash(refText: string, title: string): string | undefined {
 }
 
 /** Grocery lines that are other products than the plain one: "Dabur Organic Honey", "Lion Dry Dates", "Society Masala Instant Tea". */
-function groceryLineClash(refText: string, title: string): string | undefined {
+function groceryLineClash(refText: string, title: string, food = false): string | undefined {
   const r = refText.toLowerCase();
   const t = title.toLowerCase();
   const brand = r.split(/\s+/)[0];
@@ -1015,6 +1015,14 @@ function groceryLineClash(refText: string, title: string): string | undefined {
   // "Drools (3kg with 300g bone)": a free treat with the food.
   if (/\b(?:dog|cat|puppy|kitten)\s+food\b/.test(r) && !TREAT.test(r) && TREAT.test(t.replace(/\bwith\b[^,)|]*/g, ''))) return 'treats';
   if (/\btea\b/.test(r) && !/\b(?:instant|premix)\b/.test(r) && /\b(?:instant\s+(?:\w+\s+)?tea|tea\s+premix)\b/.test(t)) return 'instant';
+  // "Haldiram's Namkeen - Navratan Mix": the words after the dash name the line; "All In One Namkeen" is another.
+  const dash = refText.match(/^[^-|,(]{3,60}\s[-–]\s([^,|(]+)/)?.[1]?.split(/\b(?:for|with|in|of)\b/i)[0];
+  if (food && dash) {
+    const own = tokens(dash).filter((w) => w.length >= 4 && !/\d/.test(w) && !GENERIC.has(w) && !COLORS.has(w) && !isSizeToken(w) && !FLAVOURS.has(w));
+    const tt = tokens(title);
+    const joined = tt.join('');
+    if (own.length && !own.some((w) => tt.includes(w) || joined.includes(w))) return `not ${own[0]}`;
+  }
   return undefined;
 }
 
@@ -1167,6 +1175,24 @@ function diaperClash(refText: string, title: string): string | undefined {
   const [rm, rt] = [range(refText), range(title)];
   if (rm && rt && rm !== rt) return `size ${rt}`;
   const [mine, theirs] = [diaperSizes(refText), diaperSizes(title)];
+  if (!mine.size || !theirs.size || [...theirs].some((x) => mine.has(x))) return undefined;
+  return `size ${[...theirs][0]}`;
+}
+
+/** Sanitary pads: "XL+" isn't "XL", and a mixed "(3XL+, 5XL, 4L)" pack isn't the XL+ one. */
+function padSizes(text: string): Set<string> {
+  const t = text.toLowerCase().replace(/\bextra[\s-]+large\b/g, 'xl').replace(/\b(x*l)\s*plus\b/g, '$1+');
+  const out = new Set<string>();
+  for (const m of t.matchAll(/(?<![a-z0-9])(\d?x{0,3}l)(\+?)(?![a-z0-9])/g)) {
+    const n = m[1].replace(/^2xl$/, 'xxl').replace(/^3xl$/, 'xxxl');
+    out.add(n + m[2]);
+  }
+  return out;
+}
+function padClash(refText: string, title: string): string | undefined {
+  const PAD = /\b(?:sanitary|pads?|napkins?)\b/i;
+  if (!PAD.test(refText) || !PAD.test(title) || DIAPER.test(refText)) return undefined;
+  const [mine, theirs] = [padSizes(refText), padSizes(title)];
   if (!mine.size || !theirs.size || [...theirs].some((x) => mine.has(x))) return undefined;
   return `size ${[...theirs][0]}`;
 }
@@ -1665,10 +1691,12 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   }
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
-  const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
+  const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title, ref.cats.includes('grocery') && !ref.cats.includes('beauty') && !ref.cats.includes('health')) : undefined;
   if (line && !extra.includes(line)) extra.push(line);
   const nappy = diaperClash(ref.text, title);
   if (nappy) extra.push(nappy);
+  const pad = padClash(ref.text, title);
+  if (pad) extra.push(pad);
   const meter = stripsClash(ref.text, title);
   if (meter && !extra.includes(meter)) extra.push(meter);
   // Refurbished / renewed units and combos or bundles are other offers than the product itself.
@@ -1891,7 +1919,7 @@ const CATEGORY_WORDS: { re: RegExp; cats: Category[]; weak?: true }[] = [
   { cats: ['fashion'], re: /\b(top|cap|bag|ring)\b/i, weak: true },
   {
     cats: ['grocery'],
-    re: /\b(atta|rice|basmati|dal|ghee|sugar|salt|tea|coffee|biscuits?|cookies|chocolates?|maggi|noodles|pasta|snacks?|chips|namkeen|masala|spices?|milk|butter|cheese|paneer|bread|juice|cold drink|honey|jam|ketchup|sauce|cornflakes|oats|muesli|dry fruits|almonds|cashews?|detergent|washing powder|dishwash|toilet cleaner|floor cleaner|cooking oil|sunflower oil|mustard oil|surf|tide|ariel|harpic|dettol|lizol|vim|colgate|pepsodent|aashirvaad|fortune|saffola|amul|britannia|parle|haldiram|kelloggs|nescafe|bru|tata tea|red label|horlicks|bournvita|complan|kissan|sunfeast|cadbury|lays|kurkure|india gate|daawat|mdh|everest|pringles|bingo|frooti|maaza|tang|rasna|nutella|pintola|veeba|funfoods|knorr|chings|yippee|unibic|mcvities|ferrero|kitkat|dairy milk|oreo|bikaji|epigamia|bisleri|kinley|thums up|sprite|coca cola|pepsi|red bull|paper boat|tropicana|catch|badshah|eastern|mother dairy|glucon-?d|electral|enerzal|dates)\b/i,
+    re: /\b(atta|rice|basmati|dal|ghee|sugar|salt|tea|coffee|biscuits?|cookies|chocolates?|maggi|noodles|pasta|snacks?|chips|namkeen|masala|spices?|milk|butter|cheese|paneer|bread|juice|cold drink|honey|jam|ketchup|sauce|cornflakes|oats|muesli|dry fruits|almonds|cashews?|detergent|washing powder|dishwash|toilet cleaner|floor cleaner|cooking oil|sunflower oil|mustard oil|surf|tide|ariel|harpic|dettol|lizol|vim|colgate|pepsodent|aashirvaad|fortune|saffola|amul|britannia|parle|haldiram|kelloggs|nescafe|bru|tata tea|red label|horlicks|bournvita|complan|kissan|sunfeast|cadbury|lays|kurkure|india gate|daawat|mdh|everest|pringles|bingo|frooti|maaza|tang|rasna|nutella|pintola|veeba|funfoods|knorr|chings|yippee|unibic|mcvities|ferrero|kitkat|dairy milk|oreo|bikaji|epigamia|bisleri|kinley|thums up|sprite|coca cola|pepsi|red bull|paper boat|tropicana|catch|badshah|eastern|mother dairy|glucon-?d|electral|enerzal|dates|raisins?|kishmish|walnuts?|pistachios?|anjeer|makhana)\b/i,
   },
   { cats: ['grocery', 'beauty'], re: /\b(oil)\b/i, weak: true },
   {

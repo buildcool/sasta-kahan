@@ -291,6 +291,10 @@ error found in them was fixed; they stay as regression checks.
     - A razor with its handle isn't a pack of refill blades; "Whey … with Micronised Creatine" isn't the plain whey;
       when a title gives both "2 lbs" and "1.032 kg", the metric weight counts.
     - A case "for Galaxy S25 Plus" isn't the plain S25's case; a "Router Battery Compatible with …" isn't the router.
+46. Run 31 shard 1 (`seeds-g1.txt`, BigBasket and Flipkart grocery titles searched on Flipkart from Bengaluru):
+    "Haldiram's Namkeen - Navratan Mix" isn't "All In One Namkeen" (the words after a grocery title's dash name its
+    line), plain seedless raisins aren't black raisins (raisins, walnuts, pistachios, makhana are now grocery), and
+    sanitary pad sizes count ("XL+" isn't a mixed "3XL+, 5XL" pack).
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
