@@ -15,6 +15,7 @@
 //   "raw": "fail" | "all" | "none", optional: which raw responses to keep (default fail)
 //   "productPages": false,          optional: also open the best listing's product page (offers, facts)
 //   "location": {pincode, lat, lng, area, city, state}   optional, for quick-commerce sites
+//   "browser": true                optional: a real browser for the sites the app reads in its hidden browser
 // }
 import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -22,8 +23,9 @@ import { parseHTML } from 'linkedom';
 import { chooseConfig } from '../src/core/configData.ts';
 import type { UserLocation } from '../src/core/location.ts';
 import { condenseTitle, makeReference } from '../src/core/matcher.ts';
-import { checkSiteWith, canCheck, readProductPage, siteWanted, type Net, type SiteCheck } from '../src/core/search.ts';
+import { checkSiteWith, canCheck, readProductPage, siteWanted, type Net, type PageRequest, type SiteCheck } from '../src/core/search.ts';
 import type { ScoredListing, SiteConfig } from '../src/core/types.ts';
+import { closeBrowser, readPage } from './lab-browser.ts';
 
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const jobFile = arg('job') ?? 'lab/jobs/default.json';
@@ -43,6 +45,7 @@ interface Job {
   raw?: 'fail' | 'all' | 'none';
   productPages?: boolean;
   location?: Omit<UserLocation, 'label' | 'source'>;
+  browser?: boolean;
 }
 const job = JSON.parse(readFileSync(jobFile, 'utf8')) as Job;
 const config = chooseConfig({ at: Date.now(), sites: JSON.parse(readFileSync('config/sites.json', 'utf8')), offers: JSON.parse(readFileSync('config/offers.json', 'utf8')) });
@@ -70,6 +73,16 @@ function makeNet(onBody: (url: string, status: number, body: string) => void): N
     return out;
   };
   return {
+    // The page's title, text and what it captured go with the raw bodies, to see why a page gave nothing.
+    ...(job.browser
+      ? {
+          readPage: async (req: PageRequest) => {
+            const res = await readPage(req, UA);
+            onBody(req.url, -1, JSON.stringify({ reason: res.reason, title: res.title, text: res.text, captures: res.captures.map((c) => ({ url: c.url, status: c.status, bytes: c.body.length, head: c.body.slice(0, 300) })) }));
+            return res;
+          },
+        }
+      : {}),
     cookies: async (url) => cookiesFor(url),
     fetch: async (req) => {
       const cookie = Object.entries(cookiesFor(req.url)).map(([k, v]) => `${k}=${v}`).join('; ');
@@ -134,7 +147,7 @@ async function runSite(site: SiteConfig) {
     const query = job.mode === 'product' ? condenseTitle(text) : text;
     if (!job.allSites && !siteWanted(site, ref)) continue; // the app's own choice of sites
     if (from === site.id) continue; // a seed isn't compared with the site it came from
-    const can = canCheck(site, { fetch: async () => ({ status: 0, body: '' }), cookies: async () => ({}) }, location);
+    const can = canCheck(site, { fetch: async () => ({ status: 0, body: '' }), cookies: async () => ({}), ...(job.browser ? { readPage: async () => ({ captures: [] }) } : {}) }, location);
     if (can !== 'yes') {
       st[can] = (st[can] ?? 0) + 1;
       continue;
@@ -166,7 +179,7 @@ async function runSite(site: SiteConfig) {
     }
 
     const last = bodies[bodies.length - 1];
-    const keepRaw = job.raw === 'all' || ((job.raw ?? 'fail') === 'fail' && check.status !== 'ok' && check.status !== 'blocked');
+    const keepRaw = job.raw === 'all' || ((job.raw ?? 'fail') === 'fail' && check.status !== 'ok' && (check.status !== 'blocked' || !!job.browser));
     let raw: string | undefined;
     if (keepRaw && last?.body) {
       raw = `raw/${site.id}-${i}.${last.body.trimStart().startsWith('{') || last.body.trimStart().startsWith('[') ? 'json' : 'html'}.gz`;
@@ -220,6 +233,7 @@ if (job.mode === 'probe') {
 } else {
   console.log(`lab: ${inputs.length} inputs × ${sites.length} sites (${sites.map((s) => s.id).join(', ')})`);
   await Promise.all(sites.map(runSite));
+  await closeBrowser();
 }
 
 const summary = ['| Site | ' + 'results |', '|---|---|', ...[...stats].map(([id, st]) => `| ${id} | ${Object.entries(st).map(([k, v]) => `${k}: ${v}`).join(', ')} |`)].join('\n');
