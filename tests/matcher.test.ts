@@ -341,6 +341,18 @@ describe('run 10: brands, supplies and appliances', () => {
   const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
   it.each([
     // run 19
+    ['logitech g102', 'Logitech G102 Light Sync Gaming Mouse with Customizable RGB Lighting', 'exact'],
+    ['vega trimmer', 'VEGA TurboOne Rechargeable Cord and Cordless Dry Trimmer for Beard with 40 Length Settings for Men', 'exact'],
+    ['casio g-shock', 'CASIO GM-2100BB-1ADR G-SHOCK Black Ip Dial Resin Strap Digital Watch - For Men', 'exact'],
+    ['lipton green tea', 'Lipton Honey, Lemon Green Tea Bags Box, 100 Bags', 'similar'],
+    ['titan karishma watch', 'TITAN Karishma Brass Strap Analogue Watch-NU1650YM08', 'similar'],
+    ['green soul gaming chair', 'GREEN SOUL Blade Ergonomic Gaming Chair', 'similar'],
+    ['pigeon non stick cookware set', 'Pigeon Mio Gift Set Non-Stick Coated Cookware Set, Aluminium, 8 - Piece', 'similar'],
+    ['cello water bottle 1 l', 'cello Crysta Pro 1000 Stainless Steel Leakproof Water Bottle 1000ml White & Green 1000 ml Stainless Steel', 'similar'],
+    ['decathlon cycle', 'Decathlon Btwin - Unisex Odour Control Cycle Water Bottle 750ml', 'different'],
+    ['woodland belt', 'WOODLAND Black Skating Monk - By Olive Belt Bag', 'different'],
+    ['gillette mach3 cartridges 4 pieces', 'Mach3 Gillette Manual Shaving Razor and 4 Blades (Cartridge) Combo, Men, Pack of 1', 'different'],
+    ['philips one blade', 'PHILIPS QP1924/20 OneBlade Razor for Women, Intimate Underarm, Body & Bikini', 'exact'],
     ['mochi heels', 'Mochi Embellished Thong-Strap Kitten Heels', 'exact'],
     ['baby car seat', 'BAYBEE Black Convertible Infant Car Seat for Baby with 3 Position Recline', 'exact'],
     ['alexa echo dot 5th gen', 'amazon Echo Dot (5th Gen) with Built-in Alexa Smart Wi-Fi Speaker (Ambient Sound)', 'exact'],
