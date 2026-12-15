@@ -530,6 +530,8 @@ describe('run 13: shared products', () => {
     ['Calvin Klein Jeans Blue Cotton Slim Fit Jeans', 'Calvin Klein Jeans Men Slim Fit Shirt with Logo Embroidery', 'similar'],
     ['Calvin Klein Jeans Blue Cotton Slim Fit Jeans', 'Calvin Klein Jeans Men Slim Mid Rise Light Blue Jeans', 'exact'],
     ['Saregama Carvaan Premium Hindi - Portable Music Player with 5000 Preloaded Songs', 'SAREGAMA Carvaan Hindi - Portable Music Player with 5000 Preloaded Songs, FM/BT/AUX', 'similar'],
+    ['Morphy Richards 60 Litre Oven Toaster Grill, 60 RCSS, Silver', 'Morphy Richards 60-Litre Oven Toaster Grill OTG 60RCSS LuxeChef, SILVER', 'similar'],
+    ['V Guard Neo Crystal Stabilizer', 'V-Guard Neo Crystal Voltage Stabilizer ( Black )', 'exact'],
     // run 20
     ['MUSCLEBLAZE Biozyme Performance Whey Protein Powder, 25g Protein Per Scoop Whey Protein, 2 kg, Rich Chocolate', 'Muscleblaze Biozyme Performance Whey 25G Protein | 36G Sachet | Single Pack | Rich Chocolate, 36g Powder', 'size'],
     ['NIKON Z50 II Mirrorless Camera Body with 18-140mm, Black', 'Nikon Z50II Mirrorless Camera, Body Only', 'similar'],
