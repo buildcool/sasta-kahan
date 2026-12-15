@@ -443,6 +443,9 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
     Swiggy's public restaurant pages are an empty app shell (no menu in the HTML), so Swiggy can only be read through
     the in-app hidden browser, as Instamart is; that cannot be checked from the lab. magicpin's area listing loads, its
     search does not; EatSure's home page loads.
-  - Next: a Zomato menu parser with a saved fixture and tests, then Swiggy through the hidden browser, matched by
-    restaurant name + area and dish name; ships behind a "beta" switch only after a check on real phones.
+  - Done: `src/core/food.ts` reads a Zomato restaurant page into its menu (name, area, open now, rating, every dish
+    with price, veg / non-veg and availability), with two saved pages as tests; `dishKey` lines up dish names
+    ("Wings (6 Pc)" = "Wings - 6 Pieces").
+  - Next: Swiggy's menu through the hidden browser, then restaurants matched by name + area and dishes by
+    `dishKey`; ships behind a "beta" switch only after a check on real phones.
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
