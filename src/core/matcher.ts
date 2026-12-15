@@ -43,6 +43,7 @@ export function normalize(s: string): string {
     .replace(/\b(\d{1,4})\s*['’‘`´]\s*s\b/g, '$1 nos') // "15's" is a count; "MX Master 3S", "iPhone 5s" are models
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
     .replace(/\bkitten\s+(heels?)\b/g, 'kittenheel $1') // a heel shape, not a kitten
+    .replace(/\b(?:dark|light|pale|deep)\s+(grey|gray|blue|green|pink|purple|brown|red|yellow|orange|beige|navy)\b/g, '$1') // "Dark Grey" is a grey
     .replace(/\bpc\s+jewell?ers?\b/g, 'pcjeweller') // the brand: "pc" alone is a piece count
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
@@ -340,6 +341,7 @@ const COLORS = new Set(
 export function namePart(title: string): string {
   const parts = title
     .replace(/ I /g, ' | ') // "Tomato I Rich & Smooth I No Artificial Color"
+    .replace(/^(\s*decathlon\s+[a-z]+)\s+[-–—]\s+/i, '$1 ') // "Decathlon Domyos - Home Kettlebell 4 Kg": the line, then the name
     .replace(/\b(originals?)\s*:\s*/i, '$1 ') // "TSS Originals: Hear My Meow T-Shirt": the design's name follows
     .replace(/^\s*(\d+\s+(?:years?|yrs?|months?))\s+[-–—]\s+/i, '$1 ') // "2 Year - resQ Care Plan": the plan's length, then its name
     .replace(/^\s*([A-Za-z][\w&'.]*)\s*\|\s*/, '$1 ') // "Durex | Air Ultra Thin | Box": the brand, then the name
@@ -633,7 +635,7 @@ const MALE = /\b(?:men|man|mens|male|gents|boys?)\b/;
 const FEMALE = /\b(?:women|woman|womens|female|ladies|girls?)\b/;
 /** "Skechers Women Go Walk 6" isn't the men's shoe: a listing only for the other sex is another product. */
 // Clothes: a slim fit isn't the straight or regular fit of the same jeans.
-const FIT = /\b(slim|skinny|super\s+skinny|straight|regular|relaxed|tapered|loose|bootcut|boot\s+cut|oversized|baggy|wide\s+leg|carrot|comfort|athletic)(?:[\s-]+fit|\s+(?=jeans|trousers?|track\s*pants?|trackpants|joggers|chinos|shirts?|t-?shirts?)|\s+(?=(?:men|women|mens|womens|boys|girls)\s+(?:[a-z]+\s+)?(?:jeans|trousers?|chinos)\b))/gi; // "Regular Men Blue Jeans"
+const FIT = /\b(slim|skinny|super\s+skinny|straight|regular|relaxed|tapered|loose|bootcut|boot\s+cut|oversized|baggy|wide\s+leg|carrot|comfort|athletic)(?:[\s-]+fit|\s+(?=jeans|trousers?|track\s*pants?|trackpants|joggers|chinos|shirts?|t-?shirts?)|\s+(?=(?:men|women|mens|womens|boys|girls)\s+(?:[a-z]+\s+){0,3}(?:jeans|trousers?|chinos)\b))/gi; // "Regular Men Blue Jeans"
 function fits(text: string): string[] {
   return [...text.matchAll(FIT)].map((m) => m[1].toLowerCase().replace(/\s+/g, ' '));
 }

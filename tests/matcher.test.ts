@@ -494,6 +494,9 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 20
+    ['Decathlon Domyos - Home Kettlebell 4 Kg - Grey', 'Decathlon Domyos - Unisex Modularity Gym Resistant Bands', 'different'],
+    ['Jack & Jones Light Blue Cotton Slim Fit Jeans', 'JACK & JONES Regular Men Dark Blue Jeans', 'similar'],
+    ["Levi's Men's 511 Dark-Blue Slim Fit Mid Rise Jeans", "Levi's Men's 511 Dark-Blue Slim Fit Mid Rise Jeans", 'exact'],
     ['SleepyCat Orthopaedic Memory Foam Pillow for Better Shoulder and Neck Support, 1 Piece (Standard Size, 25x16 inches, White, Bamboo Fabric)', 'SleepyCat Memory Foam Orthopaedic Pillow Pack of 2 Solid Bamboo Fabric Standard Size (25x16 inches), White and Grey', 'size'],
     ['Butterfly Pestle 750W Mixer Grinder ( 4 Jars,Ink Blue )', 'Butterfly Pestle 750 W Mixer Grinder, Pestle 3 Jar 750WT | 3 Jars | Multicolor', 'similar'],
     ['WD My Passport 1 TB External Solid State Drive (SSD), Silver, Black', 'WD My Passport 1 TB Portable External Hard Drive (Black) (WDBYVG0010BBK-WESN)', 'similar'],
