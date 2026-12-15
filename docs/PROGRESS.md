@@ -42,6 +42,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (run 18 review) | 726 (+ 575 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 19 review) | 726 (+ 583 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 20 review) | 726 (+ 616 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-15 (run 21 review) | 726 (+ 635 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -182,6 +183,19 @@ error found in them was fixed; they stay as regression checks.
     Wolverine For PS5" vs "PlayStation Plus", diaper pants vs baby bedding). It steps aside when a model code or
     any other name word matches, so another TRESemmé conditioner or Volini gel stays a "similar" alternative
     (a looser version, "most name words missing", removed correct earbuds and track pants matches).
+33. Run 21 (`grocery-3.txt`, 208 grocery and household searches from Saket, New Delhi): BigBasket 95 same item,
+    43 other size, 39 similar, 28 not stocked; Flipkart Minutes 71 / 34 / 54 / 46; Flipkart 57 / 35 / 41 / 74.
+    Blinkit, JioMart and DMart blocked every search from the US runners again (phone-only checks).
+    Fixed: "Tata Sampann Organic … Toor Dal" is another line than the plain dal (the organic rule only looked right
+    after the brand's first word; now two-word brands of staples too, not "Bella Vita Organic"), "200 g, 10 Units"
+    is ten slices in one 200 g pack (it read as ten packs), listings that leave out the maker ("Bournvita …" for
+    "cadbury bournvita", KitKat or Maggi without "Nestlé"), eggless mayonnaise is the veg one, "FUNFOODS by
+    Dr. Oetker", "Celebrations 60g & 5 Star … 40gx2" is a combo. Words that only describe the plain product:
+    "Gram Flour" / "Chana Dal Fine Besan" for besan, "Kali Mirch" beside black pepper, "Processed" cheese
+    slices, "Danedar" ghee, "Kachi Ghani" mustard oil, "High Fibre" digestives, "India's" Magic Masala, Colin
+    "Glass and Surface", Salt Lite "15% Low Sodium", "Power Breakfast", Pears "Glycerin", Gits "Dessert Mix".
+    Left as they are: a search without a flavour takes any flavour (Glucon-D orange, Tulsi Lemon & Ginger);
+    "Classic" stays a variant word (Mother Dairy Classic Dahi shows as "similar").
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -308,9 +322,8 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 18 (`seeds-5.txt`, 382 shared fashion and beauty titles) reviewed: Done 30.
 - [x] Run 19 (`typed-6.txt`, 200 everyday searches) reviewed: Done 31.
 - [x] Run 20 (`seeds-6.txt`, 322 shared home, kitchen, electronics, sports, baby and nutrition titles) reviewed: Done 32.
-- [ ] Run 21: `grocery-3.txt` (208 grocery and household searches from Saket, New Delhi, on BigBasket, Flipkart Minutes,
-      Flipkart, JioMart, Blinkit, DMart, Amazon Now; run 49446772845): review when done.
+- [x] Run 21 (`grocery-3.txt`, 208 grocery searches from New Delhi) reviewed: Done 33.
 - [ ] Run 22: `seeds-7.txt` (380 titles of every kind from run 20's listings on Flipkart, Croma, Reliance, Tata CLiQ,
-      Ajio, Nykaa, Poorvika, Netmeds, PharmEasy), started after run 21: review when done.
+      Ajio, Nykaa, Poorvika, Netmeds, PharmEasy; run 49459369770): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
