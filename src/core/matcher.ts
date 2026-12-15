@@ -29,7 +29,7 @@ function canonicalUnit(u: string): string {
   return u;
 }
 
-const DIAPER = /\b(?:diapers?|nappy|nappies|pampers|huggies|mamypoko|baby pants)\b/i;
+const DIAPER = /\b(?:diapers?|nappy|nappies|pampers|huggies|mamypoko|baby pants|period (?:panties|pants|underwear))\b/i;
 // Brands that only make baby products: "Baby", "Infant Formula" in their titles add nothing.
 const BABY_ONLY = /\b(?:cerelac|lactogen|nan pro|similac|dexolac|farex|nestogen|avent|lal tail|pampers|huggies|mamypoko|feeding bottles?|diapers?)\b/i;
 
@@ -845,7 +845,7 @@ function kitClash(refText: string, title: string): string | undefined {
   return 'single item';
 }
 // Kinds the words around the name decide: an ink's colour, a fan's kind, a mouthwash's flavour.
-function partKindClash(refText: string, title: string): string | undefined {
+function partKindClash(refText: string, title: string, product = true): string | undefined {
   const r = refText.toLowerCase();
   const t = title.toLowerCase();
   const pick = (x: string, re: RegExp) => [...new Set([...x.matchAll(re)].map((m) => m[1].replace(/[\s-]+/g, '')))]; // "cool mint" = "Coolmint"
@@ -861,6 +861,12 @@ function partKindClash(refText: string, title: string): string | undefined {
   if (/\bmouth\s*wash\b/.test(r)) { const c = differ(/\b(cool\s*mint|original|fresh\s*burst|total\s*care|gum\s*care|naturals?|zero|fresh\s*citrus|tartar)\b/g); if (c) return c; }
   // A watch on a leather strap isn't the steel-bracelet one ("Titan Workwear … Leather Strap").
   if (/\bwatch\b/.test(r) && !/\bsmart\s*watch\b|\bsmartwatch\b/.test(r)) { const c = differ(/\b(leather|stainless\s+steel|steel|metal|silicone|rubber|mesh|ceramic|fabric|nylon|resin)\s+(?:strap|band|bracelet|belt)\b/g); if (c && !(/steel/.test(c) && pick(r, /\b(stainless\s+steel|steel|metal)\s+(?:strap|band|bracelet|belt)\b/g).length)) return `${c} strap`; }
+  // A refill isn't the bottle it fills ("Almond Supple Skin Oil Refill"); ink, razors and vaporisers have their own rules.
+  if (!/\b(?:ink|toner|cartridges?|razors?|blades?|pens?|vapou?ri[sz]er|machine|mosquito|lighter|stapler)\b/.test(r) && /\b(?:oil|wash|shampoo|conditioner|lotion|cream|soap|handwash|cleaner|detergent|liquid|gel|serum|perfume|deo\w*|fragrance|freshener|spray)\b/.test(r)) {
+    const refill = (x: string) => /\brefills?\b|\bpouch\b/.test(x);
+    if (/\brefills?\b/.test(r) && !refill(t)) return 'not refill';
+    if (product && /\brefills?\b/.test(t) && !refill(r)) return 'refill'; // a plain search ("savlon handwash") takes either
+  }
   // Peanut butter: "Creamy" isn't "Crunchy".
   if (/\b(?:peanut|almond|nut)\s+butter\b/.test(r)) { const c = differ(/\b(creamy|crunchy|smooth|chunky|extra\s+crunchy)\b/g); if (c && !(c === 'smooth' && pick(r, /\b(creamy)\b/g).length) && !(c === 'creamy' && pick(r, /\b(smooth)\b/g).length)) return c; }
   return undefined;
@@ -1133,6 +1139,13 @@ function stripsClash(refText: string, title: string): string | undefined {
 
 function diaperClash(refText: string, title: string): string | undefined {
   if (!DIAPER.test(refText) && !DIAPER.test(title)) return undefined;
+  // "Period Panties (L - XL)" isn't the "(XL-XXL)" pack, though both say XL.
+  const range = (x: string) => {
+    const m = x.toLowerCase().match(/\b(xs|s|m|l|xl|xxl|2xl|xxxl|3xl)\s*[-\/]\s*(xs|s|m|l|xl|xxl|2xl|xxxl|3xl)\b/);
+    return m ? `${DIAPER_SIZE[m[1]]}-${DIAPER_SIZE[m[2]]}` : undefined;
+  };
+  const [rm, rt] = [range(refText), range(title)];
+  if (rm && rt && rm !== rt) return `size ${rt}`;
   const [mine, theirs] = [diaperSizes(refText), diaperSizes(title)];
   if (!mine.size || !theirs.size || [...theirs].some((x) => mine.has(x))) return undefined;
   return `size ${[...theirs][0]}`;
@@ -1572,7 +1585,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (clash && !extra.includes(clash)) extra.push(clash);
   const suffix = ref.cats.includes('electronics') ? letterSuffix(ref.text, refP, titleNorm) ?? hyphenLetter(ref.text, refP, title) : undefined;
   if (suffix && !extra.includes(suffix)) extra.push(suffix);
-  const flavour = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') && (ref.cats.includes('grocery') || ref.cats.includes('health') || /\bflavou?r/i.test(title) || PET_FOOD.test(ref.text)) ? otherFlavour(ref.text, title, ref.mode === 'product') : undefined;
+  const flavour = (!ref.cats.includes('electronics') || ref.cats.includes('health')) && !ref.cats.includes('fashion') && (ref.cats.includes('grocery') || ref.cats.includes('health') || /\bflavou?r/i.test(title) || PET_FOOD.test(ref.text)) ? otherFlavour(ref.text, title, ref.mode === 'product') : undefined;
   if (flavour && !extra.includes(flavour)) extra.push(flavour);
   const seg = BABY_ONLY.test(ref.text) || (ref.cats.includes('grocery') && !ref.cats.includes('electronics')) ? segmentExtra(refP, title) : undefined;
   if (seg && !extra.includes(seg)) extra.push(seg);
@@ -1618,7 +1631,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), resClash(ref.text, title), nonClash(ref.text, title), partKindClash(ref.text, title), kitClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), resClash(ref.text, title), nonClash(ref.text, title), partKindClash(ref.text, title, ref.mode === 'product'), kitClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   // "FS-RAW318HIDO" for "RAW318HIDO": the same part number with the maker's prefix.
   extra.splice(0, extra.length, ...extra.filter((w) => !refP.list.some((r) => isPartNumber(r) && r !== w && w.endsWith(r) && /^[a-z]{1,3}$/.test(w.slice(0, -r.length)))));
   // "HP GT52 for GT5810/GT5820 … Cyan Ink Bottle": the printers an ink fits, not another ink.

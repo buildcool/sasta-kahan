@@ -575,6 +575,10 @@ describe('run 13: shared products', () => {
     ['VIP Fiesta Strolly55 360JBK Polypropylene Trolley Bag (4 Wheels, FIESIS55JBK, Black)', 'VIP ZORRO STROLLY 55 360° JBK Cabin Suitcase 4 Wheels - 22 inch', 'similar'],
     ['Titan Workwear Watch with Black Dial & Leather Strap', 'Titan Workwear With Date Silver Dial Silver Stainless Steel Strap Analog Watch  - For Women', 'similar'],
     ["Dabur Shilajit Double Gold Capsules 10's", 'Dabur Shilajit Gold | Premium Vitality | Ayurvedic Supplement for Men | 10 Capsules', 'similar'],
+    ['PentaSure HP - High Protein for Lean Muscle Building - Whey Protein Whey Protein, 400 g, Chocolate', 'PentaSure Hp with Whey, Milk & Soy Protein, Flavour Powder Banana Vanilla - 400 gm', 'similar'],
+    ["Sirona Disposable Period Panties (L - XL) 5's", 'Sirona Disposable Period Panties (XL-XXL) | 360° Leakproof & Rash-Free Protection for Heavy Flow, 5 pcs', 'similar'],
+    ["L'Occitane Almond Supple Skin Oil Refill", "L'Occitane Almond Supple Skin Oil, 100 ml", 'similar'],
+    ["L'Occitane Almond Supple Skin Oil Refill", "L'Occitane Almond Supple Skin Oil Refill, 100ml", 'exact'],
     ['hk vitals Glutathione Effervescent, Orange | L-Glutathione with Vitamin C, E, 15 Tablets', 'Hk Vitals Glutathione (Watermelon | 15 Effervescent Tablets) | L-Glutathione Tablets, 15 Effervescent Tablet(s)', 'similar'],
     ['JBL Partybox Encore Essential 100W Bluetooth Speaker ( Black )', 'JBL Partybox Encore Essential 2,AI Sound Boost, 15Hrs Playtime,Guitar & Mic Inputs 100 W Bluetooth Home Audio Speaker, Black', 'similar'],
     // run 22
