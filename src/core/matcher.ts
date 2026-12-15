@@ -68,7 +68,7 @@ export function normalize(s: string): string {
     .replace(/\bzeb[\s-]+(?=[a-z])/g, '').replace(/\barmor\b/g, 'armour') // Zebronics' "Zeb-Sound Feast" is the "Sound Feast"; US spelling
     .replace(/\b([a-z]{2,4})\.(?=[a-z]{1,4}\d{3})/g, '$1 ').replace(/(\d[a-z]{0,5})\.([a-z]{2,8})\b/g, '$1 $2') // "RAS.Y518PCAISL", "ASNQ18KNXE1.AMLG"
     .replace(/\b(calvin\s+klein|pepe)\s+jeans\b/, '$1 brandjeans') // the brand's "Jeans" isn't the jeans
-    .replace(/\bfiretv\b/g, 'fire tv') // Croma's "Firetv Stick"
+    .replace(/\bfiretv\b/g, 'fire tv').replace(/\bsliver\b/g, 'silver') // Croma's "Firetv Stick"
     .replace(/\bcarvaan\s+(premium|mini|go)\b/g, 'carvaan carvaan$1') // Saregama's models
     .replace(/\bsignature\s+sound\b/g, 'sound') // boAt's "Signature Sound" is a tagline, not an edition
     .replace(/\bglass\s+and\s+surface\b/g, 'glass') // Colin "Glass and Surface Cleaner"
@@ -207,6 +207,11 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
   const counts = [...t.matchAll(/\b(\d{1,4})\s*(?:wipes|pads|napkins|pcs|pieces|diapers)\b/g)].map((m) => parseInt(m[1], 10));
   const packOf = t.match(/\bpack of (\d{1,2})\b/);
   if (packOf && counts.some((c) => counts.includes(c * parseInt(packOf[1], 10)) && c > 1)) pack = Math.max(...counts);
+  // "72 Pcs/Pack - Pack Of 3", "15N (Pack Of 2), 30 Tablets": three packs of 72.
+  else if (packOf && packM && !packM[1] && !packs && pack >= 10) {
+    const n = parseInt(packOf[1], 10);
+    if (n >= 2 && n <= 12 && pack !== n) pack *= n;
+  }
   // "72 Wipes (Buy 3 Get 1 Free)": four packs of 72; "7 x 125 g (Buy 5 Get 2)" already counts them.
   const deal = t.match(/\bbuy\s*(\d{1,2}|one)\s*get\s*(\d{1,2}|one)\b/);
   if (deal) {
@@ -1072,7 +1077,7 @@ function hyphenLetter(refText: string, refP: Prepared, title: string): string | 
 
 // Flavours: a search that names one ("pringles original", "lays classic salted") wants that one.
 const FLAVOURS = new Set(
-  'original classic plain salted pizza barbeque barbecue bbq cheese cheddar sour cream onion masala peri chilli chili tomato pepper mint chocolate vanilla strawberry mango orange lemon lime butterscotch caramel elaichi kesar pista badam almond almonds hazelnut cola guava litchi lychee pineapple grape banana jalapeno tangy spicy honey ginger garlic jeera pudina nimbu regular unflavoured unflavored'.split(' '),
+  'original classic plain salted pizza barbeque barbecue bbq cheese cheddar sour cream onion masala peri chilli chili tomato pepper mint chocolate vanilla strawberry mango orange lemon lime butterscotch caramel elaichi kesar pista badam almond almonds hazelnut cola guava litchi lychee pineapple grape banana jalapeno tangy spicy honey ginger garlic jeera pudina nimbu regular unflavoured unflavored watermelon blueberry raspberry peach cranberry kiwi blackcurrant'.split(' '),
 );
 // Pet food: the meat or fish is the variant ("Whiskas Ocean Fish" isn't the Tuna one).
 const PET_FOOD = /\b(?:cat|dog|pet|kitten|puppy)\s+food\b/i;

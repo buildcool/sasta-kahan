@@ -18,6 +18,8 @@ describe('extractQuantity', () => {
     ['LIFEBUOY Lemon Fresh Soap 125 g (Buy 5 Get 2), 7 x 125 g', { value: 125, unit: 'g', pack: 7 }],
     ['Dove Soap 100 g Buy 1 Get 1', { value: 100, unit: 'g', pack: 2 }],
     ['himalaya gentle baby wipes 72', { value: 1, unit: 'pcs', pack: 72 }],
+    ['Mother Sparsh 99% Pure Water (Unscented) Baby Wipes I 72 Pcs/Pack - Pack Of 3, 3 Wipes(s)', { value: 1, unit: 'pcs', pack: 216 }],
+    ['Hk Vitals Glutathione | L-Glutathione Effervescent Tablet | Orange | 15N (Pack Of 2), 30 Effervescent Tablet(s)', { value: 1, unit: 'pcs', pack: 30 }],
   ])('%s', (title, q) => expect(extractQuantity(title)).toEqual(q));
 
   it('returns undefined when there is no size', () => {
@@ -559,6 +561,8 @@ describe('run 13: shared products', () => {
     ['LISTERINE Mouthwash - Coolmint, 500 ml', 'Listerine Original Mouthwash, 500ml', 'similar'],
     ['LISTERINE Mouthwash - Coolmint, 500 ml', 'Listerine Coolmint Mouthwash 500 ml', 'exact'],
     ['Crompton High Speed Torpedo 400 mm Table Fan ( Black )', 'Crompton ?Torpedo | High Speed | Economy with 2 Year Warranty Ultra High Speed 400 mm Pedestal Fan, 1 Star | Black | Pack of 1', 'similar'],
+    ['Mother Sparsh 99 % Pure Water Unscented Baby Wipes 72 Pcs', 'Mother Sparsh 99% Pure Water (Unscented) Baby Wipes I 72 Pcs/Pack - Pack Of 3, 3 Wipes(s)', 'size'],
+    ['hk vitals Glutathione Effervescent, Orange | L-Glutathione with Vitamin C, E, 15 Tablets', 'Hk Vitals Glutathione (Watermelon | 15 Effervescent Tablets) | L-Glutathione Tablets, 15 Effervescent Tablet(s)', 'similar'],
     ['JBL Partybox Encore Essential 100W Bluetooth Speaker ( Black )', 'JBL Partybox Encore Essential 2,AI Sound Boost, 15Hrs Playtime,Guitar & Mic Inputs 100 W Bluetooth Home Audio Speaker, Black', 'similar'],
     // run 22
     ['DELL Dell KB216, MS116 Combo Set Combo Set, Black', 'DELL KB216 Wired Keyboard with Multimedia Keys (Spill Resistant, Black)', 'similar'],
