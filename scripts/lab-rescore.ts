@@ -10,7 +10,7 @@ const all = process.argv.includes('--all');
 const productArg = process.argv.includes('--product');
 const rows = readdirSync(dir)
   .filter((d) => existsSync(`${dir}/${d}/results.jsonl`))
-  .flatMap((d) => readFileSync(`${dir}/${d}/results.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l)))
+  .flatMap((d) => readFileSync(`${dir}/${d}/results.jsonl`, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)))
   .filter((r) => r.listings?.length && (!siteArg || r.site === siteArg))
   .sort((a, b) => a.i - b.i || a.site.localeCompare(b.site));
 let changed = 0;
