@@ -425,7 +425,7 @@ const FOR_RE = /\b(?:for|compatible with|compatible for|compatible|suitable for|
 const ACCESSORY_RE =
   /\b(case|cases|cover|covers|protector|tempered|guard|charger|chargers|adapter|adaptor|cable|cables|cord|strap|straps|band|bands|holder|mount|stand|stylus|replacement|spare|bumper|skin|skins|film|sleeve|replaceable|liner|liners|bag|dock|docks|dok|hub|gasket|cartridges?|refills?|nozzle|filter|remote|controller|charms?|jibbitz|carrier|pouch|blade|blades|ink|toner|bottle|brush|brushes|sponge|sponges|jar|jars|valve|valves|whistle|whistles|nipple|nipples|teats?)\b/g;
 // "Aluminium Case" (Apple Watch), "Charging Case" (earbuds), "without charger" are part of the product.
-const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water|single|dual|tri|full|half|short|long|heel|ankle|adjustable)\s$/; // "Full Sleeve"
+const NOT_ACCESSORY_BEFORE = /\b(aluminium|aluminum|steel|titanium|ceramic|charging|wireless|magsafe|metal|without|no|excluding|excl|sport|with|ink tank|water|single|dual|tri|full|half|short|long|heel|ankle|adjustable|braided)\s$/; // "Full Sleeve"
 
 function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: string): boolean {
   const refNorm = normalize(ref.text);
@@ -496,6 +496,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     // A bag search: "Trolley Bag", "Satchel Bag with Detachable Sling Strap" are the bag itself.
     if (/^(?:bags?|straps?|pouch|sleeve|cases?)$/.test(m[0]) && /\b(?:bags?|handbags?|backpacks?|suitcases?|trolley|luggage|wallets?|sling|tote|satchel|duffel)\b/.test(refNorm)) continue;
     if (/^cables?$/.test(m[0]) && /^cables?\s+broadband\b/.test(main.slice(m.index))) continue; // a router's connection type
+    if (m[0] === 'gasket' && /^gasket\s+(?:mount(?:ed)?\s+)?(?:mechanical|keyboard)\b/.test(main.slice(m.index))) continue; // "Gasket Mechanical Keyboard"
     if (/^cases?$/.test(m[0]) && /^case\s+of\s+(?:\d+|colou?rs)\b/.test(main.slice(m.index))) continue; // "10-Pack Case of Colors" is how it's sold
     return true;
   }

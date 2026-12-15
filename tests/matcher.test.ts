@@ -341,6 +341,8 @@ describe('run 10: brands, supplies and appliances', () => {
   const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
   it.each([
     // run 19
+    ['cosmic byte keyboard', 'Cosmic Byte CB-GK-43 Phantom TKL RGB Gasket Mechanical Keyboard Black', 'similar'],
+    ['boat type c cable', 'Boat A320 Braided Skin USB to Type C 150cm Data Cable ( Black )', 'similar'],
     ['logitech g102', 'Logitech G102 Light Sync Gaming Mouse with Customizable RGB Lighting', 'exact'],
     ['vega trimmer', 'VEGA TurboOne Rechargeable Cord and Cordless Dry Trimmer for Beard with 40 Length Settings for Men', 'exact'],
     ['casio g-shock', 'CASIO GM-2100BB-1ADR G-SHOCK Black Ip Dial Resin Strap Digital Watch - For Men', 'exact'],
