@@ -434,6 +434,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 29: `seeds-9.txt` (335 product titles from run 26's listings; run 49517103976): reviewed (Done 43, 45, 47).
 - [ ] Run 31: `seeds-g1.txt` (260 grocery titles from run 27, product mode, Koramangala; run 49528345738): shards 1 and 3 reviewed (Done 46, 48); 0 and 2 to review.
 - [ ] Run 34: `seeds-10.txt` (361 product titles from run 29's listings; run 49539511874): running.
+- [ ] Run 38: `codes-3.txt` (220 brand + model-code searches from listings of runs 26–31; run 49543531048): running.
 - [ ] Run 35: Zepto, Instamart and Blinkit read in a real browser from Koramangala (60 grocery searches; run
   49540268801). The lab now has a browser (`scripts/lab-browser.ts`, Playwright with the runner's Chrome) that does
   what the app's hidden WebView does, so these three sites can be checked for the first time.
@@ -462,5 +463,6 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
     ("Wings (6 Pc)" = "Wings - 6 Pieces").
   - Done: Swiggy's menu through the hidden browser (`parseSwiggyMenu`, run 37).
   - Next: find the same restaurant on both apps (name + area), match dishes by `dishKey`, and a "Food (beta)"
-    screen; ships only after a check on real phones.
+    screen; ships only after a check on real phones. Swiggy's home list (run 37) only names a few chains, so
+    finding a restaurant needs each app's own search page read in the browser.
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
