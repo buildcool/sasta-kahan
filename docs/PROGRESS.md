@@ -311,6 +311,6 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [ ] Run 21: `grocery-3.txt` (208 grocery and household searches from Saket, New Delhi, on BigBasket, Flipkart Minutes,
       Flipkart, JioMart, Blinkit, DMart, Amazon Now; run 49446772845): review when done.
 - [ ] Run 22: `seeds-7.txt` (380 titles of every kind from run 20's listings on Flipkart, Croma, Reliance, Tata CLiQ,
-      Ajio, Nykaa, Poorvika, Netmeds, PharmEasy), ready as `lab/jobs/seeds-7.json`: start after run 21.
+      Ajio, Nykaa, Poorvika, Netmeds, PharmEasy), started after run 21: review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
