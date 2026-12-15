@@ -524,6 +524,12 @@ describe('run 13: shared products', () => {
   };
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
+    // run 22
+    ['Apple Watch SE 3 GPS+Cellular with Navy Blue Sport Band - S/M (40mm Retina LTPO OLED Display, Midnight Aluminium Case)', 'Apple Watch SE 3 GPS+Cellular 44mm Aluminium Case with Navy Blue Sport Band - M/L, Navy Blue Strap, Medium/Large', 'similar'],
+    ['Apple Watch SE 3 GPS+Cellular with Navy Blue Sport Band - S/M (40mm Retina LTPO OLED Display, Midnight Aluminium Case)', 'Apple Watch SE 3 2026 GPS + Cellular Aluminium Case with Navy Blue Sport Band S/M ( Midnight, 40 mm )', 'exact'],
+    ['Calvin Klein Jeans Blue Cotton Slim Fit Jeans', 'Calvin Klein Jeans Men Slim Fit Shirt with Logo Embroidery', 'similar'],
+    ['Calvin Klein Jeans Blue Cotton Slim Fit Jeans', 'Calvin Klein Jeans Men Slim Mid Rise Light Blue Jeans', 'exact'],
+    ['Saregama Carvaan Premium Hindi - Portable Music Player with 5000 Preloaded Songs', 'SAREGAMA Carvaan Hindi - Portable Music Player with 5000 Preloaded Songs, FM/BT/AUX', 'similar'],
     // run 20
     ['MUSCLEBLAZE Biozyme Performance Whey Protein Powder, 25g Protein Per Scoop Whey Protein, 2 kg, Rich Chocolate', 'Muscleblaze Biozyme Performance Whey 25G Protein | 36G Sachet | Single Pack | Rich Chocolate, 36g Powder', 'size'],
     ['NIKON Z50 II Mirrorless Camera Body with 18-140mm, Black', 'Nikon Z50II Mirrorless Camera, Body Only', 'similar'],

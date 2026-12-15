@@ -64,6 +64,8 @@ export function normalize(s: string): string {
     .replace(/\b(?:eon\s*|e)(marvel|impress|vibe|regalis|inspire|valor)\b/g, '$1') // Godrej's "RD EMARVEL 207B", "EONREGALIS": the Marvel, Regalis lines
     .replace(/\bzeb[\s-]+(?=[a-z])/g, '').replace(/\barmor\b/g, 'armour') // Zebronics' "Zeb-Sound Feast" is the "Sound Feast"; US spelling
     .replace(/\b([a-z]{2,4})\.(?=[a-z]{1,4}\d{3})/g, '$1 ').replace(/(\d[a-z]{0,5})\.([a-z]{2,5})\b/g, '$1 $2') // "RAS.Y518PCAISL", "ASNQ18KNXE1.AMLG"
+    .replace(/\b(calvin\s+klein|pepe)\s+jeans\b/, '$1 brandjeans') // the brand's "Jeans" isn't the jeans
+    .replace(/\bcarvaan\s+(premium|mini|go)\b/g, 'carvaan carvaan$1') // Saregama's models
     .replace(/\bsignature\s+sound\b/g, 'sound') // boAt's "Signature Sound" is a tagline, not an edition
     .replace(/\bglass\s+and\s+surface\b/g, 'glass') // Colin "Glass and Surface Cleaner"
     .replace(/\bchana\s+dal\s+(?:fine\s+)?besan\b/g, 'besan') // besan is chana dal flour
@@ -853,6 +855,15 @@ function bodyClash(refText: string, title: string): string | undefined {
   return undefined;
 }
 
+/** A watch's case size: the 40 mm Apple Watch isn't the 44 mm one. */
+function caseClash(refText: string, title: string): string | undefined {
+  const W = /\b(?:watch|smartwatch|watch\d)\b/i;
+  if (!W.test(refText) || !W.test(title)) return undefined;
+  const mm = (x: string) => new Set([...x.matchAll(/\b(3[89]|4\d|5[0-2])\s*mm\b/gi)].map((m) => m[1]));
+  const [r, t] = [mm(refText), mm(title)];
+  return r.size && t.size && ![...r].some((v) => t.has(v)) ? 'mm' : undefined;
+}
+
 /** "Non Padded Bra" isn't the "Padded Bra": a "non-" word against the plain word. */
 // Makeup: a shade number is another shade ("Tea Rose 10" / "Bloodmoon 20", "Lazy Sunday 150" / "Nude 635").
 const MAKEUP = /\b(?:lipsticks?|lip\s*(?:liners?|gloss|tint|crayon|stain)|lips|foundation|concealer|kajal|kohl|eye\s*liner|nail\s+(?:polish|paint|enamel|lacquer)|blush)\b/i;
@@ -1540,7 +1551,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
