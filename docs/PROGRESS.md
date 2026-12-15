@@ -41,7 +41,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (run 17 review) | 726 (+ 546 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (run 18 review) | 726 (+ 575 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 19 review) | 726 (+ 583 unit tests) | 100 % | 99.6 % | 100 % |
-| 2026-12-15 (run 20 review) | 726 (+ 613 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-15 (run 20 review) | 726 (+ 616 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -178,8 +178,10 @@ error found in them was fixed; they stay as regression checks.
     "R for Rabbit" is one brand (its name was cut at "for"), 3-jar vs 2-jar mixers, SSD vs hard disk, pack sizes like
     "25x16", Decathlon's "Domyos - Home Kettlebell" names, dark/light colour words, "kitten heels", "for baby"
     products, Alexa devices, watch straps and razor blades no longer taken for accessories.
-    Tried and dropped: capping results where most of the name's distinct words are missing (it removed correct
-    earbuds and track pants matches), so a game's name missing next to its console stays a low "similar".
+    A shared product with nothing but its brand in common with a listing is no longer "similar" ("Marvel's
+    Wolverine For PS5" vs "PlayStation Plus", diaper pants vs baby bedding). It steps aside when a model code or
+    any other name word matches, so another TRESemmé conditioner or Volini gel stays a "similar" alternative
+    (a looser version, "most name words missing", removed correct earbuds and track pants matches).
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.

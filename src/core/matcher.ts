@@ -1578,6 +1578,14 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     const models = tokens(forDev[1]).filter((t) => /\d/.test(t) && !isSizeToken(t) && !/^\d+g$/.test(t) && !/^(?:5g|4g)$/.test(t));
     if (models.length && !models.some((t) => hitIn(t, tp) || tp.joins.has(t))) s = Math.min(s, 0.5);
   }
+  // "Marvel's Wolverine" against "PlayStation Plus", "Feather Diaper Pants" against "Baby Bedding": only the brand in common.
+  if (need) {
+    const rest = refName.slice(1).filter((t) => (t.length > 2 || /\d/.test(t)) && !COLORS.has(t) && !/^(?:men|mens|women|womens|baby|babies|kids|boys|girls|unisex|adults?|infants?|new|pack|set|combo)$/.test(t));
+    const distinct = rest.filter((t) => !GENERIC.has(t) && !/\d/.test(t));
+    const near = (t: string) => hitIn(t, tp) || tp.joins.has(t) || tp.list.some((w) => w.length > 3 && (w.startsWith(t) || t.startsWith(w) || w.includes(t)));
+    const shared = rt.slice(1).some((t) => t.length >= 3 && !COLORS.has(t) && !/\d/.test(t) && !/^(?:baby|babies|kids|boys|girls|mens|womens|unisex|adults?|infants?|free|pack|combo)$/.test(t) && tp.set.has(t));
+    if (distinct.length >= 2 && !rest.some(near) && !shared) s = Math.min(s, 0.54);
+  }
   // "Diaper Bag" for the diapers.
   if (/\b(?:diapers?|nappies|pants)\b/i.test(ref.text) && !/\bbags?\b/i.test(ref.text) && /\bdiaper\s+(?:bags?|backpacks?|caddy|changing)\b/i.test(title.split(/[,(|\[]/)[0])) s = Math.min(s, 0.5);
   if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
