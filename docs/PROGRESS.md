@@ -50,6 +50,7 @@ so a new work session can pick up from here.
 | 2026-12-15 (run 25 model codes) | 726 (+ 689 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 26 shards 1–3) | 726 (+ 699 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (runs 27–28 grocery, Mumbai) | 726 (+ 704 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-15 (run 26 all shards) | 726 (+ 707 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -268,6 +269,8 @@ error found in them was fixed; they stay as regression checks.
 41. Run 28 (Flipkart Minutes from five places): Andheri and Bandra answer, Pune is refused at the location check,
     Powai passes the check but every search is sent to the Minutes home page. The app read that as "not sold here"
     for every product; now it says "doesn't deliver here" (`noDeliveryMarkers`, config version 7).
+42. Run 26 shard 0 (Croma, Netmeds, Mamaearth; Amazon mostly blocked): a 7-item grooming kit is not one body spray
+    from it, and Creamy peanut butter is not Crunchy (Flipkart, Netmeds and Nykaa now all show the Creamy jar).
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -400,7 +403,8 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 23: `codes-1.txt` (240 model-number searches; run 49475511460): reviewed (Done 36).
 - [x] Run 24: `typed-7.txt` (166 everyday searches; run 49484921025): reviewed (Done 37).
 - [x] Run 25: `codes-2.txt` (210 brand + model-code searches; run 49490089523): reviewed (Done 38).
-- [ ] Run 26: `seeds-8.txt` (335 product titles from run 24's listings, searched on the other sites; run 49495426839): shards 1–3 reviewed (Done 39); shard 0 still running.
+- [x] Run 26: `seeds-8.txt` (335 product titles from run 24's listings; run 49495426839): reviewed (Done 39, 42).
+- [ ] Run 29: `seeds-9.txt` (335 product titles from run 26's listings, searched on the other sites; product mode): review when done.
 - [x] Run 27: `grocery-4.txt` (205 grocery searches from Powai, Mumbai; run 49510720242): reviewed (Done 40).
 - [x] Run 28: Flipkart Minutes from five places (run 49515320748): Done 41.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).

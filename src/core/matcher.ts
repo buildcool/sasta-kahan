@@ -838,6 +838,12 @@ function careKinds(text: string, whole = false): string[] {
   const t = normalize(whole ? text : namePart(text)).replace(/\bcream\s+(?:cleanser|hand\s*wash|body\s*wash|shampoo)\b/g, (m) => m.split(/\s+/).slice(1).join(' '));
   return CARE_KINDS.filter(([, re]) => re.test(t)).map(([k]) => k);
 }
+/** "Good Morning Grooming Kit, 7 Items in the set" isn't the Good Morning body spray on its own. */
+function kitClash(refText: string, title: string): string | undefined {
+  const KIT = /\b(?:grooming|gift|travel|shaving|beard|skin\s*care|hair\s*care|manicure|pedicure|facial|makeup|starter|trial|festive)\s+(?:kit|set|box|hamper)\b|\b\d+\s*(?:items|pieces|pcs|products)\s+in\s+(?:the\s+|one\s+|a\s+)?(?:set|kit|box)\b/i;
+  if (!KIT.test(refText) || /\b(?:kit|set|box|hamper|combo|gift\s*pack|items)\b/i.test(title)) return undefined;
+  return 'single item';
+}
 // Kinds the words around the name decide: an ink's colour, a fan's kind, a mouthwash's flavour.
 function partKindClash(refText: string, title: string): string | undefined {
   const r = refText.toLowerCase();
@@ -853,6 +859,8 @@ function partKindClash(refText: string, title: string): string | undefined {
   if (/\bfans?\b/.test(r)) { const c = differ(/\b(table|pedestal|wall|ceiling|exhaust|tower)\s+fans?\b/g); if (c) return `${c} fan`; }
   // Listerine "Coolmint" isn't "Original".
   if (/\bmouth\s*wash\b/.test(r)) { const c = differ(/\b(cool\s*mint|original|fresh\s*burst|total\s*care|gum\s*care|naturals?|zero|fresh\s*citrus|tartar)\b/g); if (c) return c; }
+  // Peanut butter: "Creamy" isn't "Crunchy".
+  if (/\b(?:peanut|almond|nut)\s+butter\b/.test(r)) { const c = differ(/\b(creamy|crunchy|smooth|chunky|extra\s+crunchy)\b/g); if (c && !(c === 'smooth' && pick(r, /\b(creamy)\b/g).length) && !(c === 'creamy' && pick(r, /\b(smooth)\b/g).length)) return c; }
   return undefined;
 }
 function careKindClash(ref: Reference, title: string): string | undefined {
@@ -1607,7 +1615,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), resClash(ref.text, title), nonClash(ref.text, title), partKindClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), resClash(ref.text, title), nonClash(ref.text, title), partKindClash(ref.text, title), kitClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   // "FS-RAW318HIDO" for "RAW318HIDO": the same part number with the maker's prefix.
   extra.splice(0, extra.length, ...extra.filter((w) => !refP.list.some((r) => isPartNumber(r) && r !== w && w.endsWith(r) && /^[a-z]{1,3}$/.test(w.slice(0, -r.length)))));
   // "HP GT52 for GT5810/GT5820 … Cyan Ink Bottle": the printers an ink fits, not another ink.
