@@ -68,7 +68,7 @@ export function normalize(s: string): string {
     .replace(/\bzeb[\s-]+(?=[a-z])/g, '').replace(/\barmor\b/g, 'armour') // Zebronics' "Zeb-Sound Feast" is the "Sound Feast"; US spelling
     .replace(/\b([a-z]{2,4})\.(?=[a-z]{1,4}\d{3})/g, '$1 ').replace(/(\d[a-z]{0,5})\.([a-z]{2,8})\b/g, '$1 $2') // "RAS.Y518PCAISL", "ASNQ18KNXE1.AMLG"
     .replace(/\b(calvin\s+klein|pepe)\s+jeans\b/, '$1 brandjeans') // the brand's "Jeans" isn't the jeans
-    .replace(/\bfiretv\b/g, 'fire tv').replace(/\bsliver\b/g, 'silver').replace(/\bbutter\s+milk\b/g, 'buttermilk') // Croma's "Firetv Stick"
+    .replace(/\bfiretv\b/g, 'fire tv').replace(/\bsliver\b/g, 'silver').replace(/\bbutter\s+milk\b/g, 'buttermilk').replace(/\bdouble\s+gold\b/g, 'doublegold') // Croma's "Firetv Stick"
     .replace(/\bcarvaan\s+(premium|mini|go)\b/g, 'carvaan carvaan$1') // Saregama's models
     .replace(/\bsignature\s+sound\b/g, 'sound') // boAt's "Signature Sound" is a tagline, not an edition
     .replace(/\bglass\s+and\s+surface\b/g, 'glass') // Colin "Glass and Surface Cleaner"
@@ -859,6 +859,8 @@ function partKindClash(refText: string, title: string): string | undefined {
   if (/\bfans?\b/.test(r)) { const c = differ(/\b(table|pedestal|wall|ceiling|exhaust|tower)\s+fans?\b/g); if (c) return `${c} fan`; }
   // Listerine "Coolmint" isn't "Original".
   if (/\bmouth\s*wash\b/.test(r)) { const c = differ(/\b(cool\s*mint|original|fresh\s*burst|total\s*care|gum\s*care|naturals?|zero|fresh\s*citrus|tartar)\b/g); if (c) return c; }
+  // A watch on a leather strap isn't the steel-bracelet one ("Titan Workwear … Leather Strap").
+  if (/\bwatch\b/.test(r) && !/\bsmart\s*watch\b|\bsmartwatch\b/.test(r)) { const c = differ(/\b(leather|stainless\s+steel|steel|metal|silicone|rubber|mesh|ceramic|fabric|nylon|resin)\s+(?:strap|band|bracelet|belt)\b/g); if (c && !(/steel/.test(c) && pick(r, /\b(stainless\s+steel|steel|metal)\s+(?:strap|band|bracelet|belt)\b/g).length)) return `${c} strap`; }
   // Peanut butter: "Creamy" isn't "Crunchy".
   if (/\b(?:peanut|almond|nut)\s+butter\b/.test(r)) { const c = differ(/\b(creamy|crunchy|smooth|chunky|extra\s+crunchy)\b/g); if (c && !(c === 'smooth' && pick(r, /\b(creamy)\b/g).length) && !(c === 'creamy' && pick(r, /\b(smooth)\b/g).length)) return c; }
   return undefined;
@@ -1460,7 +1462,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   let total = 0;
   // Product mode: when the listing has the product's part number ("WH1000XM5"), the generic words of the
   // name ("Wireless Noise Cancelling Headphones") are just how each site describes it.
-  const partFound = !!need && rt.some((t) => isPartNumber(t) && (tp.set.has(t) || tp.joins.has(t)));
+  // A word run into a size ("Strolly55", a 55 cm VIP trolley) is the line's name, not the product's own part number.
+  const partFound = !!need && rt.some((t) => isPartNumber(t) && !/^[a-z]{6,}\d{2}$/.test(t) && (tp.set.has(t) || tp.joins.has(t)));
   const techName = ref.cats.includes('electronics') && !ref.cats.some((c) => c === 'fashion' || c === 'beauty' || c === 'grocery');
   // "2.5W" the listing doesn't state: a spec, not the name (a different wattage is a model clash above).
   const unitOf = (t: string) => t.match(/^\d+(?:\.\d+)?(w|mah)$/)?.[1];
