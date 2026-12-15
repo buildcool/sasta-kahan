@@ -570,6 +570,7 @@ describe('run 13: shared products', () => {
     ['PARK AVENUE Good Morning | Grooming Kit for Men|, 7 Items in the set', 'Park Avenue Good Morning Body Spray 150 ml', 'similar'],
     ['PARK AVENUE Good Morning | Grooming Kit for Men|, 7 Items in the set', 'Park Avenue Good Morning Grooming Kit for Men (7 Items)', 'exact'],
     ['Muscleblaze Chocolate Peanut Butter | Creamy | High Protein | No Trans Fat | Energy Booster', 'MuscleBlaze Chocolate Peanut Butter - Crunchy 750 gm', 'similar'],
+    ['Accu-Chek Instant | 50 Test Strips', "Accu-Chek Instant Blood Glucose Test Strips 100's", 'size'],
     ['hk vitals Glutathione Effervescent, Orange | L-Glutathione with Vitamin C, E, 15 Tablets', 'Hk Vitals Glutathione (Watermelon | 15 Effervescent Tablets) | L-Glutathione Tablets, 15 Effervescent Tablet(s)', 'similar'],
     ['JBL Partybox Encore Essential 100W Bluetooth Speaker ( Black )', 'JBL Partybox Encore Essential 2,AI Sound Boost, 15Hrs Playtime,Guitar & Mic Inputs 100 W Bluetooth Home Audio Speaker, Black', 'similar'],
     // run 22
