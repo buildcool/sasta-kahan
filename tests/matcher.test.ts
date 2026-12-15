@@ -341,6 +341,16 @@ describe('run 10: brands, supplies and appliances', () => {
   const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
   it.each([
     // run 19
+    ['tata sampann toor dal 1 kg', 'Tata Sampann Organic Unpolished Toor/Arhar Dal, 1 kg', 'similar'],
+    ['tata sampann toor dal 1 kg', 'Tata Sampann Unpolished Yellow Toor/Arhar Dal, 1 kg', 'exact'],
+    ['amul cheese slices 200 g', 'Amul Processed Cheese Slices, 200 g, 10 Units', 'exact'],
+    ['rajdhani besan 1 kg', 'Rajdhani Besan Gram Flour, 1 kg', 'exact'],
+    ['tata sampann besan 500 g', 'Tata Sampann Chana Dal Fine Besan, 0.5 kg', 'exact'],
+    ['tata sampann chana dal 1 kg', 'Tata Sampann Chana Dal Fine Besan, 1 kg', 'different'],
+    ['catch black pepper powder', 'Catch Black Pepper/Kali Mirch Powder(100g X 1), 100 g', 'exact'],
+    ['fortune mustard oil 1 l', 'FORTUNE Premium Kachi Ghani Pure Mustard Oil, 1 L', 'exact'],
+    ['patanjali cow ghee 1 l', 'PATANJALI Pure Danedar Cow Ghee Box, 1 L', 'exact'],
+    ['lays magic masala 52 g', "Lay's India's Magic Masala Chips, 52 g", 'exact'],
     ['cosmic byte keyboard', 'Cosmic Byte CB-GK-43 Phantom TKL RGB Gasket Mechanical Keyboard Black', 'similar'],
     ['boat type c cable', 'Boat A320 Braided Skin USB to Type C 150cm Data Cable ( Black )', 'similar'],
     ['logitech g102', 'Logitech G102 Light Sync Gaming Mouse with Customizable RGB Lighting', 'exact'],

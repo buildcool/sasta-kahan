@@ -64,6 +64,12 @@ export function normalize(s: string): string {
     .replace(/\b(?:eon\s*|e)(marvel|impress|vibe|regalis|inspire|valor)\b/g, '$1') // Godrej's "RD EMARVEL 207B", "EONREGALIS": the Marvel, Regalis lines
     .replace(/\bzeb[\s-]+(?=[a-z])/g, '').replace(/\barmor\b/g, 'armour') // Zebronics' "Zeb-Sound Feast" is the "Sound Feast"; US spelling
     .replace(/\bsignature\s+sound\b/g, 'sound') // boAt's "Signature Sound" is a tagline, not an edition
+    .replace(/\bglass\s+and\s+surface\b/g, 'glass') // Colin "Glass and Surface Cleaner"
+    .replace(/\bchana\s+dal\s+(?:fine\s+)?besan\b/g, 'besan') // besan is chana dal flour
+    .replace(/\bpepper\s+(?:kali\s+)?mirch\b/g, 'pepper') // the Hindi name beside the English one
+    .replace(/\bhigh\s+fib(?:re|er)\b/g, 'highfibre')
+    .replace(/\bdanedar\s+(?=(?:cow\s+|desi\s+)?ghee\b)/g, '') // granular ghee is the plain one
+    .replace(/\bbesan\s+gram\s+flour\b/g, 'besan').replace(/\bprocessed\s+cheese\b/g, 'cheese')
     .replace(/\bair\s+conditioners?\b/g, 'ac').replace(/\bblood\s+pressure\b/g, 'bp').replace(/\bgeneration\b/g, 'gen') // the same thing, spelt out
     .replace(/\bmicro\s?sd(?:xc|hc)?\b/g, 'microsd') // microSDXC, Micro SD
     .replace(/\b(?:usb[\s-]*)?type[\s-]*c\b|\busb[\s-]*c\b/g, 'typec') // Type-C, USB-C: a port, not a model
@@ -137,7 +143,8 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
   title = title.replace(/\b\d+(?:\.\d+)?\s*(?:g|gm|gms|grams?|mg)\s+(?:of\s+)?(?:protein|fib(?:re|er)|sugars?|carbs?|bcaa|eaa|creatine|caffeine)\b/gi, ' ');
   const found: { value: number; unit: Quantity['unit'] }[] = [];
   // "Liv 52 Tablets" is a name; "Dolo 650 Tablets" a strength: neither is a count.
-  const t = title.toLowerCase().replace(/\bliv\s*-?\s*52\b/g, 'liv52').replace(/([a-z]\s+)(\d{3,4})(\s*(?:tablets?|capsules?)\b)/g, '$1$2 strength$3');
+  const t = title.toLowerCase().replace(/\bliv\s*-?\s*52\b/g, 'liv52').replace(/([a-z]\s+)(\d{3,4})(\s*(?:tablets?|capsules?)\b)/g, '$1$2 strength$3')
+    .replace(/(\d\s*(?:g|gm|gms|kg|ml|l|ltr)\b\s*,?\s*)\d+\s*units\b/g, '$1'); // "200 g, 10 Units": ten slices in the 200 g
   // "12 x 70 g", "70 g x 12": the size of one item.
   const mult = t.match(/(\d+)\s*(?:x|\*)\s*(\d+(?:\.\d+)?)\s*(ml|g|gm|gms|l|kg|ltr)\b|(\d+(?:\.\d+)?)\s*(ml|g|gm|gms|l|kg|ltr)\s*(?:x|\*)\s*(\d+)\b/);
   const each = mult ? normalize(mult[1] ? `${mult[2]}${mult[3]}` : `${mult[4]}${mult[5]}`) : undefined;
@@ -301,7 +308,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'eos assn memory plain launch vertical kind volumizing bottom ambidextrous gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'eos assn memory plain launch vertical kind standardised standardized indias hygienic sev sulphurless sulfurless highfibre kachi ghani volumizing bottom ambidextrous gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -897,7 +904,8 @@ function groceryLineClash(refText: string, title: string): string | undefined {
   const r = refText.toLowerCase();
   const t = title.toLowerCase();
   const brand = r.split(/\s+/)[0];
-  if (!/\borganic/.test(r) && brand.length > 2 && new RegExp(`^${brand.replace(/[^a-z0-9]/g, '')}\\S*\\s+organic\\b`).test(t.replace(/[^a-z0-9\s]/g, ''))) return 'organic';
+  const staple = /\b(?:dal|rice|atta|honey|ghee|oil|tea|coffee|sugar|salt|jaggery|masala|flour|besan|millets?|oats|poha|quinoa|chana|rajma|moong|urad|toor|masoor|arhar|spices?|turmeric|chilli|jeera|powder)\b/.test(r);
+  if (!/\borganic/.test(r) && brand.length > 2 && new RegExp(`^${brand.replace(/[^a-z0-9]/g, '')}\\S*(?:\\s+${(staple && r.split(/\s+/)[1]?.replace(/[^a-z0-9]/g, '')) || '(?!)'}\\S*)?\\s+organic\\b`).test(t.replace(/[^a-z0-9\s]/g, ''))) return 'organic';
   if (/\bdates\b/.test(r) && !/\bdry\b/.test(r) && /\bdry\s+dates\b/.test(t)) return 'dry';
   // "Purepet Veg Biscuits For Dogs" is a treat, not the dog food.
   const TREAT = /\b(?:biscuits?|treats?|chews?|sticks?|bones?|jerky)\b/;
