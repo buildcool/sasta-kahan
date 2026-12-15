@@ -858,6 +858,17 @@ function bodyClash(refText: string, title: string): string | undefined {
   return undefined;
 }
 
+/** "Fire TV Stick HD" isn't the "Fire TV Stick 4K"; a Full HD camera isn't the 4K one. */
+function resClash(refText: string, title: string): string | undefined {
+  const [r, t] = [refText.toLowerCase(), title.toLowerCase()];
+  if (!/\b(?:fire\s*tv|stick|streaming|chromecast|tv|television|camera|webcam|monitor|projector|dash\s*cam)\b/.test(r)) return undefined;
+  const k4 = /\b(?:4k|uhd|ultra\s*hd|2160p)\b/;
+  const hd = /\b(?:hd|full\s*hd|fhd|1080p|720p)\b/;
+  if (k4.test(r) && !k4.test(t) && hd.test(t)) return 'hd';
+  if (hd.test(r) && !k4.test(r) && k4.test(t)) return '4k';
+  return undefined;
+}
+
 /** A watch's case size: the 40 mm Apple Watch isn't the 44 mm one. */
 function caseClash(refText: string, title: string): string | undefined {
   const W = /\b(?:watch|smartwatch|watch\d)\b/i;
@@ -871,8 +882,8 @@ function caseClash(refText: string, title: string): string | undefined {
 // Makeup: a shade number is another shade ("Tea Rose 10" / "Bloodmoon 20", "Lazy Sunday 150" / "Nude 635").
 const MAKEUP = /\b(?:lipsticks?|lip\s*(?:liners?|gloss|tint|crayon|stain)|lips|foundation|concealer|kajal|kohl|eye\s*liner|nail\s+(?:polish|paint|enamel|lacquer)|blush)\b/i;
 function shadesOf(text: string): string[] {
-  const t = text.toLowerCase().replace(/\b(?:spf|pa|of|upto|up\s+to|pack|set|step|vol|no)\s*:?\s*\d+(?:\.\d+)?/g, ' ');
-  return [...t.matchAll(/(?<![\w.+-])(\d{1,3}(?:\.\d)?)(?![\w.%+]|-?\s*(?:ml|g|gm|gms|grams?|hrs?|hours?|h|x|in\b|in\s*1|pcs|pieces|shades?|colou?rs?|days?|years?|sprays?|mins?|minutes?|steps?|-?\s*in\b))/g)]
+  const t = text.toLowerCase().replace(/\b(?:spf|pa|of|upto|up\s+to|pack|set|step|vol|no)\s*:?\s*\d+(?:\.\d+)?/g, ' ').replace(/\bshade\s*[-:#]?\s*(?=\d)/g, ' '); // "Shade-03"
+  return [...t.matchAll(/(?<![\w.+-])(\d{1,3}(?:\.\d)?)(?![\w.%+]|-?\s*(?:ml|g|gm|gms|grams?|hrs?|hours?|h|x|in|in\s*1|pcs|pieces|shades?|colou?rs?|days?|years?|sprays?|mins?|minutes?|steps?|-?\s*in)\b)/g)]
     .map((m) => String(parseFloat(m[1])));
 }
 function shadeClash(ref: Reference, title: string): string | undefined {
@@ -1554,7 +1565,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), resClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
@@ -1628,6 +1639,13 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     const shared = rt.slice(1).some((t) => t.length >= 3 && !COLORS.has(t) && !/\d/.test(t) && !/^(?:baby|babies|kids|boys|girls|mens|womens|unisex|adults?|infants?|free|pack|combo)$/.test(t) && tp.set.has(t));
     if (distinct.length >= 2 && !rest.some(near) && !shared) s = Math.min(s, 0.54);
   }
+  // A shade the listing doesn't name ("Nail Lacquer - 162 Goddess" against "Nail Lacquer-Ink"): it can't be confirmed.
+  if (need && MAKEUP.test(ref.text) && !ref.cats.includes('electronics')) {
+    const sh = shadesOf(ref.text);
+    if (sh.length && !shadesOf(title.split('|')[0]).some((n) => sh.includes(n))) s = Math.min(s, 0.84);
+  }
+  // "Rechargeable Toothbrush" against a manual one.
+  if (/\btooth\s*brush/i.test(ref.text) && /\b(?:rechargeable|electric|battery|sonic|powered)\b/i.test(ref.text) && !/\b(?:rechargeable|electric|battery|sonic|power(?:ed)?)\b/i.test(title)) s = Math.min(s, 0.5);
   // "Diaper Bag" for the diapers.
   if (/\b(?:diapers?|nappies|pants)\b/i.test(ref.text) && !/\bbags?\b/i.test(ref.text) && /\bdiaper\s+(?:bags?|backpacks?|caddy|changing)\b/i.test(title.split(/[,(|\[]/)[0])) s = Math.min(s, 0.5);
   if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
