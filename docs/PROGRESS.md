@@ -278,8 +278,10 @@ error found in them was fixed; they stay as regression checks.
     vs "Gold"; PentaSure HP was read as electronics (HP), which turned off the flavour check (Banana Vanilla vs
     Chocolate); period panties "L - XL" vs "XL-XXL" (size ranges); a skin-oil refill vs the bottle (a plain search
     still takes either). Glucose test strips: "Blood" only describes them (the 50-strip pack on Netmeds).
-44. Run 30 shards 1–2 (`typed-8.txt`, 158 everyday searches typed loosely: "i phone 16", "boat earbuds",
-    "deo for men", "washing machine 7kg samsung top load"): every "same product" pick fits its search.
+44. Run 30 (`typed-8.txt`, 158 everyday searches typed loosely: "i phone 16", "boat earbuds", "deo for men",
+    "washing machine 7kg samsung top load"; Flipkart 128 ok, Croma 43, Reliance 45, Poorvika 43, Nykaa 44, Tata
+    CLiQ 56, Netmeds, PharmEasy): every "same product" pick fits its search. Also from run 29: an iron's water tank
+    ("210ml Steam Iron") isn't a pack size, so the same Usha and Bajaj irons now match on Flipkart and Reliance.
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -414,7 +416,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 25: `codes-2.txt` (210 brand + model-code searches; run 49490089523): reviewed (Done 38).
 - [x] Run 26: `seeds-8.txt` (335 product titles from run 24's listings; run 49495426839): reviewed (Done 39, 42).
 - [ ] Run 29: `seeds-9.txt` (335 product titles from run 26's listings; run 49517103976): shards 1–2 reviewed (Done 43); 0 and 3 running.
-- [ ] Run 30: `typed-8.txt` (158 loosely typed everyday searches; run 49519357829): shards 1–2 reviewed (Done 44); 0 and 3 running.
+- [x] Run 30: `typed-8.txt` (158 loosely typed everyday searches; run 49519357829): reviewed (Done 44).
 - [x] Run 27: `grocery-4.txt` (205 grocery searches from Powai, Mumbai; run 49510720242): reviewed (Done 40).
 - [x] Run 28: Flipkart Minutes from five places (run 49515320748): Done 41.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
