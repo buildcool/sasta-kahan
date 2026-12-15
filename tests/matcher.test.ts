@@ -363,6 +363,11 @@ describe('run 10: brands, supplies and appliances', () => {
     ['haier s800qt', 'Haier 139 cm (55 inch) QLED Ultra HD (4K) Smart Google TV, 55S800QT', 'exact'],
     ['sony sa-sw3', 'Sony SA-SW3 Additional Wireless Subwoofer 200W ( Black )', 'exact'],
     ['philips hl7756', 'PHILIPS HL7756 Mixer Juicer Jar', 'different'],
+    // a search by an accessory's own code
+    ['anker a2636y21', 'Anker Powerport A2636Y21 35W Dual Port Wall Charger (White)', 'exact'],
+    ['optisafe swtgopglsaa17', 'OptiSafe SWTGOPGLSAA17 Tempered Glass for SAMSUNG A17 (9H Surface Hardness)', 'exact'],
+    ['samsung wd12fb8b94gb', 'Samsung WD12FB8B94GB Washing Machine Cover, Waterproof', 'different'],
+    ['samsung wd12fb8b94gb', 'Washing Machine Cover for Samsung WD12FB8B94GB Front Load', 'different'],
     ['samsung ua43f5600fuxxl', 'Samsung 109 cm (43 inch) FHD Smart TV, UA43F5600FUXXL', 'exact'],
     ['asus k3605vc-rp412ws', 'ASUS VivoBook 16X Intel Core i5 13th Gen Windows 11 Home Laptop, K3605VC-RP412WS ( Indie Black )', 'exact'],
     ['acer a514-54h', 'Acer A514-54H UN.370SI.002 Standard Laptop (Intel Core Ultra 5 processor 125H/16 GB/512 GB SSD)', 'similar'],

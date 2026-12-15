@@ -1675,7 +1675,15 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // however differently the site words the rest.
   const sameSku = (t: string, w: string) => w === t || (Math.min(t.length, w.length) >= 10 && Math.abs(t.length - w.length) <= 3 && (t.startsWith(w) ? /^[a-z]+$/.test(t.slice(w.length)) : w.startsWith(t) && /^[a-z]+$/.test(w.slice(t.length))));
   if (ref.mode === 'product' && rt.some((t) => t.length >= 10 && /[a-z]/.test(t) && /\d\D*\d\D*\d/.test(t) && !isSizeToken(t) && [...tp.list, ...tp.joins].some((w) => sameSku(t, w)))) s = Math.max(s, 0.9);
-  if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
+  // A search by an accessory's own code ("anker a2636y21", "hp gt53xl"): the listing named by that code, before its
+  // accessory word and with no device in between, is the searched item ("PHILIPS HL7756 Mixer Juicer Jar" stays a spare).
+  const words = title.split(/\s+/);
+  const at = codes.filter((c) => c.length >= 8).map((c) => words.findIndex((w) => w.toLowerCase().replace(/[^a-z0-9]/g, '').includes(c))).find((i) => i >= 0);
+  const ownCode = ref.mode === 'query' && rt.slice(1).every((t) => /\d/.test(t)) && at !== undefined &&
+    !/\b(?:for|compatible|fits|replacement)\b/i.test(words.slice(0, at).join(' ')) &&
+    !new RegExp(ACCESSORY_RE.source).test(normalize(words.slice(0, at).join(' '))) &&
+    !/\b(?:mixer|grinder|juicer|blender|phones?|mobile|iphone|galaxy|tv|television|laptops?|macbook|washing|refrigerator|fridge|ac|printer|camera|watch|smartwatch|tablet|ipad|console|purifier|oven|microwave|chimney|cooler|geyser|vacuum)\b/i.test(words.slice(at + 1).join(' ').split(new RegExp(ACCESSORY_RE.source, 'i'))[0]);
+  if (s >= 0.5 && !ownCode && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
   // "Mach 3 Shaving Razor Blades, 6 Cartridges": a refill pack, not the razor ("Razor with 2 Cartridges" is the razor).
   // "Mach3 Razor and 4 Blades" for "mach3 cartridges": the razor, not the refill pack.
   else if (s >= 0.5 && /\b(?:blades?|cartridges?|refills?)\b/i.test(ref.text.replace(/\bone\s*blade\b/gi, ' ')) && !/\brazors?\b(?!\s+(?:blades?|cartridges?|refills?))/i.test(ref.text) && /\brazors?\b(?!\s+(?:blades?|cartridges?|refills?))/i.test(namePart(title))) why.accessory = true;
