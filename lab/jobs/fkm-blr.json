@@ -1,0 +1,2 @@
+{ "mode": "query", "input": "lab/queries/fkm-loc.txt", "sites": ["fkminutes", "bigbasket"], "delayMs": 2500, "raw": "all",
+  "location": { "pincode": "560034", "lat": 12.9352, "lng": 77.6245, "area": "Koramangala", "city": "Bengaluru", "state": "Karnataka" } }

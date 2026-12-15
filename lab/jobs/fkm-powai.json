@@ -1,0 +1,2 @@
+{ "mode": "query", "input": "lab/queries/fkm-loc.txt", "sites": ["fkminutes", "bigbasket"], "delayMs": 2500, "raw": "all",
+  "location": { "pincode": "400076", "lat": 19.1176, "lng": 72.9060, "area": "Powai", "city": "Mumbai", "state": "Maharashtra" } }
