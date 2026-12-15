@@ -433,6 +433,12 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 26: `seeds-8.txt` (335 product titles from run 24's listings; run 49495426839): reviewed (Done 39, 42).
 - [x] Run 29: `seeds-9.txt` (335 product titles from run 26's listings; run 49517103976): reviewed (Done 43, 45, 47).
 - [ ] Run 31: `seeds-g1.txt` (260 grocery titles from run 27, product mode, Koramangala; run 49528345738): shards 1 and 3 reviewed (Done 46, 48); 0 and 2 to review.
+- [ ] Run 34: `seeds-10.txt` (361 product titles from run 29's listings; run 49539511874): running.
+- [ ] Run 35: Zepto, Instamart and Blinkit read in a real browser from Koramangala (60 grocery searches; run
+  49540268801). The lab now has a browser (`scripts/lab-browser.ts`, Playwright with the runner's Chrome) that does
+  what the app's hidden WebView does, so these three sites can be checked for the first time.
+- [ ] Run 36: Swiggy and Zomato restaurant pages in that browser (probe; run 49540865307): does Swiggy's page load
+  its menu, and from where.
 - [x] Run 30: `typed-8.txt` (158 loosely typed everyday searches; run 49519357829): reviewed (Done 44).
 - [x] Run 27: `grocery-4.txt` (205 grocery searches from Powai, Mumbai; run 49510720242): reviewed (Done 40).
 - [x] Run 28: Flipkart Minutes from five places (run 49515320748): Done 41.
