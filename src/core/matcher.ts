@@ -68,7 +68,7 @@ export function normalize(s: string): string {
     .replace(/\bzeb[\s-]+(?=[a-z])/g, '').replace(/\barmor\b/g, 'armour') // Zebronics' "Zeb-Sound Feast" is the "Sound Feast"; US spelling
     .replace(/\b([a-z]{2,4})\.(?=[a-z]{1,4}\d{3})/g, '$1 ').replace(/(\d[a-z]{0,5})\.([a-z]{2,8})\b/g, '$1 $2') // "RAS.Y518PCAISL", "ASNQ18KNXE1.AMLG"
     .replace(/\b(calvin\s+klein|pepe)\s+jeans\b/, '$1 brandjeans') // the brand's "Jeans" isn't the jeans
-    .replace(/\bfiretv\b/g, 'fire tv').replace(/\bsliver\b/g, 'silver') // Croma's "Firetv Stick"
+    .replace(/\bfiretv\b/g, 'fire tv').replace(/\bsliver\b/g, 'silver').replace(/\bbutter\s+milk\b/g, 'buttermilk') // Croma's "Firetv Stick"
     .replace(/\bcarvaan\s+(premium|mini|go)\b/g, 'carvaan carvaan$1') // Saregama's models
     .replace(/\bsignature\s+sound\b/g, 'sound') // boAt's "Signature Sound" is a tagline, not an edition
     .replace(/\bglass\s+and\s+surface\b/g, 'glass') // Colin "Glass and Surface Cleaner"
@@ -325,7 +325,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'eos assn channel additional streaming device memory plain launch vertical kind standardised standardized indias hygienic sev glycerin dessert voltage sulphurless sulfurless highfibre kachi ghani volumizing bottom ambidextrous gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'eos assn channel seedless tender multipurpose additional streaming device memory plain launch vertical kind standardised standardized indias hygienic sev glycerin dessert voltage sulphurless sulfurless highfibre kachi ghani volumizing bottom ambidextrous gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +

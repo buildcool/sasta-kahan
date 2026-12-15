@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "updated": "2026-12-14",
+  "version": 7,
+  "updated": "2026-12-15",
   "sites": [
     {
       "id": "amazon",
@@ -566,6 +566,7 @@
       "search": "https://{dc}.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
       "manual": "https://www.flipkart.com/search?q={q}&marketplace=HYPERLOCAL",
       "quick": true,
+      "noDeliveryMarkers": ["\"screenName\":\"HYPERLOCAL_HOMEPAGE\""],
       "eta": "15 min",
       "location": "both",
       "session": true,

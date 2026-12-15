@@ -98,6 +98,14 @@ describe('quick-commerce search responses', () => {
   });
 });
 
+describe('Flipkart Minutes off its area', () => {
+  // Powai, Mumbai: the location check says yes, then every search is sent to the Minutes home page.
+  const HOME = JSON.stringify({ RESPONSE: { pageMeta: { redirectionObject: { params: { screenName: 'HYPERLOCAL_HOMEPAGE', store: 'flipkart-minutes-store' }, statusCode: 302 } }, slots: [] }, STATUS_CODE: 200 });
+  it('reads the home page as "no delivery here", not "not sold here"', () => {
+    expect(readSearch(site('fkminutes'), { status: 200, body: HOME }, milk)).toMatchObject({ status: 'empty', reason: 'no-delivery' });
+  });
+});
+
 describe('location templates', () => {
   it('Blinkit sends the coordinates as headers', () => {
     const req = buildRequest(site('blinkit'), 'amul milk', vars);

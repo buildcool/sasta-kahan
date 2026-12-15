@@ -372,6 +372,10 @@ describe('run 10: brands, supplies and appliances', () => {
     ['hawkins futura hard anodised pressure cooker 3 l', 'Hawkins Futura (FP30) 3 L Inner Lid Pressure Cooker, Hard Anodized', 'exact'],
     ['the derma co 1 percent hyaluronic sunscreen 50 g', 'The Derma Co Sunscreen - SPF 50 PA++++ 1% Hyaluronic Sunscreen Aqua Ultra Light Gel with SPF 50 PA++++, 50 g', 'exact'],
     ['neutrogena ultra sheer sunscreen spf 50 88 ml', 'Neutrogena Ultra Sheer Sunblock SPF 50, 88 ml', 'exact'],
+    // run 27 (grocery, Mumbai)
+    ['akshayakalpa organic milk 1 l', 'Akshayakalpa Organic Plain Butter Milk, 180 ml', 'different'],
+    ['tata sampann raisins', 'Tata Sampann Pure Raisins Seedless, Kishmish, 200 g', 'exact'],
+    ['storia coconut water', 'Storia Tender Coconut Water, 1 L', 'exact'],
     // run 25
     ['hp fd0664tu', 'HP 15 (i5 14th Gen) Intel Core 5 120U - (16 GB/512 GB SSD/Windows 11 Home) 15-FD0664TU / 15-Fd0640TU Thin and Light Laptop, 15.6 Inch, Natural Silver', 'exact'],
     ['hitachi g312pcdiss', 'Hitachi SXL 1 Ton 3 Star Inverter Split AC, RAS.G312PCDISS1', 'exact'],

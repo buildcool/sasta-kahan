@@ -70,6 +70,7 @@ export function readSearch(site: SiteConfig, res: FetchResult, ref: Reference, p
   if (isBlockedStatus(res.status) && (res.status !== 202 || !res.body.trim())) return { status: 'blocked', listings: [], error: `HTTP ${res.status}` };
   if (site.location && res.status >= 400 && res.status < 500 && NO_DELIVERY.test(res.body.slice(0, 3000))) return { status: 'empty', listings: [], reason: 'no-delivery' };
   if (site.emptyStatus?.includes(res.status)) return { status: 'empty', listings: [] };
+  if (site.noDeliveryMarkers?.some((m) => res.body.includes(m))) return { status: 'empty', listings: [], reason: 'no-delivery' };
   if (res.status !== 200 && res.status !== 202) return { status: 'error', listings: [], error: `HTTP ${res.status}` };
   const parsed = parseResponse(site, res.body, parseHtml);
   if (parsed.status !== 'ok') return { status: parsed.status as SiteCheck['status'], listings: [], reason: parsed.reason };
