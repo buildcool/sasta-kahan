@@ -42,6 +42,7 @@ export function normalize(s: string): string {
     .toLowerCase()
     .replace(/\b(\d{1,4})\s*['’‘`´]\s*s\b/g, '$1 nos') // "15's" is a count; "MX Master 3S", "iPhone 5s" are models
     .replace(/['’‘`´]/g, '') // Levi's → levis, Men's → mens
+    .replace(/\bkitten\s+(heels?)\b/g, 'kittenheel $1') // a heel shape, not a kitten
     .replace(/\bpc\s+jewell?ers?\b/g, 'pcjeweller') // the brand: "pc" alone is a piece count
     .replace(/\b(\d{1,2})\s*gb\s*[-/]\s*(\d{2,4})\s*(gb|tb)\b/g, '$1gb ram $2$3') // Poorvika: "4GB-128GB"
     .replace(/\b(rtx|gtx|rx|mx)\s*(\d{3,4})\b/g, '$1$2') // graphics: "RTX 3050" is one model code
@@ -473,7 +474,7 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
     if (/^(?:chargers?|adapters?|cables?)$/.test(m[0]) && /^\S+\s+(?:in\s+(?:the\s+)?box|included)\b/.test(main.slice(m.index))) continue; // "Charger in the Box"
     // The searched part number names this very item: "TP-Link TL-WN823N … USB Adapter".
     if (/^(?:adapters?|adaptors?|dock|hub)$/.test(m[0]) && rt.some((t) => isPartNumber(t) && main.slice(0, m.index).includes(t)) && !FOR_RE.test(main)) continue;
-    if (/^straps?$/.test(m[0]) && /\bback\s$/.test(main.slice(0, m.index)) && /\b(?:clogs?|sandals?|slides?|shoes?|floaters?)\b/.test(main)) continue; // "Back Strap Clogs"
+    if (/^straps?$/.test(m[0]) && /\b(?:back|thong|ankle|t|cross|buckle|double)\s$/.test(main.slice(0, m.index)) && /\b(?:clogs?|sandals?|slides?|shoes?|floaters?|heels?|flats|wedges?|slippers?|chappals?)\b/.test(main)) continue; // "Back Strap Clogs", "Thong-Strap Kitten Heels"
     if (/^liners?$/.test(m[0]) && /\b(?:eye|lip|panty|pant)\s$/.test(main.slice(0, m.index))) continue; // "Eye Liner"
     if (m[0] === 'ink' && /^ink\s+(?:tank|efficient|advantage|printers?|jet)\b/.test(full.slice(m.index))) continue; // "Ink Tank Printer"
     // A spare jar is an accessory only for a mixer; "3 Jars" counts the mixer's jars, and food comes in jars.
@@ -1246,7 +1247,7 @@ function isCombo(refText: string, title: string): boolean {
 // Searches for something that goes on a device ("iphone 15 case"): the device is what it fits.
 const COVER_SEARCH = /\b(case|cover|protector|guard|tempered|glass|strap|skin|pouch|stand|holder|mount|band)\b/i;
 // Searches that start with a product word, not a brand.
-const BRANDLESS = /^(mens?|womens?|kids?|boys?|girls?|baby|smart|wireless|bluetooth|true|gaming|electric|non stick|led|water|face|hair|body|sunscreen)\b/i;
+const BRANDLESS = /^(alexa|mens?|womens?|kids?|boys?|girls?|baby|smart|wireless|bluetooth|true|gaming|electric|non stick|led|water|face|hair|body|sunscreen)\b/i;
 /** The search's first word (the brand) is in the listing, but only after its name ends. */
 function brandOutsideName(brand: string, title: string, afterName = true): boolean {
   const name = tokens(namePart(title));
@@ -1396,7 +1397,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // a longer word ("Immunity Booster"), is another product.
   else if (ref.mode === 'query' && rt.length <= 2 && WORD_BRANDS.test(rt[0]) && ![0, 1].includes(titleNorm.split(' ').indexOf(rt[0]))) s = Math.min(s, 0.5);
   // "Wall Charger … Compatible for Samsung": the brand is only who it fits.
-  else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}`).test(titleNorm)) s = Math.min(s, 0.5); // "JioBharat B2 … Locked for Jio Network"
+  else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && !/^(?:baby|babies|kids?|mens?|womens?|boys?|girls?|infants?|toddlers?|adults?)$/.test(rt[0]) && new RegExp(`\\b(?:for|compatible(?: with)?|fits)\\s+(?:all\\s+)?${rt[0]}\\b`).test(titleNorm) && !new RegExp(`^(?:\\S+\\s+){0,2}${rt[0]}`).test(titleNorm)) s = Math.min(s, 0.5); // "JioBharat B2 … Locked for Jio Network"
   // "25W Samsung Compatible Charger": a third-party part, not the brand's own.
   else if (rt.length >= 2 && !COVER_SEARCH.test(ref.text) && !/\bcompatible\b/.test(ref.text) && new RegExp(`\\b${rt[0]}\\s+compatible\\b`).test(titleNorm)) s = Math.min(s, 0.5);
 

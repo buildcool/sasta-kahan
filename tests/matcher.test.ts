@@ -341,6 +341,9 @@ describe('run 10: brands, supplies and appliances', () => {
   const m = (q: string, title: string) => scoreListings(makeReference(q, 'query'), [{ site: 's', title, price: 1, url: 'u' }])[0].match;
   it.each([
     // run 19
+    ['mochi heels', 'Mochi Embellished Thong-Strap Kitten Heels', 'exact'],
+    ['baby car seat', 'BAYBEE Black Convertible Infant Car Seat for Baby with 3 Position Recline', 'exact'],
+    ['alexa echo dot 5th gen', 'amazon Echo Dot (5th Gen) with Built-in Alexa Smart Wi-Fi Speaker (Ambient Sound)', 'exact'],
     ['nikon z50', 'NIKON Z50 II Mirrorless Camera Body with 16-50 Lens, Black', 'similar'],
     ['canon r6 mark ii', 'Canon EOS R6 Mark II Mirrorless Camera Body', 'exact'],
     ['fogg marco deodorant', 'FOGG Marco Deodorant with II Long Lasting Perfume Body Spray - For Men, 175 ml', 'exact'],
