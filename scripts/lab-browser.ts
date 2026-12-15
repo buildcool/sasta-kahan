@@ -21,7 +21,8 @@ export function toCookie(url: string, line: string) {
   return { name: pair.slice(0, eq).trim(), value: pair.slice(eq + 1).trim(), domain: domain ?? new URL(url).hostname, path: '/' };
 }
 
-export async function readPage(req: PageRequest, userAgent: string): Promise<PageResult> {
+/** `waitAll`: keep capturing until the timeout (probes), instead of stopping soon after the first answer. */
+export async function readPage(req: PageRequest, userAgent: string, waitAll = false): Promise<PageResult> {
   browser ??= launch();
   let ctx: BrowserContext | undefined;
   try {
@@ -46,7 +47,7 @@ export async function readPage(req: PageRequest, userAgent: string): Promise<Pag
         try {
           keep(r.url(), r.status(), await r.text());
           // The page's own search answered; a moment more catches a second batch.
-          if (r.status() === 200) setTimeout(() => finish('done'), 800);
+          if (r.status() === 200 && !waitAll) setTimeout(() => finish('done'), 800);
         } catch {
           // a redirect or a body the browser dropped
         }

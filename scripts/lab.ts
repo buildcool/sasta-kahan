@@ -46,6 +46,9 @@ interface Job {
   productPages?: boolean;
   location?: Omit<UserLocation, 'label' | 'source'>;
   browser?: boolean;
+  /** Probe in the browser: keep the page's responses whose URL matches this, with these cookies. */
+  probeCapture?: string;
+  probeCookies?: { url: string; value: string }[];
 }
 const job = JSON.parse(readFileSync(jobFile, 'utf8')) as Job;
 const config = chooseConfig({ at: Date.now(), sites: JSON.parse(readFileSync('config/sites.json', 'utf8')), offers: JSON.parse(readFileSync('config/offers.json', 'utf8')) });
@@ -217,6 +220,14 @@ async function probe() {
     const full = url.replace(/\{q\}/g, encodeURIComponent(job.probeQuery ?? 'boat airdopes 141'));
     const headers = Object.fromEntries(hdr.filter((h) => h.includes(':')).map((h) => [h.slice(0, h.indexOf(':')), h.slice(h.indexOf(':') + 1)]));
     const t0 = Date.now();
+    if (job.browser) {
+      const res = await readPage({ url: full, cookies: job.probeCookies ?? [], capture: job.probeCapture ?? '.', origins: [], timeoutMs: 30000 }, UA, true);
+      const raw = `raw/probe-${i}.json.gz`;
+      writeFileSync(`${outDir}/${raw}`, gzipSync(JSON.stringify(res).slice(0, 12_000_000)));
+      appendFileSync(resultsFile, JSON.stringify({ i, url: full, reason: res.reason, title: res.title, captures: res.captures.map((c) => ({ url: c.url, status: c.status, bytes: c.body.length })), ms: Date.now() - t0, raw }) + '\n');
+      await sleep(delay);
+      continue;
+    }
     const r = await net.fetch({ url: full, method: 'GET', headers });
     const isJson = /^\s*[[{]/.test(r.body);
     const raw = `raw/probe-${i}.${isJson ? 'json' : 'html'}.gz`;
@@ -230,6 +241,7 @@ async function probe() {
 if (job.mode === 'probe') {
   console.log(`probe: ${inputs.length} urls`);
   await probe();
+  await closeBrowser();
 } else {
   console.log(`lab: ${inputs.length} inputs × ${sites.length} sites (${sites.map((s) => s.id).join(', ')})`);
   await Promise.all(sites.map(runSite));
