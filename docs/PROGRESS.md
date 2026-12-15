@@ -46,6 +46,7 @@ so a new work session can pick up from here.
 | 2026-12-15 (run 22 shards 1–2, model codes) | 726 (+ 660 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 22 all shards) | 726 (+ 664 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 23 model codes) | 726 (+ 674 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-15 (run 24 everyday searches) | 726 (+ 684 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -238,6 +239,12 @@ error found in them was fixed; they stay as regression checks.
     A search by an accessory's own long code ("anker a2636y21", "optisafe swtgopglsaa17") now finds it: the listing
     named by the code before its accessory word, with no device in between, is the searched item; "Washing Machine
     Cover for Samsung WD12FB8B94GB" and "PHILIPS HL7756 Mixer Juicer Jar" stay accessories.
+37. Run 24 (`typed-7.txt`, 166 new everyday searches: personal care, home, baby, health, grocery, gadgets): Flipkart
+    124 found, Nykaa 32, Tata CLiQ 20, Reliance 15, Croma 16, Netmeds 15, PharmEasy 17, Ajio 17, Poorvika 12. Of 116
+    "same product" picks, 3 were wrong; fixed: a "Wired Mouse and Keyboard" combo for the mouse, "Manforce 3 in 1"
+    is the line (a chocolate pack isn't it; "3 in 1" counted only for beauty before), and Band-Aid is a brand
+    (Medigrip's "Band Aid" is similar, not the same). Missed matches fixed: anodised/anodized, sunscreen/sunblock,
+    "1 percent" = 1%, "Tab" = "Tablets". Ajio lists many products without a size, so they stay "similar".
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -368,7 +375,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 22: `seeds-7.txt` (380 titles of every kind from run 20's listings; run 49459369770): all four shards
       reviewed (Done 35).
 - [x] Run 23: `codes-1.txt` (240 model-number searches; run 49475511460): reviewed (Done 36).
-- [ ] Run 24: `typed-7.txt` (166 new everyday searches: personal care, home, baby, health, grocery, gadgets; run 49484921025): review when done.
+- [x] Run 24: `typed-7.txt` (166 everyday searches; run 49484921025): reviewed (Done 37).
 - [ ] Run 25: `codes-2.txt` (210 more brand + model-code searches from listings seen in runs 7–23; run 49490089523): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
