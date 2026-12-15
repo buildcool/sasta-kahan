@@ -869,6 +869,21 @@ function partKindClash(refText: string, title: string, product = true): string |
       if (v) return `not ${v}`;
     }
   }
+  // Infant formula: Stage 1 (from birth) isn't Stage 2 (6–12 months).
+  if (/\b(?:infant|formula|follow[\s-]?up|cerelac|lactogen|nan\s*pro|aptamil|similac|dexolac|nestogen|growing\s+up)\b/.test(r)) {
+    const stage = (x: string) => {
+      const m = x.match(/\bstage\s*[-:]?\s*(\d)\b/) ?? x.match(/\b(?:pro|premium|gold|classic|optipro|comfort|plus)?\s*\|?\s*(\d)\s*\|?\s*(?:infant|follow)/);
+      if (m) return m[1];
+      if (/\b(?:from\s+birth|birth\s+to|0\s*-\s*6\s*months?|up\s*to\s*6\s*months?)\b/.test(x)) return '1';
+      if (/\b6\s*-\s*12\s*months?\b/.test(x)) return '2';
+      if (/\b(?:12|1\s*yr?)\s*-\s*(?:24\s*months?|2\s*y)/.test(x)) return '3';
+      return undefined;
+    };
+    const [a, b] = [stage(r), stage(t)];
+    if (a && b && a !== b) return `stage ${b}`;
+  }
+  // Sanitary pads: a cottony cover isn't the dry one ("Stayfree Secure Cottony Soft" / "Secure Dry Cover").
+  if (/\b(?:sanitary|pads?|napkins?)\b/.test(r)) { const c = differ(/\b(cottony|dry)\b/g); if (c) return `${c} cover`; }
   // "Gold Standard Whey … with Micronised Creatine" is its own tub, not the plain whey.
   if (/\b(?:whey|protein)\b/.test(r + ' ' + t)) {
     const withCr = (x: string) => /\bwith\b[^,|()]*\bcreatine\b/.test(x);

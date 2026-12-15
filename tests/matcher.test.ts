@@ -584,6 +584,9 @@ describe('run 13: shared products', () => {
     ['Muscleblaze Chocolate Peanut Butter | Creamy | High Protein | No Trans Fat | Energy Booster', 'MuscleBlaze Chocolate Peanut Butter - Crunchy 750 gm', 'similar'],
     ['Accu-Chek Instant | 50 Test Strips', "Accu-Chek Instant Blood Glucose Test Strips 100's", 'size'],
     // run 29
+    ['Aptamil Premium | 1 Infant Formula | From Birth To 6 Months | Tin 400 Gm, 400g Oral Powder', 'Aptamil Premium Infant Formula  for Babies - Stage 2 (6-12 Months) 400 g (Refill Pack)', 'similar'],
+    ['Aptamil Premium | 1 Infant Formula | From Birth To 6 Months | Tin 400 Gm, 400g Oral Powder', 'Aptamil Premium Infant Formula Stage 1 (0-6 Months) 400 g', 'exact'],
+    ['Stayfree Secure Extra Large Sanitary Pads with Cottony Soft Cover - XL - Pack of 40, 40 Pcs', "Stayfree Secure Dry Cover with Wings Sanitary Pads (XL) 6's", 'similar'],
     ["Haldiram's Namkeen - Navratan Mix, 200 g", "Haldiram's All In One Namkeen, 3 x 200 g", 'similar'],
     ['Tata Sampann Pure Raisins Seedless, Kishmish, 200 g', 'Tata Sampann Seedless Black Raisins 200g | Naturally Sweet Kishmish', 'similar'],
     ['Tata Sampann Pure Raisins Seedless, Kishmish, 200 g', 'Tata Sampann Premium Kishmish / Raisins, 1 x 200 g', 'exact'],
