@@ -214,6 +214,9 @@ describe('condenseTitle: real Flipkart titles (Dec 2026)', () => {
   it('keeps the product noun and drops specs', () => {
     expect(condenseTitle('TechBlaze 80 W SuperVOOC 7.3 A Wall Charger for Mobile with Detachable Cable, White')).toBe('techblaze 80w supervooc wall charger');
     expect(condenseTitle('LINENWALAS 71 cm (2 ft) Kitchen Sink Polyester Blackout Curtain (Pack Of 2), Gold')).toBe('linenwalas kitchen sink polyester blackout curtain');
+    // "Wi-fi" isn't a stray "fi"; "Compatible" isn't the product noun
+    expect(condenseTitle('Cosmic Byte Blitz Wireless + Wired Controller Wi-fi Gamepad, Black, For PC, Android, iOS')).not.toMatch(/\bfi\b/);
+    expect(condenseTitle('malani king mk220 128 GB Pen Drive Compatible with Audio Player, Desktop Computer')).not.toMatch(/compatible/);
     expect(condenseTitle('Gustora Tomato I Rich & Smooth I No Artificial Color Sauces & Ketchup, 1 kg')).toBe('gustora tomato 1kg');
   });
 });

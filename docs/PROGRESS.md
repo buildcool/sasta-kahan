@@ -350,6 +350,6 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 21 (`grocery-3.txt`, 208 grocery searches from New Delhi) reviewed: Done 33.
 - [x] Run 22: `seeds-7.txt` (380 titles of every kind from run 20's listings; run 49459369770): all four shards
       reviewed (Done 35).
-- [ ] Run 23: `codes-1.txt` (240 model-number searches, `lab/jobs/codes-1.json`): started after run 22, review when done.
+- [ ] Run 23: `codes-1.txt` (240 model-number searches, `lab/jobs/codes-1.json`; run 49475511460): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).

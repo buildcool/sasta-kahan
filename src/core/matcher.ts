@@ -1806,11 +1806,12 @@ export function detectCategories(query: string): Category[] {
  */
 export function condenseTitle(title: string): string {
   // "71 cm (2 ft) Kitchen Curtain": a size in brackets doesn't end the name here.
-  const bare = title.replace(/\[.*?\]/g, ' ').replace(/\(\s*[\d.]+\s*(?:ft|feet|cm|inch|in|mm|m|l|ml|g|kg)\s*\)/gi, ' ');
+  const bare = title.replace(/\bwi\s*-?\s*fi\b/gi, 'wifi').replace(/\[.*?\]/g, ' ').replace(/\(\s*[\d.]+\s*(?:ft|feet|cm|inch|in|mm|m|l|ml|g|kg)\s*\)/gi, ' ');
   const name = tokens(namePart(bare)).filter((t) => !isSizeToken(t) && !/^[2-5]g$/.test(t));
   const words: string[] = [];
   let noun: string | undefined;
   for (const t of name) {
+    if (/^(?:compatible|suitable)$/.test(t)) continue;
     if (GENERIC.has(t) || COLORS.has(t)) noun = words.length ? t : noun;
     else if (!words.includes(t) && !/^\d+\.\d+$/.test(t)) words.push(t); // "7.3 A" is a spec, not a name
   }
