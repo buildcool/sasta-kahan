@@ -40,6 +40,7 @@ so a new work session can pick up from here.
 | 2026-12-14 (runs 15–16 review) | 726 (+ 532 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (run 17 review) | 726 (+ 546 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-14 (run 18 review) | 726 (+ 575 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-15 (run 19 review) | 726 (+ 583 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -160,6 +161,14 @@ error found in them was fixed; they stay as regression checks.
     design names. Missed matches now found: "Gym", "NY", "Cosmetics", "Finish", "Volumizing" as descriptions,
     a Casio code beside the shared model code (D216 with B640WMR-5ADF), boAt's "Signature Sound" tagline.
     Left as they are: shade names without numbers, colour differences in fashion (same product, other colour).
+31. Run 19 (`typed-6.txt`, 200 everyday searches: home, kitchen, gaming, cameras, watches, bags, sports, tools,
+    stationery, toys, baby, nutrition, grooming): Flipkart 151 ok, Tata CLiQ 43, Nykaa 36, Ajio 33, Croma 25,
+    Reliance 22, Poorvika 17, Netmeds 16, PharmEasy 10; Amazon blocked again (169 of 200), Myntra and Meesho all.
+    Fixed: a version numeral right after the model number is another model ("Nikon Z50 II" for "nikon z50",
+    "R6 Mark II"), "PC Jeweller" (the word "pc" was dropped as a piece count, so "PC Chandra Jewellers" matched).
+    Also from run 18's near misses: two sized products joined by "&" are a bundle ("Facial Wash, 150ml & …
+    Moisturising Facial Wash, 150ml"), Simple's "Kind to Skin". Broad searches ("fossil watch men") give a named
+    model as "similar"; that is intended.
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -284,7 +293,8 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 16 (grocery with a location) reviewed: Done 26.
 - [x] Run 17 (`seeds-4.txt`, 420 new shared titles) reviewed: Done 29.
 - [x] Run 18 (`seeds-5.txt`, 382 shared fashion and beauty titles) reviewed: Done 30.
-- [ ] Run 19: `typed-6.txt` (200 new everyday searches: home, kitchen, gaming, cameras, watches, bags, sports, tools,
-      stationery, toys, baby, nutrition, grooming; run 49423151488): review when done.
+- [x] Run 19 (`typed-6.txt`, 200 everyday searches) reviewed: Done 31.
+- [ ] Run 20: `seeds-6.txt` (322 home, kitchen, electronics, sports, baby and nutrition titles shared from Flipkart,
+      Tata CLiQ, Poorvika, Nykaa, Decathlon, Amazon, searched on every other site): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
