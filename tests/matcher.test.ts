@@ -355,6 +355,14 @@ describe('run 10: brands, supplies and appliances', () => {
     ['gits gulab jamun mix 200 g', 'Gits Dessert Mix - Gulab Jamun, 200 g', 'exact'],
     ['cadbury bournvita 500 g', 'Bournvita Chocolate Nutrition Drink, 500 g', 'exact'],
     // model-code searches
+    // run 23
+    ['electrolux ebe4302cs', 'Electrolux 425 L Frost Free Double Door Bottom Mount 1 Star Refrigerator, Stainless Steel, EBE4302C-S', 'exact'],
+    ['philips bhh885', 'Philips Hair Straightening Brush, Naturally Straight in 5 Mins, 5X Less Frizz, Advance Ionic Keratin Tech, BHH885', 'exact'],
+    ['lg mc2146bl', 'LG 21 L Convection Microwave Oven, MC2146BL.DBKQILN ( Black )', 'exact'],
+    ['lg l257cpz3', 'LG 630 L Frost Free Side By Side Door Refrigerator, GL-L257CPZ3.DPZZEBN ( Shiny Steel )', 'exact'],
+    ['haier s800qt', 'Haier 139 cm (55 inch) QLED Ultra HD (4K) Smart Google TV, 55S800QT', 'exact'],
+    ['sony sa-sw3', 'Sony SA-SW3 Additional Wireless Subwoofer 200W ( Black )', 'exact'],
+    ['philips hl7756', 'PHILIPS HL7756 Mixer Juicer Jar', 'different'],
     ['samsung ua43f5600fuxxl', 'Samsung 109 cm (43 inch) FHD Smart TV, UA43F5600FUXXL', 'exact'],
     ['asus k3605vc-rp412ws', 'ASUS VivoBook 16X Intel Core i5 13th Gen Windows 11 Home Laptop, K3605VC-RP412WS ( Indie Black )', 'exact'],
     ['acer a514-54h', 'Acer A514-54H UN.370SI.002 Standard Laptop (Intel Core Ultra 5 processor 125H/16 GB/512 GB SSD)', 'similar'],

@@ -45,6 +45,7 @@ so a new work session can pick up from here.
 | 2026-12-15 (run 21 review) | 726 (+ 635 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 22 shards 1–2, model codes) | 726 (+ 660 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 22 all shards) | 726 (+ 664 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-15 (run 23 model codes) | 726 (+ 674 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -226,6 +227,14 @@ error found in them was fixed; they stay as regression checks.
     washer dryer's "12/7 kg" / "9/6/3 kg" is its wash size. Across runs 7–22 this found exact matches that had been
     missed for Samsung ACs and fridges, LG microwaves and washers, a Bosch fridge and an HP laptop. Search queries no
     longer split "Wi-Fi" into a stray "fi" or add "compatible" as the product noun.
+36. Run 23 (`codes-1.txt`, 240 searches by brand and model code, e.g. "lg mc2146bl", "haier s800qt"): Flipkart 96 found,
+    Reliance 82, Poorvika 45, Croma 41. Of 265 "same product" picks, every listing but one has the searched code (that
+    one is the same Xiaomi TV under its longer code). Of 37 listings that had the code without being called the same
+    product, fixed: "Bottom Mount" fridges and "Hair Straightening Brush" are not accessories, region suffixes after a
+    dot up to 8 letters ("MC2146BL.DBKQILN"), a TV's code with its screen size in front ("55S800QT"), and
+    "Additional Wireless Subwoofer". Left as they are: Acer's short laptop codes ("A325-42") cover several
+    configurations, so they stay "similar"; a code search that only finds a spare part made for that model stays
+    "different".
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -355,7 +364,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 21 (`grocery-3.txt`, 208 grocery searches from New Delhi) reviewed: Done 33.
 - [x] Run 22: `seeds-7.txt` (380 titles of every kind from run 20's listings; run 49459369770): all four shards
       reviewed (Done 35).
-- [ ] Run 23: `codes-1.txt` (240 model-number searches, `lab/jobs/codes-1.json`; run 49475511460): review when done.
-- [ ] Run 24: `typed-7.txt` (166 new everyday searches: personal care, home, baby, health, grocery, gadgets): review when done.
+- [x] Run 23: `codes-1.txt` (240 model-number searches; run 49475511460): reviewed (Done 36).
+- [ ] Run 24: `typed-7.txt` (166 new everyday searches: personal care, home, baby, health, grocery, gadgets; run 49484921025): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
