@@ -837,6 +837,7 @@ const CARE_KINDS: [string, RegExp][] = [
   ['foundation', /\bfoundation\b/],
   ['primer', /\bprimer\b/],
   ['compact', /\bcompact\s+powder\b|\bcompact\b(?=\s*(?:spf|$|-))/],
+  ['talc', /\b(?:baby|talc|talcum|body|prickly\s+heat|dusting|cooling)\s+powder\b/],
 ];
 function careKinds(text: string, whole = false): string[] {
   const t = normalize(whole ? text : namePart(text)).replace(/\bcream\s+(?:cleanser|hand\s*wash|body\s*wash|shampoo)\b/g, (m) => m.split(/\s+/).slice(1).join(' '));

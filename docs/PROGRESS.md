@@ -297,6 +297,7 @@ error found in them was fixed; they stay as regression checks.
     sanitary pad sizes count ("XL+" isn't a mixed "3XL+, 5XL" pack).
 47. Run 29 shard 0 (Croma 35 ok, Netmeds 38, Amazon mostly blocked): infant formula stages count (Aptamil "1 …
     From Birth" isn't the Stage 2 tin) and a cottony pad isn't the dry-cover one. Run 29 is fully reviewed.
+48. Run 31 shard 3 (BigBasket 38 ok): baby powder isn't baby wash (talc is its own kind of product).
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -431,7 +432,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 25: `codes-2.txt` (210 brand + model-code searches; run 49490089523): reviewed (Done 38).
 - [x] Run 26: `seeds-8.txt` (335 product titles from run 24's listings; run 49495426839): reviewed (Done 39, 42).
 - [x] Run 29: `seeds-9.txt` (335 product titles from run 26's listings; run 49517103976): reviewed (Done 43, 45, 47).
-- [ ] Run 31: `seeds-g1.txt` (260 grocery titles from run 27, product mode, Koramangala; run 49528345738): shard 1 reviewed (Done 46); 0, 2, 3 to review.
+- [ ] Run 31: `seeds-g1.txt` (260 grocery titles from run 27, product mode, Koramangala; run 49528345738): shards 1 and 3 reviewed (Done 46, 48); 0 and 2 to review.
 - [x] Run 30: `typed-8.txt` (158 loosely typed everyday searches; run 49519357829): reviewed (Done 44).
 - [x] Run 27: `grocery-4.txt` (205 grocery searches from Powai, Mumbai; run 49510720242): reviewed (Done 40).
 - [x] Run 28: Flipkart Minutes from five places (run 49515320748): Done 41.
