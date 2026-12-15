@@ -68,6 +68,7 @@ export function normalize(s: string): string {
     .replace(/\bchana\s+dal\s+(?:fine\s+)?besan\b/g, 'besan') // besan is chana dal flour
     .replace(/\bpepper\s+(?:kali\s+)?mirch\b/g, 'pepper') // the Hindi name beside the English one
     .replace(/\bhigh\s+fib(?:re|er)\b/g, 'highfibre')
+    .replace(/\beggless\s+(?=(?:veg\s+)?mayo)|\bveg\s+eggless\s+(?=mayo)/g, 'veg ').replace(/(\bmayonnaise\b.*?)\beggless\b/g, '$1veg')
     .replace(/\bdanedar\s+(?=(?:cow\s+|desi\s+)?ghee\b)/g, '') // granular ghee is the plain one
     .replace(/\b(?:besan\s+gram\s+flour|gram\s+flour\s+(?:fine\s+)?besan)\b/g, 'besan')
     .replace(/\blite\s+15pct\s+low\s+sodium\b/g, 'lite').replace(/\bpower\s+breakfast\b/g, ' ').replace(/\bprocessed\s+cheese\b/g, 'cheese')
@@ -557,7 +558,7 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
   const out: string[] = [];
   let ended = false;
   // "CMF by Nothing", "Diwas by Manyavar", "Interio by Godrej": the parent brand, not a variant.
-  const byBrand = new Set([...title.toLowerCase().matchAll(/\bby\s+([a-z][a-z0-9]*)/g)].map((m) => m[1]));
+  const byBrand = new Set([...title.toLowerCase().matchAll(/\bby\s+(?:dr\.?\s+)?([a-z][a-z0-9]*)/g)].flatMap((m) => (/^by\s+dr\b/.test(m[0]) ? ['dr', m[1]] : [m[1]])));
   // The listing's head must name the same appliance ("Car Cleaning Kit with Mini Vacuum" isn't a vacuum cleaner).
   const noun = normalize(ref.text).match(APPLIANCE_NOUN)?.[0];
   const brandOnly =
@@ -1279,8 +1280,8 @@ function isCombo(refText: string, title: string): boolean {
   const flat = (x: string) => x.toLowerCase().replace(/['’]/g, '').replace(/[^\w&+.]+/g, ' ');
   if (again && again.test(flat(title)) && !again.test(flat(refText))) return true;
   // "Facial Wash, 150ml & Moisturising Facial Wash, 150ml", "Fluid SPF 50 (50g) & Water Gel (15 g)": two sized products.
-  const unit = String.raw`\d(?:\.\d+)?\s*(?:g|gm|gms|grams?|ml|kg|l|ltr)\b`;
-  if (new RegExp(`${unit}\\s*\\)?\\s*(?:&|\\+)\\s*[a-z][^|]*?${unit}`, 'i').test(title) && !/[&+]/.test(refText)) return true;
+  const unit = String.raw`\d(?:\.\d+)?\s*(?:g|gm|gms|grams?|ml|kg|l|ltr)(?:\b|(?=x\d))`; // "40gx2"
+  if (new RegExp(`${unit}\\s*\\)?\\s*(?:&|\\+)\\s*(?:[a-z]|\\d+\\s+[a-z]{3,})[^|]*?${unit}`, 'i').test(title) && !/[&+]/.test(refText)) return true;
   // "Colossal Kajal, Eyeliner, and Mascara Set": other makeup in the set.
   if (/\bset\b/i.test(head) && !/\bset\b/i.test(refText)) {
     const ck = careKinds(head, true);
@@ -1337,6 +1338,13 @@ function sizeStatus(ref: Quantity | undefined, l: Quantity | undefined, title: s
   return s === 'unknown' ? 'unknown' : s;
 }
 
+// Listings often drop the maker: "Bournvita Chocolate Nutrition Drink" is Cadbury's, "KitKat" Nestlé's.
+const MAKER_LINES: Record<string, RegExp> = {
+  cadbury: /\b(?:bournvita|dairy\s*milk|5\s*star|gems|perk|silk|celebrations|fuse|bournville|oreo)\b/,
+  nestle: /\b(?:maggi|kit\s*kat|kitkat|munch|milkybar|nescafe|cerelac|lactogen|everyday)\b/,
+};
+const makerDropped = (t: string, titleNorm: string) => !!MAKER_LINES[t]?.test(titleNorm);
+
 /** Score 0..1 plus the reasons, for one listing title. */
 // Sellers stuff other products' names into titles for search: "… Loved by Fans of PS5, Xbox Series X",
 // "Inspired by Davidoff Cool Water". What comes after such a phrase isn't this product.
@@ -1384,7 +1392,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     const w = weight(t, i) * ((need && !need.has(t)) || (need && unstated(t)) ? extraWeight : partFound && GENERIC.has(t) ? 0.2 : need && techName && GENERIC.has(t) && !/^(?:wireless|wired|smart)$/.test(t) ? 0.4 : 1);
     total += w;
     // Reliance drops Samsung's "Galaxy": "Samsung M36 5G", "Samsung S10 FE … Tablet".
-    if (hitIn(t, tp, rt[i + 1]) || (i > 0 && tp.set.has(rt[i - 1] + t)) || (t === 'galaxy' && tp.set.has('samsung'))) {
+    if (hitIn(t, tp, rt[i + 1]) || (i > 0 && tp.set.has(rt[i - 1] + t)) || (t === 'galaxy' && tp.set.has('samsung')) || makerDropped(t, titleNorm)) {
       hit += w;
       found.push(t);
     } else {
@@ -1440,7 +1448,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // The first word is usually the brand: another brand's serum isn't "similar" to this one.
   if (rt.length >= 2 && missing[0] === rt[0]) s = Math.min(s, 0.5);
   // The brand only in a shade or flavour name ("Matte Lipstick - Sugar Kisses" for "sugar matte lipstick").
-  else if (ref.mode === 'query' && !BRANDLESS.test(ref.text) && !COVER_SEARCH.test(ref.text) && (rt.length >= 2 ? !titleNorm.includes(`${rt[0]} ${rt[1]}`) : !!ref.qty && detectCategories(rt[0]).includes('general')) && brandOutsideName(rt[0], title, rt.length >= 2)) s = Math.min(s, 0.5);
+  else if (ref.mode === 'query' && !BRANDLESS.test(ref.text) && !COVER_SEARCH.test(ref.text) && (rt.length >= 2 ? !titleNorm.includes(`${rt[0]} ${rt[1]}`) : !!ref.qty && detectCategories(rt[0]).includes('general')) && brandOutsideName(rt[0], title, rt.length >= 2) && !makerDropped(rt[0], titleNorm)) s = Math.min(s, 0.5);
   // One-word brand search ("boost", "rasna"): titles open with the brand, so the word deep inside
   // another brand's name ("MOIZ XL Hydro Boost Cream", "Jiva Ayurveda Rasna Saptak Kwath"), or only in
   // a longer word ("Immunity Booster"), is another product.
