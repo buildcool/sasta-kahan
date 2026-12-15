@@ -434,6 +434,11 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 29: `seeds-9.txt` (335 product titles from run 26's listings; run 49517103976): reviewed (Done 43, 45, 47).
 - [ ] Run 31: `seeds-g1.txt` (260 grocery titles from run 27, product mode, Koramangala; run 49528345738): shards 1 and 3 reviewed (Done 46, 48); 0 and 2 to review.
 - [ ] Run 34: `seeds-10.txt` (361 product titles from run 29's listings; run 49539511874): running.
+- [ ] Run 31 shards 0 and 2 (Flipkart Minutes 155 ok from Koramangala): picks reviewed; one wrong ("Harpic …
+  Lemon" matched "Harpic … Floral"). Adding scent words (floral, rose, marine…) to the flavour check fixed it but
+  changed 259 other picks ("Marine Collagen" read as a scent), so it was left out; needs a narrower fix.
+- [ ] Runs 34, 35 and 38: were still running when work paused (2026-12-15); fetch with `scripts/lab-fetch.ts`
+  (logs kept 14 days) and review.
 - [ ] Run 38: `codes-3.txt` (220 brand + model-code searches from listings of runs 26–31; run 49543531048): running.
 - [ ] Run 35: Zepto, Instamart and Blinkit read in a real browser from Koramangala (60 grocery searches; run
   49540268801). The lab now has a browser (`scripts/lab-browser.ts`, Playwright with the runner's Chrome) that does
