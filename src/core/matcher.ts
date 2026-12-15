@@ -15,7 +15,7 @@ const STOP = new Set(['for', 'with', 'and', 'the', 'of', 'in', 'on', 'a', 'an', 
 // Unit words after a number get one spelling, so "5 litre", "5 L" and "5Ltr" are the same token ("5l").
 const UNIT_WORDS = 'millilit(?:er|re)s?|mls?|lit(?:er|re)s?|ltrs?|lt|l|kilo(?:gram)?s?|kgs?|grams?|gms?|gm|gr|g|gb|tb|mah|watts?|w|inch(?:es)?|mm|cms?|tons?|hz|mp';
 // Only a number on its own: "v2 L" (Puma Smash v2 L) is not 2 litres.
-const UNIT_AFTER_NUMBER = new RegExp(`(?<![a-z\\d.])(\\d+(?:\\.\\d+)?)\\s*(${UNIT_WORDS})(?![a-z])`, 'g');
+const UNIT_AFTER_NUMBER = new RegExp(`(?<![a-z\\d.])(\\d+(?:\\.\\d+)?)\\s*(${UNIT_WORDS})(?![a-z])(?!-\\d)`, 'g'); // not "Zodiac 2.0 MG-235"
 
 function canonicalUnit(u: string): string {
   if (/^(millilit|mls?$)/.test(u)) return 'ml';
@@ -63,6 +63,7 @@ export function normalize(s: string): string {
     .replace(/\bm\.a\.c\b\.?/g, 'mac') // M.A.C
     .replace(/\b(?:eon\s*|e)(marvel|impress|vibe|regalis|inspire|valor)\b/g, '$1') // Godrej's "RD EMARVEL 207B", "EONREGALIS": the Marvel, Regalis lines
     .replace(/\bzeb[\s-]+(?=[a-z])/g, '').replace(/\barmor\b/g, 'armour') // Zebronics' "Zeb-Sound Feast" is the "Sound Feast"; US spelling
+    .replace(/\b([a-z]{2,4})\.(?=[a-z]{1,4}\d{3})/g, '$1 ').replace(/(\d[a-z]{0,5})\.([a-z]{2,5})\b/g, '$1 $2') // "RAS.Y518PCAISL", "ASNQ18KNXE1.AMLG"
     .replace(/\bsignature\s+sound\b/g, 'sound') // boAt's "Signature Sound" is a tagline, not an edition
     .replace(/\bglass\s+and\s+surface\b/g, 'glass') // Colin "Glass and Surface Cleaner"
     .replace(/\bchana\s+dal\s+(?:fine\s+)?besan\b/g, 'besan') // besan is chana dal flour
@@ -81,7 +82,7 @@ export function normalize(s: string): string {
     .replace(/\bair\s+(fryer|purifier|conditioner|cooler)s?\b/g, 'air$1').replace(/\bmulti[\s-]*function(?:al)?\b/g, 'multifunction').replace(/\btru(?:e|ly)\s+wireless(?:\s+stereo)?\b/g, 'tws').replace(/\bin[\s-]+ear\b/g, 'inear').replace(/\b(?:intel\s+)?core\s+(i[3579])\b/g, '$1').replace(/\b\d+\s*fps\b/g, 'fps') // "Air" here isn't the MacBook Air variant
     .replace(/\b(?:pack|set|combo|box) of (\d+)\b/g, '$1pack') // "pack of 12" is a count, not a model number
     .replace(/\b(\d{1,3})\s*-?\s*packs?\b/g, '$1pack') // "12 pack" too
-    .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
+    .replace(/(\d+(?:\.\d+)?)\s*(?:mg|mcg|iu)\b(?!-\d)/g, '$1') // Dolo 650 Mg → dolo 650: the dose is the model number
     .replace(/\bliv\s*-?\s*52\b/g, 'liv52') // a name, not 52 tablets
     // "15 Tablets", "15's": a count, not a model. "Dolo 650 Tablet", "Dolo 650 Mg Tablets": the strength.
     .replace(/\b(\d{1,4})\s*(?:s\b|nos\b|(?=\s*(?:tablets|capsules|softgels|tabs|(?:tablet|capsule|softgel)\s*\(s\))))/g, (m, n: string, at: number, all: string) =>
@@ -1257,7 +1258,7 @@ function isCombo(refText: string, title: string): boolean {
   // "Combo Pack of 2 … Shampoo", "Star Combo - Lay's … (Pack of 2)": more of the same thing, a size question.
   const multipack = /\b(?:pack|combo|set)\s+of\s+\d|\b\d+\s*(?:x|pcs|pieces|units)\b/i.test(head) && !/[+&]|\)\s+and\s/i.test(head); // "Set of 2 Baby Lotion (400 ml) and Baby Wash"
   // A drill or tool kit is one product: the tool with its bits.
-  const toolKit = /\b(?:drill|tool|tools|repair|screwdriver|socket|bits?|first aid|cricket|starter|cleaning|lens|building|soldering|glucometer|meter|monitor|filter|service)\s+kit\b/i;
+  const toolKit = /\b(?:drill|tool|tools|repair|grooming|ducting|screwdriver|socket|bits?|first aid|cricket|starter|cleaning|lens|building|soldering|glucometer|meter|monitor|filter|service)\s+kit\b/i;
   // DJI's "Standard Combo" is the camera in its base box.
   // "Gift Set Non-Stick Cookware Set" for a cookware set: the set is the product.
   const giftSet = /\bsets?\b/i.test(refText) && !/\bhampers?\b|rakhi|sampler|trial/i.test(head) ? /\bgift\s+sets?\b/gi : /^\b$/;
@@ -1365,6 +1366,15 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   tp.list = tp.list.filter((t) => !isSizeToken(t));
   const found: string[] = [];
   const missing: string[] = [];
+  // A search by a full model code ("ua43f5600fuxxl", "K3605VC-RP412WS", "MW1K3HN"): the listing with that code is that
+  // model, whatever else its title says, unless it is made "for" it.
+  const titleFlat = title.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const codes = ref.mode === 'query' ? ref.text.toLowerCase().split(/\s+/).filter((w) => /^[a-z0-9]+(?:[-/.][a-z0-9]+)*$/.test(w) && /\d/.test(w) && /[a-z]/.test(w) && !isSizeToken(w.replace(/[-/.]/g, '')) && !/^\d+(?:\.\d+)?[a-z]{1,4}$/.test(w)).map((w) => w.replace(/[-/.]/g, '')) : [];
+  // A laptop's short model code ("A514-54H") covers several configurations; Apple's part numbers are one each.
+  const laptop = /\b(?:laptop|notebook|chromebook|macbook)\b/i.test(title) && !/\b(?:adapter|charger|bag|sleeve|stand|battery|skin|backpack)\b/i.test(title) && !/^\s*apple\b/i.test(ref.text);
+  const fullCode = codes.some((c) => c.length >= (laptop ? 10 : 6) && titleFlat.includes(c)) &&
+    !(/\bcompatible\b/i.test(title) && !/\bcompatible\b/i.test(ref.text)) &&
+    !new RegExp(`\\b(?:for|compatible|fits|replacement)\\b(?:\\s+\\S+){0,4}?\\s+${normalize(ref.text).split(' ').find((w) => /\d/.test(w) && /[a-z]/.test(w)) ?? '(?!)'}`).test(titleNorm);
 
   // In product mode only the reference's name has to be in the listing (its feature list is marketing).
   const refName = ref.mode === 'product' ? tokens(namePart(ref.text)).filter((t) => !isSizeToken(t)) : rt;
@@ -1553,6 +1563,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     const first = Math.min(...codeAt);
     extra.splice(0, extra.length, ...extra.filter((w) => !(VARIANT_WORDS.has(w) && tp.list.indexOf(w) >= 0 && tp.list.indexOf(w) < first && tp.list.lastIndexOf(w) < first)));
   }
+  if (fullCode) extra.length = 0;
   if (extra.length) {
     why.extra = extra;
     why.variant = extra.find((w) => isVariant(w, ref)) ?? extra[0];

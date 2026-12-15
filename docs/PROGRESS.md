@@ -196,6 +196,14 @@ error found in them was fixed; they stay as regression checks.
     "Glass and Surface", Salt Lite "15% Low Sodium", "Power Breakfast", Pears "Glycerin", Gits "Dessert Mix".
     Left as they are: a search without a flavour takes any flavour (Glucon-D orange, Tulsi Lemon & Ginger);
     "Classic" stays a variant word (Mother Dairy Classic Dahi shows as "similar").
+34. Model-number searches (offline check of 239 codes taken from earlier runs' listings, then `codes-1.txt` for a lab
+    run): a search by a full model code ("samsung ua43f5600fuxxl", "asus k3605vc-rp412ws", "apple mw1k3hn") now
+    takes the listing with that code as the same item, whatever else its title says (was "similar"); 162 → 227 of
+    239 exact. Not for a laptop's short code ("A514-54H" covers several RAM/SSD configurations), not when the
+    listing is made "for", "compatible" with or a "replacement" for it, and accessories stay accessories ("PHILIPS
+    HL7756 Mixer Juicer Jar" is a spare jar named after the mixer). Also: Hitachi "RAS.Y518PCAISL" and LG
+    "…E1.AMLG" codes split from their prefix/suffix, "Zodiac 2.0 MG-235" isn't 2 mg, grooming and ducting kits
+    are one product.
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
