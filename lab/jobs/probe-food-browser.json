@@ -3,7 +3,7 @@
  "input": "lab/queries/probe-food-browser.txt",
  "browser": true,
  "delayMs": 3000,
- "probeCapture": "swiggy\\.com/(?:dapi|api|mapi)/|zomato\\.com/webroutes/",
+ "probeCapture": "swiggy\\.com/(?:dapi|api|mapi)/|zomato\\.com/webroutes/(?!auth|jumbo)",
  "probeCookies": [
   {
    "url": "https://www.swiggy.com",

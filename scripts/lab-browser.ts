@@ -21,6 +21,16 @@ export function toCookie(url: string, line: string) {
   return { name: pair.slice(0, eq).trim(), value: pair.slice(eq + 1).trim(), domain: domain ?? new URL(url).hostname, path: '/' };
 }
 
+const utf8 = new TextDecoder('utf-8', { fatal: true });
+/** The body as text, or "base64:…" when it isn't text. */
+export function asText(bytes: Uint8Array): string {
+  try {
+    return utf8.decode(bytes);
+  } catch {
+    return `base64:${Buffer.from(bytes).toString('base64')}`;
+  }
+}
+
 /** `waitAll`: keep capturing until the timeout (probes), instead of stopping soon after the first answer. */
 export async function readPage(req: PageRequest, userAgent: string, waitAll = false): Promise<PageResult> {
   browser ??= launch();
@@ -45,7 +55,8 @@ export async function readPage(req: PageRequest, userAgent: string, waitAll = fa
       page.on('response', async (r) => {
         if (!re.test(r.url())) return;
         try {
-          keep(r.url(), r.status(), await r.text());
+          // Binary answers (Swiggy's protobuf menus) go as base64, so no byte is lost to text decoding.
+          keep(r.url(), r.status(), asText(await r.body()));
           // The page's own search answered; a moment more catches a second batch.
           if (r.status() === 200 && !waitAll) setTimeout(() => finish('done'), 800);
         } catch {

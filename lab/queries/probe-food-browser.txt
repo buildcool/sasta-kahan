@@ -1,5 +1,6 @@
-# Food, third look: the same restaurant pages in a real browser, keeping the JSON the page itself loads. Koramangala.
+# Food, fourth look (browser, Koramangala): both apps' restaurant lists, and Swiggy menus kept as bytes.
+https://www.swiggy.com/restaurants
+https://www.zomato.com/bangalore/delivery-in-koramangala
 https://www.swiggy.com/restaurants/theobroma-koramangala-bangalore-426776
 https://www.swiggy.com/restaurants/biryani-blues-koramangala-bangalore-445274
 https://www.swiggy.com/restaurants/samosa-party-koramangala-bangalore-74444
-https://www.zomato.com/bangalore/beijing-bites-koramangala-5th-block/order
