@@ -1610,6 +1610,13 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), resClash(ref.text, title), nonClash(ref.text, title), partKindClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   // "FS-RAW318HIDO" for "RAW318HIDO": the same part number with the maker's prefix.
   extra.splice(0, extra.length, ...extra.filter((w) => !refP.list.some((r) => isPartNumber(r) && r !== w && w.endsWith(r) && /^[a-z]{1,3}$/.test(w.slice(0, -r.length)))));
+  // "HP GT52 for GT5810/GT5820 … Cyan Ink Bottle": the printers an ink fits, not another ink.
+  if (/\b(?:ink|toner|cartridges?|drum unit|ribbon)\b/i.test(ref.text)) {
+    const [head, ...rest] = title.toLowerCase().split(/\b(?:for|compatible with|suitable for|fits)\b/);
+    const fits = new Set(tokens(rest.join(' ')));
+    const own = new Set(tokens(head));
+    extra.splice(0, extra.length, ...extra.filter((w) => !(/\d/.test(w) && /[a-z]/.test(w) && fits.has(w) && !own.has(w))));
+  }
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;

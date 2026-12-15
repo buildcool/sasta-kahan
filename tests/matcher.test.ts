@@ -562,6 +562,7 @@ describe('run 13: shared products', () => {
     ['LISTERINE Mouthwash - Coolmint, 500 ml', 'Listerine Coolmint Mouthwash 500 ml', 'exact'],
     ['Crompton High Speed Torpedo 400 mm Table Fan ( Black )', 'Crompton ?Torpedo | High Speed | Economy with 2 Year Warranty Ultra High Speed 400 mm Pedestal Fan, 1 Star | Black | Pack of 1', 'similar'],
     ['Mother Sparsh 99 % Pure Water Unscented Baby Wipes 72 Pcs', 'Mother Sparsh 99% Pure Water (Unscented) Baby Wipes I 72 Pcs/Pack - Pack Of 3, 3 Wipes(s)', 'size'],
+    ['HP GT52 Original Ink Bottle, Cyan', 'HP GT52 for GT5810/GT5820/Ink Tank-310, 410 Series Cyan Ink Bottle', 'exact'],
     ['hk vitals Glutathione Effervescent, Orange | L-Glutathione with Vitamin C, E, 15 Tablets', 'Hk Vitals Glutathione (Watermelon | 15 Effervescent Tablets) | L-Glutathione Tablets, 15 Effervescent Tablet(s)', 'similar'],
     ['JBL Partybox Encore Essential 100W Bluetooth Speaker ( Black )', 'JBL Partybox Encore Essential 2,AI Sound Boost, 15Hrs Playtime,Guitar & Mic Inputs 100 W Bluetooth Home Audio Speaker, Black', 'similar'],
     // run 22
