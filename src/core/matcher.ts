@@ -68,6 +68,7 @@ export function normalize(s: string): string {
     .replace(/\bzeb[\s-]+(?=[a-z])/g, '').replace(/\barmor\b/g, 'armour') // Zebronics' "Zeb-Sound Feast" is the "Sound Feast"; US spelling
     .replace(/\b([a-z]{2,4})\.(?=[a-z]{1,4}\d{3})/g, '$1 ').replace(/(\d[a-z]{0,5})\.([a-z]{2,5})\b/g, '$1 $2') // "RAS.Y518PCAISL", "ASNQ18KNXE1.AMLG"
     .replace(/\b(calvin\s+klein|pepe)\s+jeans\b/, '$1 brandjeans') // the brand's "Jeans" isn't the jeans
+    .replace(/\bfiretv\b/g, 'fire tv') // Croma's "Firetv Stick"
     .replace(/\bcarvaan\s+(premium|mini|go)\b/g, 'carvaan carvaan$1') // Saregama's models
     .replace(/\bsignature\s+sound\b/g, 'sound') // boAt's "Signature Sound" is a tagline, not an edition
     .replace(/\bglass\s+and\s+surface\b/g, 'glass') // Colin "Glass and Surface Cleaner"
@@ -194,7 +195,7 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
     }
     if (value > 0) found.push({ value: Math.round(value * 100) / 100, unit });
   }
-  const packM = t.match(/pack of (\d+)|\b(?:wipes|pads|napkins|diapers|tablets|capsules|tea\s*bags|pcs|pieces)\s+(\d{1,3})$|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?\b(\d+)\s*(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels|condoms?|condom\(s\)|pads|wipes|napkins|tea\s*bags|(?:test\s*)?strips)\)?|strip of (\d+)|test\s*strips\s*-\s*(\d+)\b|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b/);
+  const packM = t.match(/pack of (\d+)|\b(?:wipes|pads|napkins|diapers|tablets|capsules|tea\s*bags|pcs|pieces)\s+(\d{1,3})$|set of (\d+)|(\d+)\s*(?:x|\*)\s*\d+(?:\.\d+)?\s*(?:ml|g|gm|l|kg)|\(?\b(\d+)\s*(?:(?:effervescent|chewable|veg|vegetarian|soft)\s+(?=tablets|capsules|softgels))?(?:pcs|pieces|n|count|units|sachets|bars|rolls|tablets|capsules|softgels|condoms?|condom\(s\)|pads|wipes|napkins|tea\s*bags|(?:test\s*)?strips)\)?|strip of (\d+)|test\s*strips\s*-\s*(\d+)\b|\b(\d+)\s*['’]s\b|combo of (\d+)|\b(\d{1,3})\s*-?\s*packs?\b/);
   let pack = 1;
   // "2 x 30 Tablets": two bottles of 30.
   const packs = t.match(/\b(\d{1,2})\s*(?:x|\*)\s*(\d{1,3})\s*(?:tablets|capsules|softgels|strips|pcs)\b/);
@@ -316,7 +317,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'eos assn memory plain launch vertical kind standardised standardized indias hygienic sev glycerin dessert voltage sulphurless sulfurless highfibre kachi ghani volumizing bottom ambidextrous gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'eos assn streaming device memory plain launch vertical kind standardised standardized indias hygienic sev glycerin dessert voltage sulphurless sulfurless highfibre kachi ghani volumizing bottom ambidextrous gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -1410,7 +1411,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   let total = 0;
   // Product mode: when the listing has the product's part number ("WH1000XM5"), the generic words of the
   // name ("Wireless Noise Cancelling Headphones") are just how each site describes it.
-  const partFound = !!need && refName.some((t) => isPartNumber(t) && (tp.set.has(t) || tp.joins.has(t)));
+  const partFound = !!need && rt.some((t) => isPartNumber(t) && (tp.set.has(t) || tp.joins.has(t)));
   const techName = ref.cats.includes('electronics') && !ref.cats.some((c) => c === 'fashion' || c === 'beauty' || c === 'grocery');
   // "2.5W" the listing doesn't state: a spec, not the name (a different wattage is a model clash above).
   const unitOf = (t: string) => t.match(/^\d+(?:\.\d+)?(w|mah)$/)?.[1];
@@ -1566,6 +1567,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
   for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), resClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  // "FS-RAW318HIDO" for "RAW318HIDO": the same part number with the maker's prefix.
+  extra.splice(0, extra.length, ...extra.filter((w) => !refP.list.some((r) => isPartNumber(r) && r !== w && w.endsWith(r) && /^[a-z]{1,3}$/.test(w.slice(0, -r.length)))));
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
@@ -1630,6 +1633,11 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (forDev && ref.mode === 'product') {
     const models = tokens(forDev[1]).filter((t) => /\d/.test(t) && !isSizeToken(t) && !/^\d+g$/.test(t) && !/^(?:5g|4g)$/.test(t));
     if (models.length && !models.some((t) => hitIn(t, tp) || tp.joins.has(t))) s = Math.min(s, 0.5);
+  }
+  // "Dell KB216, MS116 Combo Set" against the KB216 keyboard alone: half the set.
+  if (ref.mode === 'product' && /\b(?:combo|bundle|set)\b/i.test(ref.text) && !/\b(?:combo|bundle|set|kit|with|\+)\b|\+/i.test(namePart(title))) {
+    const codes = [...new Set(tokens(ref.text).filter((t) => /\d/.test(t) && /[a-z]/.test(t) && t.length >= 4 && !isSizeToken(t)))];
+    if (codes.length >= 2 && codes.some((t) => hitIn(t, tp)) && codes.some((t) => !hitIn(t, tp) && !tp.joins.has(t))) s = Math.min(s, 0.84);
   }
   // "Marvel's Wolverine" against "PlayStation Plus", "Feather Diaper Pants" against "Baby Bedding": only the brand in common.
   if (need) {

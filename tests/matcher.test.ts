@@ -525,6 +525,10 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 22
+    ['DELL Dell KB216, MS116 Combo Set Combo Set, Black', 'DELL KB216 Wired Keyboard with Multimedia Keys (Spill Resistant, Black)', 'similar'],
+    ['Fast&Up Reload Instant Hydration And Energy Drink - 80 Effervescent Tablets -Orange Flavour, 80 Effervescent Tablet(s)', "Fast&Up Reload Hydration and Energy Effervescent Tablet - Orange Flavour 20's", 'size'],
+    ['HITACHI Kaze Plus 1.5 Ton 3 Star Fixed Speed Window AC (Copper Condenser, RAW318HIDO)', 'Hitachi KAZE+ 1.5 Ton 3 Star Window AC (FS-RAW318HIDO)', 'exact'],
+    ['Amazon Fire TV Stick HD', 'amazon Fire TV Stick HD Streaming Device with Alexa Voice Search (Dolby Atmos, Wi-Fi 6, Black)', 'exact'],
     ['Apple Watch SE 3 GPS+Cellular with Navy Blue Sport Band - S/M (40mm Retina LTPO OLED Display, Midnight Aluminium Case)', 'Apple Watch SE 3 GPS+Cellular 44mm Aluminium Case with Navy Blue Sport Band - M/L, Navy Blue Strap, Medium/Large', 'similar'],
     ['Apple Watch SE 3 GPS+Cellular with Navy Blue Sport Band - S/M (40mm Retina LTPO OLED Display, Midnight Aluminium Case)', 'Apple Watch SE 3 2026 GPS + Cellular Aluminium Case with Navy Blue Sport Band S/M ( Midnight, 40 mm )', 'exact'],
     ['Calvin Klein Jeans Blue Cotton Slim Fit Jeans', 'Calvin Klein Jeans Men Slim Fit Shirt with Logo Embroidery', 'similar'],
