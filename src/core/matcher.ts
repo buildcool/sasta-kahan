@@ -411,8 +411,8 @@ function hitIn(t: string, p: Prepared, next?: string): boolean {
   // A cream sold as "moisturiser" — but not when the listing says it's a lotion or gel.
   if (t === 'cream' && p.set.has('moisturiser') && !p.set.has('lotion') && !p.set.has('gel')) return true;
   if (/^(?:slim|regular|skinny|relaxed|straight|tapered|comfort)fit$/.test(t) && p.set.has(t.slice(0, -3))) return true; // "Slim Men Jeans"
-  // A TV's code with its screen size in front: "55S800QT" for "s800qt".
-  if (t.length >= 5 && /^[a-z]{1,3}\d{2,4}[a-z0-9]*$/.test(t) && p.list.some((w) => w.length === t.length + 2 && /^(?:24|32|40|43|50|55|58|65|75|85|98)$/.test(w.slice(0, 2)) && w.slice(2) === t)) return true;
+  // A TV's or laptop's code with its screen size in front: "55S800QT" for "s800qt", "15-FD0664TU" for "fd0664tu".
+  if (t.length >= 5 && /^[a-z]{1,3}\d{2,4}[a-z0-9]*$/.test(t) && p.list.some((w) => w.length === t.length + 2 && /^(?:1[3-7]|24|32|40|43|50|55|58|65|75|85|98)$/.test(w.slice(0, 2)) && w.slice(2) === t)) return true;
   if (isModelToken(t)) return false; // numbers must match exactly: 50 ≠ 50ml, 181 ≠ 1810
   // Plurals and word endings: shoe/shoes, cooker/cookers, sneaker/sneakers.
   for (const w of p.list) {
@@ -1407,7 +1407,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   const codes = ref.mode === 'query' ? ref.text.toLowerCase().split(/\s+/).filter((w) => /^[a-z0-9]+(?:[-/.][a-z0-9]+)*$/.test(w) && /\d/.test(w) && /[a-z]/.test(w) && !isSizeToken(w.replace(/[-/.]/g, '')) && !/^\d+(?:\.\d+)?[a-z]{1,4}$/.test(w)).map((w) => w.replace(/[-/.]/g, '')) : [];
   // A laptop's short model code ("A514-54H") covers several configurations; Apple's part numbers are one each.
   const laptop = /\b(?:laptop|notebook|chromebook|macbook)\b/i.test(title) && !/\b(?:adapter|charger|bag|sleeve|stand|battery|skin|backpack)\b/i.test(title) && !/^\s*apple\b/i.test(ref.text);
-  const fullCode = codes.some((c) => c.length >= (laptop ? 10 : 6) && titleFlat.includes(c)) &&
+  // HP's "fd0664tu" / "fa2197tx" name one configuration.
+  const fullCode = codes.some((c) => (c.length >= (laptop ? 10 : 6) || (laptop && /^[a-z]{2}\d{4}(?:tu|tx|au|ax)$/.test(c))) && titleFlat.includes(c)) &&
     !(/\bcompatible\b/i.test(title) && !/\bcompatible\b/i.test(ref.text)) &&
     !new RegExp(`\\b(?:for|compatible|fits|replacement)\\b(?:\\s+\\S+){0,4}?\\s+${normalize(ref.text).split(' ').find((w) => /\d/.test(w) && /[a-z]/.test(w)) ?? '(?!)'}`).test(titleNorm);
 

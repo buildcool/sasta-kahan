@@ -370,6 +370,9 @@ describe('run 10: brands, supplies and appliances', () => {
     ['hawkins futura hard anodised pressure cooker 3 l', 'Hawkins Futura (FP30) 3 L Inner Lid Pressure Cooker, Hard Anodized', 'exact'],
     ['the derma co 1 percent hyaluronic sunscreen 50 g', 'The Derma Co Sunscreen - SPF 50 PA++++ 1% Hyaluronic Sunscreen Aqua Ultra Light Gel with SPF 50 PA++++, 50 g', 'exact'],
     ['neutrogena ultra sheer sunscreen spf 50 88 ml', 'Neutrogena Ultra Sheer Sunblock SPF 50, 88 ml', 'exact'],
+    // run 25
+    ['hp fd0664tu', 'HP 15 (i5 14th Gen) Intel Core 5 120U - (16 GB/512 GB SSD/Windows 11 Home) 15-FD0664TU / 15-Fd0640TU Thin and Light Laptop, 15.6 Inch, Natural Silver', 'exact'],
+    ['acer a114-45', 'Acer Aspire One Intel Celeron Dual Core N4500 - (12 GB/500 GB SSD/Windows 11 Home) A114-45 Thin and Light Laptop, 14 Inch', 'similar'],
     // a search by an accessory's own code
     ['anker a2636y21', 'Anker Powerport A2636Y21 35W Dual Port Wall Charger (White)', 'exact'],
     ['optisafe swtgopglsaa17', 'OptiSafe SWTGOPGLSAA17 Tempered Glass for SAMSUNG A17 (9H Surface Hardness)', 'exact'],
