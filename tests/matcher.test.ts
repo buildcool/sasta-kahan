@@ -448,7 +448,7 @@ describe('run 10: brands, supplies and appliances', () => {
     ['oppo reno 14 5g 12gb 256gb', 'Oppo Reno 14 5G 256 GB, 8 GB RAM, Forest Green, Mobile Phone', 'similar'],
     ['oppo reno 14 5g 12gb 256gb', 'Oppo Reno 14 5G 256 GB, 12 GB RAM, Forest Green, Mobile Phone', 'exact'],
     ['jio airfiber', 'Jio AX6000 Mesh WiFi 6 Device, Works with JioAirFiber Only, Jio True AI Mesh, Dual Band', 'different'],
-    ['r for rabbit stroller', 'R for Rabbit Chocolate Ride Stroller Rainbow Pram', 'exact'],
+    ['r for rabbit stroller', 'R for Rabbit Chocolate Ride Stroller Rainbow Pram', 'similar'],
     ['vicks vaporub 25 ml', 'Vicks Vaporub | Xtra Strong | Relief From Cold Cough | Headache & Body Pain 25 Ml', 'similar'],
     ['vicks vaporub 25 ml', 'Vicks Vaporub | Relief From Cold Cough | Headache & Body Pain 25 Ml', 'exact'],
     ['mi smart air purifier 4', 'Mijia by Xiaomi Air Purifier 4 Compact for Home & Bedroom, 230 m3/hr CADR', 'different'],
@@ -494,6 +494,12 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 20
+    ['MUSCLEBLAZE Biozyme Performance Whey Protein Powder, 25g Protein Per Scoop Whey Protein, 2 kg, Rich Chocolate', 'Muscleblaze Biozyme Performance Whey 25G Protein | 36G Sachet | Single Pack | Rich Chocolate, 36g Powder', 'size'],
+    ['NIKON Z50 II Mirrorless Camera Body with 18-140mm, Black', 'Nikon Z50II Mirrorless Camera, Body Only', 'similar'],
+    ['R for Rabbit Feather Diaper Pants for Baby, XSmall - Pack of 1 x 44, 44 Diapers Pant Diaper', 'R for Rabbit Caramello Diaper Bag - Black Grey', 'different'],
+    ['R for Rabbit Feather Diaper Pants for Baby, XSmall - Pack of 1 x 44, 44 Diapers Pant Diaper', 'R for Rabbit First Feed Feeding Spoon - Red', 'different'],
+    ['Samsung Kindsuit Case For Galaxy S25 Ultra 5G ( Camel )', 'SAMSUNG Polycarbonate Back Cover for SAMSUNG Galaxy Z Flip7 (Kindsuit, Camel)', 'different'],
+    ['Samsung Kindsuit Case For Galaxy S25 Ultra 5G ( Camel )', 'Samsung Kindsuit Case for Galaxy S25 Ultra, Camel', 'exact'],
     ['Decathlon Domyos - Home Kettlebell 4 Kg - Grey', 'Decathlon Domyos - Unisex Modularity Gym Resistant Bands', 'different'],
     ['Jack & Jones Light Blue Cotton Slim Fit Jeans', 'JACK & JONES Regular Men Dark Blue Jeans', 'similar'],
     ["Levi's Men's 511 Dark-Blue Slim Fit Mid Rise Jeans", "Levi's Men's 511 Dark-Blue Slim Fit Mid Rise Jeans", 'exact'],

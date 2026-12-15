@@ -133,6 +133,8 @@ const NETWORK_CONTEXT =
 /** The size in a title. `prefer`: the unit to read when there are several ("256 GB … 13.6 inch"). */
 export function extractQuantity(title: string, prefer?: Quantity['unit']): Quantity | undefined {
   const networkG = NETWORK_CONTEXT.test(title);
+  // "25g Protein Per Scoop": what one scoop holds, not the tub.
+  title = title.replace(/\b\d+(?:\.\d+)?\s*(?:g|gm|gms|grams?|mg)\s+(?:of\s+)?(?:protein|fib(?:re|er)|sugars?|carbs?|bcaa|eaa|creatine|caffeine)\b/gi, ' ');
   const found: { value: number; unit: Quantity['unit'] }[] = [];
   // "Liv 52 Tablets" is a name; "Dolo 650 Tablets" a strength: neither is a count.
   const t = title.toLowerCase().replace(/\bliv\s*-?\s*52\b/g, 'liv52').replace(/([a-z]\s+)(\d{3,4})(\s*(?:tablets?|capsules?)\b)/g, '$1$2 strength$3');
@@ -341,6 +343,7 @@ const COLORS = new Set(
 export function namePart(title: string): string {
   const parts = title
     .replace(/ I /g, ' | ') // "Tomato I Rich & Smooth I No Artificial Color"
+    .replace(/\bR\s+for\s+Rabbit\b/gi, 'R-for-Rabbit') // a brand, not "R" made for a rabbit
     .replace(/^(\s*decathlon\s+[a-z]+)\s+[-–—]\s+/i, '$1 ') // "Decathlon Domyos - Home Kettlebell 4 Kg": the line, then the name
     .replace(/\b(originals?)\s*:\s*/i, '$1 ') // "TSS Originals: Hear My Meow T-Shirt": the design's name follows
     .replace(/^\s*(\d+\s+(?:years?|yrs?|months?))\s+[-–—]\s+/i, '$1 ') // "2 Year - resQ Care Plan": the plan's length, then its name
@@ -827,6 +830,16 @@ function romanClash(refText: string, title: string): string | undefined {
     if (!new RegExp(`\\b${m[1]}\\b`).test(r)) continue;
     if (!new RegExp(`\\b${m[1]}\\s+(?:mark\\s+|mk\\s*)?${m[2]}\\b`).test(r)) return m[2];
   }
+  return undefined;
+}
+
+/** A camera "Body Only" isn't the kit "with 18-140mm" lens, and the other way round. */
+function bodyClash(refText: string, title: string): string | undefined {
+  const CAM = /\b(?:camera|mirrorless|dslr|eos|alpha|lumix|nikon|canon|sony|fujifilm)\b/i;
+  const LENS = /\b\d{2,3}\s*-\s*\d{2,3}\s*mm\b|\bkit\b|\bwith\s+lens\b/i;
+  const BODY = /\bbody\s*only\b|\bonly\s+body\b/i;
+  if (!CAM.test(refText) || !CAM.test(title)) return undefined;
+  if ((BODY.test(title) && !BODY.test(refText) && LENS.test(refText)) || (BODY.test(refText) && !BODY.test(title) && LENS.test(title))) return 'body';
   return undefined;
 }
 
@@ -1500,7 +1513,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
@@ -1559,6 +1572,14 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   }
   // "aquaguard filter": the replacement filter, not a "Water Purifier with … Filter Technology".
   if (ref.mode === 'query' && /\b(?:filters?|cartridges?|candles?|membranes?|spares?|replacement)\b/i.test(ref.text) && /\b(?:purifiers?|vacuum cleaners?|chimneys?|air conditioners?)\b/i.test(namePart(title)) && !/\b(?:purifiers?|vacuum|chimneys?|ac|air conditioners?)\b/i.test(ref.text)) s = Math.min(s, 0.5);
+  // "Case for Galaxy S25 Ultra" against a cover "for Galaxy Z Flip7": made for another phone.
+  const forDev = /\b(?:cases?|covers?|screen\s*(?:guard|protector)s?|tempered\s*glass|straps?|bands?|skins?|chargers?|adapters?|batter(?:y|ies)|toners?|cartridges?)\b.*?\bfor\s+(.+)$/i.exec(ref.text.split(/[,(|\[]/)[0]);
+  if (forDev && ref.mode === 'product') {
+    const models = tokens(forDev[1]).filter((t) => /\d/.test(t) && !isSizeToken(t) && !/^\d+g$/.test(t) && !/^(?:5g|4g)$/.test(t));
+    if (models.length && !models.some((t) => hitIn(t, tp) || tp.joins.has(t))) s = Math.min(s, 0.5);
+  }
+  // "Diaper Bag" for the diapers.
+  if (/\b(?:diapers?|nappies|pants)\b/i.test(ref.text) && !/\bbags?\b/i.test(ref.text) && /\bdiaper\s+(?:bags?|backpacks?|caddy|changing)\b/i.test(title.split(/[,(|\[]/)[0])) s = Math.min(s, 0.5);
   if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
   // "Mach 3 Shaving Razor Blades, 6 Cartridges": a refill pack, not the razor ("Razor with 2 Cartridges" is the razor).
   // "Mach3 Razor and 4 Blades" for "mach3 cartridges": the razor, not the refill pack.
