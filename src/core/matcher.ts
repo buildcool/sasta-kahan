@@ -296,7 +296,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'eos assn memory plain launch vertical volumizing gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'eos assn memory plain launch vertical kind volumizing gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -1217,6 +1217,9 @@ function isCombo(refText: string, title: string): boolean {
   const again = brand && brand.length > 2 && new RegExp(`\\d\\s*(?:g|gm|gms|grams?|ml|kg|l|ltr|pcs)\\s*(?:&|\\+)\\s*${brand}\\b`, 'i');
   const flat = (x: string) => x.toLowerCase().replace(/['’]/g, '').replace(/[^\w&+.]+/g, ' ');
   if (again && again.test(flat(title)) && !again.test(flat(refText))) return true;
+  // "Facial Wash, 150ml & Moisturising Facial Wash, 150ml", "Fluid SPF 50 (50g) & Water Gel (15 g)": two sized products.
+  const unit = String.raw`\d(?:\.\d+)?\s*(?:g|gm|gms|grams?|ml|kg|l|ltr)\b`;
+  if (new RegExp(`${unit}\\s*\\)?\\s*(?:&|\\+)\\s*[a-z][^|]*?${unit}`, 'i').test(title) && !/[&+]/.test(refText)) return true;
   // "Colossal Kajal, Eyeliner, and Mascara Set": other makeup in the set.
   if (/\bset\b/i.test(head) && !/\bset\b/i.test(refText)) {
     const ck = careKinds(head, true);

@@ -471,6 +471,9 @@ describe('run 13: shared products', () => {
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
     // run 18
+    ['Simple Refreshing Facial Wash, 100% Soap-Free, Perfect for Sensitive Skin', 'Simple Kind To Skin Refreshing Facial Wash - 150 ml', 'exact'],
+    ['Simple Refreshing Facial Wash, 100% Soap-Free, Perfect for Sensitive Skin', 'Simple Kind to Skin Refreshing Facial Wash, 150ml & Kind to Skin Moisturising Facial Wash Facewash, 150ml', 'different'],
+    ['NEUTROGENA Hydroboost Hydrating Fluid SPF 50', 'Neutrogena Hydroboost Hydrating Fluid SPF 50 (50g) & Hydroboost Water Gel (15 g)', 'different'],
     ['CASIO B640WMR-5ADF Vintage Dial Rose Gold Stainless Steel Mesh Band Digital Watch', 'Casio Unisex-Adults Vintage B640WMR-5ADF Rose Gold Digital Dial Rose Gold Stainless Steel Mesh Band D216', 'exact'],
     ["L'Oréal Paris Collagen Lifter Shampoo 1000 ml", "L'Oréal Paris Collagen Lifter Volumizing Shampoo with Collagen Peptides, 1000ml", 'exact'],
     ['L\'Occitane Shea Butter Cream Hand Wash', 'L\'Occitane Shea Butter Hand Cream: Nourishes Very Dry Hands', 'similar'],
