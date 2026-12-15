@@ -295,6 +295,6 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 18 (`seeds-5.txt`, 382 shared fashion and beauty titles) reviewed: Done 30.
 - [x] Run 19 (`typed-6.txt`, 200 everyday searches) reviewed: Done 31.
 - [ ] Run 20: `seeds-6.txt` (322 home, kitchen, electronics, sports, baby and nutrition titles shared from Flipkart,
-      Tata CLiQ, Poorvika, Nykaa, Decathlon, Amazon, searched on every other site): review when done.
+      Tata CLiQ, Poorvika, Nykaa, Decathlon, Amazon, searched on every other site; run 49432794587): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
