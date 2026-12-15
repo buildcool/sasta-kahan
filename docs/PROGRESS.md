@@ -437,8 +437,13 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [ ] Run 35: Zepto, Instamart and Blinkit read in a real browser from Koramangala (60 grocery searches; run
   49540268801). The lab now has a browser (`scripts/lab-browser.ts`, Playwright with the runner's Chrome) that does
   what the app's hidden WebView does, so these three sites can be checked for the first time.
-- [ ] Run 36: Swiggy and Zomato restaurant pages in that browser (probe; run 49540865307): does Swiggy's page load
-  its menu, and from where.
+- [x] Run 36: Swiggy and Zomato restaurant pages in that browser (probe; run 49540865307). Swiggy's restaurant
+  page, in a real browser with the location cookie, loads its whole menu itself (`/mapi/menu/pl?…restaurantId=…`,
+  150–360 KB), so the hidden browser can capture it as it does Instamart's search. The menu is protobuf, not JSON:
+  dish id, name, category, veg / non-veg and `swiggy_listing_price` (paise) are readable as text, but dishes with
+  sizes (46 of 84 at Biryani Blues) carry their prices as binary floats that reading the body as text garbles.
+  Next: capture such bodies as bytes (base64) in the app's hook and the lab, and read them with a small
+  protobuf decoder.
 - [x] Run 30: `typed-8.txt` (158 loosely typed everyday searches; run 49519357829): reviewed (Done 44).
 - [x] Run 27: `grocery-4.txt` (205 grocery searches from Powai, Mumbai; run 49510720242): reviewed (Done 40).
 - [x] Run 28: Flipkart Minutes from five places (run 49515320748): Done 41.
