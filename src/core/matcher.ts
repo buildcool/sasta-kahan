@@ -1633,11 +1633,15 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   }
   // "Marvel's Wolverine" against "PlayStation Plus", "Feather Diaper Pants" against "Baby Bedding": only the brand in common.
   if (need) {
-    const rest = refName.slice(1).filter((t) => (t.length > 2 || /\d/.test(t)) && !COLORS.has(t) && !/^(?:men|mens|women|womens|baby|babies|kids|boys|girls|unisex|adults?|infants?|new|pack|set|combo)$/.test(t));
+    // The brand can be two words ("Calvin Klein"): skip what the listing opens with too.
+    const head = tp.list.slice(0, 3);
+    let skip = 1;
+    while (skip < 2 && refName[skip] && head.includes(refName[skip]) && head.includes(refName[0])) skip++;
+    const rest = refName.slice(skip).filter((t) => (t.length > 2 || /\d/.test(t)) && !COLORS.has(t) && !/^(?:men|mens|women|womens|baby|babies|kids|boys|girls|unisex|adults?|infants?|new|pack|set|combo)$/.test(t));
     const distinct = rest.filter((t) => !GENERIC.has(t) && !/\d/.test(t));
     const near = (t: string) => hitIn(t, tp) || tp.joins.has(t) || tp.list.some((w) => w.length > 3 && (w.startsWith(t) || t.startsWith(w) || w.includes(t)));
-    const shared = rt.slice(1).some((t) => t.length >= 3 && !COLORS.has(t) && !/\d/.test(t) && !/^(?:baby|babies|kids|boys|girls|mens|womens|unisex|adults?|infants?|free|pack|combo)$/.test(t) && tp.set.has(t));
-    if (distinct.length >= 2 && !rest.some(near) && !shared) s = Math.min(s, 0.54);
+    const shared = rt.slice(skip).some((t) => t.length >= 3 && !COLORS.has(t) && !/\d/.test(t) && !/^(?:baby|babies|kids|boys|girls|mens|womens|unisex|adults?|infants?|free|pack|combo)$/.test(t) && tp.set.has(t));
+    if ((distinct.length >= 2 || (distinct.length && rest.length >= 3)) && !rest.some(near) && !shared) s = Math.min(s, 0.54);
   }
   // A shade the listing doesn't name ("Nail Lacquer - 162 Goddess" against "Nail Lacquer-Ink"): it can't be confirmed.
   if (need && MAKEUP.test(ref.text) && !ref.cats.includes('electronics')) {
@@ -1646,6 +1650,12 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   }
   // "Rechargeable Toothbrush" against a manual one.
   if (/\btooth\s*brush/i.test(ref.text) && /\b(?:rechargeable|electric|battery|sonic|powered)\b/i.test(ref.text) && !/\b(?:rechargeable|electric|battery|sonic|power(?:ed)?)\b/i.test(title)) s = Math.min(s, 0.5);
+  // Jewellery: a ring isn't the necklace.
+  const jewel = (x: string) => new Set([...x.toLowerCase().matchAll(/\b(rings?|necklaces?|chains?|earrings?|studs?|bracelets?|bangles?|pendants?|anklets?|nose\s*pins?|mangalsutra)\b/g)].map((m) => m[1].replace(/s$/, '').replace(/\s+/g, '')));
+  if (need) {
+    const [jr, jt] = [jewel(namePart(ref.text)), jewel(namePart(title))];
+    if (jr.size && jt.size && ![...jr].some((k) => jt.has(k))) s = Math.min(s, 0.5);
+  }
   // "Diaper Bag" for the diapers.
   if (/\b(?:diapers?|nappies|pants)\b/i.test(ref.text) && !/\bbags?\b/i.test(ref.text) && /\bdiaper\s+(?:bags?|backpacks?|caddy|changing)\b/i.test(title.split(/[,(|\[]/)[0])) s = Math.min(s, 0.5);
   if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;

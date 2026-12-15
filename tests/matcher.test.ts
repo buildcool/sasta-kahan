@@ -537,6 +537,8 @@ describe('run 13: shared products', () => {
     ["Oral B Kids Extra Soft Rechargeable Toothbrush - Frozen (3+ Years) 1's", 'Oral-B Kids Toothbrush - Extra Soft (Pack of 3)', 'different'],
     ['Amazon Fire TV Stick HD', 'Amazon Fire TV Stick 4K with all-new Alexa Voice Remote (TV and app controls), Dolby Vision, Black', 'similar'],
     ['Amazon Fire TV Stick HD', 'Amazon Fire TV Stick HD with Alexa Voice Remote', 'exact'],
+    ['Calvin Klein Jeans Blue Cotton Slim Fit Jeans', 'Calvin Klein CK One For Women & Men Eau De Toilette', 'different'],
+    ['Zavya 925 Sterling Silver Pink Bloom Symphony Necklace for Women', 'Zavya 925 Sterling Silver ring', 'different'],
     // run 20
     ['MUSCLEBLAZE Biozyme Performance Whey Protein Powder, 25g Protein Per Scoop Whey Protein, 2 kg, Rich Chocolate', 'Muscleblaze Biozyme Performance Whey 25G Protein | 36G Sachet | Single Pack | Rich Chocolate, 36g Powder', 'size'],
     ['NIKON Z50 II Mirrorless Camera Body with 18-140mm, Black', 'Nikon Z50II Mirrorless Camera, Body Only', 'similar'],

@@ -43,6 +43,7 @@ so a new work session can pick up from here.
 | 2026-12-15 (run 19 review) | 726 (+ 583 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 20 review) | 726 (+ 616 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 21 review) | 726 (+ 635 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-15 (run 22 shards 1–2, model codes) | 726 (+ 660 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -204,6 +205,16 @@ error found in them was fixed; they stay as regression checks.
     HL7756 Mixer Juicer Jar" is a spare jar named after the mixer). Also: Hitachi "RAS.Y518PCAISL" and LG
     "…E1.AMLG" codes split from their prefix/suffix, "Zodiac 2.0 MG-235" isn't 2 mg, grooming and ducting kits
     are one product.
+35. Run 22 (`seeds-7.txt`, 380 titles of every kind shared from Flipkart, Croma, Reliance, Tata CLiQ, Ajio, Nykaa,
+    Poorvika, Netmeds, PharmEasy), shards 1–2 (Flipkart 154 ok, Poorvika 48, Ajio 36, Nykaa 51, Tata CLiQ 48,
+    Decathlon 5). Fixed: a watch's case size (the 40 mm Apple Watch isn't the 44 mm one), "Calvin Klein Jeans" /
+    "Pepe Jeans" are brands (a CK Jeans shirt matched CK jeans), Carvaan Premium vs Carvaan, Fire TV Stick HD vs 4K,
+    a rechargeable toothbrush vs a manual one, a necklace vs a ring, "Oven Toaster Grill (OTG)" / "OTG" as one word
+    and "60-Litre" as a size (OTG searches now find the exact size: Morphy Richards 25/29/30/40 L, AGARO 30 L),
+    "Voltage Stabilizer". Makeup: a shade number the listing doesn't state now gives "similar" (it can't be
+    confirmed), "Shade-03" reads as shade 03, and shade numbers before a word starting with "g" ("162 Goddess")
+    were dropped as grams: the MARS "Shade-03" foundation had been matched to a "Shade 05" search. The
+    brand-only rule now skips two-word brands ("Calvin Klein" vs a CK One perfume).
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -332,6 +343,8 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 20 (`seeds-6.txt`, 322 shared home, kitchen, electronics, sports, baby and nutrition titles) reviewed: Done 32.
 - [x] Run 21 (`grocery-3.txt`, 208 grocery searches from New Delhi) reviewed: Done 33.
 - [ ] Run 22: `seeds-7.txt` (380 titles of every kind from run 20's listings on Flipkart, Croma, Reliance, Tata CLiQ,
-      Ajio, Nykaa, Poorvika, Netmeds, PharmEasy; run 49459369770): review when done.
+      Ajio, Nykaa, Poorvika, Netmeds, PharmEasy; run 49459369770): shards 1–2 reviewed (Done 35); shards 0 and 3
+      (Croma, Reliance, Netmeds, PharmEasy, Amazon) when done.
+- [ ] Run 23: `codes-1.txt` (240 model-number searches, `lab/jobs/codes-1.json`): start after run 22.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
