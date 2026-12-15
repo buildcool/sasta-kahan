@@ -60,7 +60,7 @@ export function normalize(s: string): string {
     .replace(/\blong[\s-]*lasting\b/g, 'longlasting')
     .replace(/\b2[\s-]*min(?:ute)?s?\b/g, ' ') // Maggi's "2-Minute" is a slogan, not a model
     .replace(/\bblack\s+tea\b/g, 'tea') // plain tea is black tea ("Tata Tea Gold … Black Tea Pouch")
-    .replace(/(\d)\s*%/g, '$1pct') // 10% → 10pct
+    .replace(/(\d)\s*(?:%|percent\b)/g, '$1pct') // 10% → 10pct
     .replace(/\b([a-z]{3,})\/[a-z]{3,}\b/g, '$1') // BigBasket's bilingual names: "Atta/Godihittu", "Ghee/Tuppa"
     .replace(/\bhigh\s+protein\b/g, 'highprotein')
     .replace(/\bm\.a\.c\b\.?/g, 'mac') // M.A.C
@@ -288,7 +288,9 @@ const SYNONYM_GROUPS = [
   ['moto', 'motorola'],
   ['charger', 'adapter'],
   ['racket', 'racquet'],
-  ['tab', 'tablet'],
+  ['tab', 'tabs', 'tablet', 'tablets'],
+  ['anodised', 'anodized'],
+  ['sunscreen', 'sunblock'],
   ['tv', 'television', 'led', 'smarttv'],
   ['mobile', 'smartphone', 'phone'],
   ['pendrive', 'pen', 'flash', 'drive', 'usb'],
@@ -785,7 +787,7 @@ function inOneClash(ref: Reference, title: string): string | undefined {
   const n = (x: string) => x.toLowerCase().match(/\b(\d)\s*-?\s*in\s*-?\s*1\b/)?.[1];
   const [mine, theirs] = [n(ref.text), n(title)];
   if (mine && theirs && mine !== theirs) return `${theirs} in 1`;
-  if (mine && !theirs && ref.cats.includes('beauty') && !ref.cats.includes('electronics')) return `not ${mine} in 1`;
+  if (mine && !theirs && !ref.cats.includes('electronics')) return `not ${mine} in 1`; // "Manforce 3 in 1" is the line
   return undefined;
 }
 
@@ -1295,6 +1297,8 @@ function isCombo(refText: string, title: string): boolean {
   const giftSet = /\bsets?\b/i.test(refText) && !/\bhampers?\b|rakhi|sampler|trial/i.test(head) ? /\bgift\s+sets?\b/gi : /^\b$/;
   if (COMBO_WORD.test(head.replace(toolKit, ' ').replace(/\bstandard\s+combo\b/i, ' ').replace(giftSet, ' ')) && !COMBO_WORD.test(refText) && !multipack) return true;
   if (ASSORTED.test(head.replace(giftSet, ' ')) && !ASSORTED.test(refText)) return true;
+  // "HP 150 Wired Mouse and Keyboard" for the mouse: both in one box.
+  if (/\b(?:mouse|mice)\b/i.test(head) && /\bkeyboards?\b/i.test(head) && /\b(?:mouse|mice)\b/i.test(refText) !== /\bkeyboards?\b/i.test(refText) && !/\b(?:for|pad|mat|cover)\b/i.test(head)) return true;
   // "HP 680 Ink Cartridge, Black & Tri-color": both cartridges in one box.
   const both = /\bblack\s*(?:&|and|\+)\s*tri[\s-]*colou?r\b|\btri[\s-]*colou?r\s*(?:&|and|\+)\s*black\b/i;
   if (/\b(?:ink|cartridges?|toner)\b/i.test(title) && both.test(title) && !both.test(refText)) return true;
@@ -1669,6 +1673,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
     const [jr, jt] = [jewel(namePart(ref.text)), jewel(namePart(title))];
     if (jr.size && jt.size && ![...jr].some((k) => jt.has(k))) s = Math.min(s, 0.5);
   }
+  // "Band-Aid" is a brand: "Medigrip Kids Band Aid" is another maker's.
+  if (/^\s*band[\s-]?aid\b/i.test(ref.text) && !/^\s*(?:johnson'?s?\s+(?:&\s+johnson'?s?\s+)?)?band[\s-]?aid\b/i.test(title)) s = Math.min(s, 0.6);
   // "Diaper Bag" for the diapers.
   if (/\b(?:diapers?|nappies|pants)\b/i.test(ref.text) && !/\bbags?\b/i.test(ref.text) && /\bdiaper\s+(?:bags?|backpacks?|caddy|changing)\b/i.test(title.split(/[,(|\[]/)[0])) s = Math.min(s, 0.5);
   // A full SKU code ("WD12FB8B94GBTL"; Reliance drops the region letters: "WD12FB8B94GB") is this exact product,

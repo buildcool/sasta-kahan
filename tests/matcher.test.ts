@@ -363,6 +363,13 @@ describe('run 10: brands, supplies and appliances', () => {
     ['haier s800qt', 'Haier 139 cm (55 inch) QLED Ultra HD (4K) Smart Google TV, 55S800QT', 'exact'],
     ['sony sa-sw3', 'Sony SA-SW3 Additional Wireless Subwoofer 200W ( Black )', 'exact'],
     ['philips hl7756', 'PHILIPS HL7756 Mixer Juicer Jar', 'different'],
+    // run 24
+    ['hp 150 wired mouse', 'HP 150 Wired Mouse and Keyboard Wired USB Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac 1600 DPI Mouse', 'different'],
+    ['manforce 3 in 1 condoms 10', 'MANFORCE Chocolate Condom, Set of 3, 10 Sheets', 'similar'],
+    ['band aid pack of 100', 'Medigrip Kids Band Aid (Pack of 100 Plasters) Adhesive Band Aid, Set of 10', 'similar'],
+    ['hawkins futura hard anodised pressure cooker 3 l', 'Hawkins Futura (FP30) 3 L Inner Lid Pressure Cooker, Hard Anodized', 'exact'],
+    ['the derma co 1 percent hyaluronic sunscreen 50 g', 'The Derma Co Sunscreen - SPF 50 PA++++ 1% Hyaluronic Sunscreen Aqua Ultra Light Gel with SPF 50 PA++++, 50 g', 'exact'],
+    ['neutrogena ultra sheer sunscreen spf 50 88 ml', 'Neutrogena Ultra Sheer Sunblock SPF 50, 88 ml', 'exact'],
     // a search by an accessory's own code
     ['anker a2636y21', 'Anker Powerport A2636Y21 35W Dual Port Wall Charger (White)', 'exact'],
     ['optisafe swtgopglsaa17', 'OptiSafe SWTGOPGLSAA17 Tempered Glass for SAMSUNG A17 (9H Surface Hardness)', 'exact'],
