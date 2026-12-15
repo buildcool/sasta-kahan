@@ -345,6 +345,6 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [ ] Run 22: `seeds-7.txt` (380 titles of every kind from run 20's listings on Flipkart, Croma, Reliance, Tata CLiQ,
       Ajio, Nykaa, Poorvika, Netmeds, PharmEasy; run 49459369770): shards 1–2 reviewed (Done 35); shards 0 and 3
       (Croma, Reliance, Netmeds, PharmEasy, Amazon) when done.
-- [ ] Run 23: `codes-1.txt` (240 model-number searches, `lab/jobs/codes-1.json`): start after run 22.
+- [ ] Run 23: `codes-1.txt` (240 model-number searches, `lab/jobs/codes-1.json`): started after run 22, review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
