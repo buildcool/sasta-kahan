@@ -372,6 +372,9 @@ describe('run 10: brands, supplies and appliances', () => {
     ['neutrogena ultra sheer sunscreen spf 50 88 ml', 'Neutrogena Ultra Sheer Sunblock SPF 50, 88 ml', 'exact'],
     // run 25
     ['hp fd0664tu', 'HP 15 (i5 14th Gen) Intel Core 5 120U - (16 GB/512 GB SSD/Windows 11 Home) 15-FD0664TU / 15-Fd0640TU Thin and Light Laptop, 15.6 Inch, Natural Silver', 'exact'],
+    ['hitachi g312pcdiss', 'Hitachi SXL 1 Ton 3 Star Inverter Split AC, RAS.G312PCDISS1', 'exact'],
+    ['samsung u9000h', 'Samsung 248.92 cm (98 inches), Crystal UHD 4K Samsung Vision AI Smart TV, Graphite Black, UA98U9000HUXXL', 'exact'],
+    ['sony sa-rs8', 'Sony 2 Channel Wireless Rear Speaker, SA-RS8, Black', 'exact'],
     ['acer a114-45', 'Acer Aspire One Intel Celeron Dual Core N4500 - (12 GB/500 GB SSD/Windows 11 Home) A114-45 Thin and Light Laptop, 14 Inch', 'similar'],
     // a search by an accessory's own code
     ['anker a2636y21', 'Anker Powerport A2636Y21 35W Dual Port Wall Charger (White)', 'exact'],

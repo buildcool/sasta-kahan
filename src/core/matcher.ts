@@ -320,7 +320,7 @@ for (const g of SYNONYM_GROUPS) for (const w of g) SYNONYMS.set(w, new Set([...(
 // when the reference doesn't ("boAt Airdopes 141 TWS Earbuds" for "boat airdopes 141").
 const GENERIC = new Set(
   (
-    'eos assn additional streaming device memory plain launch vertical kind standardised standardized indias hygienic sev glycerin dessert voltage sulphurless sulfurless highfibre kachi ghani volumizing bottom ambidextrous gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
+    'eos assn channel additional streaming device memory plain launch vertical kind standardised standardized indias hygienic sev glycerin dessert voltage sulphurless sulfurless highfibre kachi ghani volumizing bottom ambidextrous gym ny cosmetics finish laserjet mfp mono monochrome veg vegetable homogenised homogenized freeze curd creme doodh value ink blade blades motor aio wi fi wifi colour color playback playtime battery bass massive calling voice boom double single direct earbuds earbud truly naturals ayurved asli smudge proof smudgeproof waterproof uv protection camping outdoor indoor workout fitness earphones earphone headphones headphone headset neckband tws wireless wired bluetooth true speaker speakers portable ' +
     'smartphone phone mobile smart watch smartwatch laptop notebook thin light tablet display amoled screen ai android google os 5g 4g lte volte dual sim nfc ' +
     'tv television led lcd oled qled uhd fhd hd ready 4k 8k vivid crystal processor ' +
     'refrigerator fridge door frost inverter copper convertible washing machine fully automatic semi split ' +
@@ -411,6 +411,10 @@ function hitIn(t: string, p: Prepared, next?: string): boolean {
   // A cream sold as "moisturiser" — but not when the listing says it's a lotion or gel.
   if (t === 'cream' && p.set.has('moisturiser') && !p.set.has('lotion') && !p.set.has('gel')) return true;
   if (/^(?:slim|regular|skinny|relaxed|straight|tapered|comfort)fit$/.test(t) && p.set.has(t.slice(0, -3))) return true; // "Slim Men Jeans"
+  // A long code with one more character: Hitachi's "RAS.G312PCDISS1" for "g312pcdiss".
+  if (t.length >= 8 && /[a-z]/.test(t) && /\d/.test(t) && p.list.some((w) => w.length === t.length + 1 && w.startsWith(t) && /\d$/.test(w))) return true;
+  // Samsung's TV codes wrap the model: "UA98U9000HUXXL", "QA65Q7FAAULXL" for "u9000h", "q7faa".
+  if (t.length >= 4 && /^[a-z]{1,3}\d/.test(t) && p.list.some((w) => w.startsWith('ua') || w.startsWith('qa') ? new RegExp(`^(?:ua|qa)\\d{2}${t}[a-z]{0,6}$`).test(w) : false)) return true;
   // A TV's or laptop's code with its screen size in front: "55S800QT" for "s800qt", "15-FD0664TU" for "fd0664tu".
   if (t.length >= 5 && /^[a-z]{1,3}\d{2,4}[a-z0-9]*$/.test(t) && p.list.some((w) => w.length === t.length + 2 && /^(?:1[3-7]|24|32|40|43|50|55|58|65|75|85|98)$/.test(w.slice(0, 2)) && w.slice(2) === t)) return true;
   if (isModelToken(t)) return false; // numbers must match exactly: 50 ≠ 50ml, 181 ≠ 1810
