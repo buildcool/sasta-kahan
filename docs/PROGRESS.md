@@ -420,4 +420,12 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 27: `grocery-4.txt` (205 grocery searches from Powai, Mumbai; run 49510720242): reviewed (Done 40).
 - [x] Run 28: Flipkart Minutes from five places (run 49515320748): Done 41.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
+  - Runs 32–33 (probes from the lab): Zomato's public restaurant pages (`/<city>/<restaurant>/order`) load and carry
+    the whole menu with prices in `window.__PRELOADED_STATE__` (`order.menuList.menus[].menu.categories[].category.items[].item`:
+    `name`, `price`, `display_price`), and its area listing pages link each restaurant (`/<city>/<slug>/info`).
+    Swiggy's public restaurant pages are an empty app shell (no menu in the HTML), so Swiggy can only be read through
+    the in-app hidden browser, as Instamart is; that cannot be checked from the lab. magicpin's area listing loads, its
+    search does not; EatSure's home page loads.
+  - Next: a Zomato menu parser with a saved fixture and tests, then Swiggy through the hidden browser, matched by
+    restaurant name + area and dish name; ships behind a "beta" switch only after a check on real phones.
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
