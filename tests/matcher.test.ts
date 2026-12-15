@@ -553,6 +553,13 @@ describe('run 13: shared products', () => {
   };
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
+    // run 26
+    ['HP GT52 Original Ink Bottle, Cyan', 'HP GT52 for HP 315, 316, 319, 416,500, 515, 525, 516, 530, 580, 585 Yellow Ink Bottle', 'similar'],
+    ['Sebamed Baby Wash Extra Soft', 'Sebamed Baby Cream Extra Soft|pH 5.5|Ideal for very Dry Skin, 200 ml', 'similar'],
+    ['LISTERINE Mouthwash - Coolmint, 500 ml', 'Listerine Original Mouthwash, 500ml', 'similar'],
+    ['LISTERINE Mouthwash - Coolmint, 500 ml', 'Listerine Coolmint Mouthwash 500 ml', 'exact'],
+    ['Crompton High Speed Torpedo 400 mm Table Fan ( Black )', 'Crompton ?Torpedo | High Speed | Economy with 2 Year Warranty Ultra High Speed 400 mm Pedestal Fan, 1 Star | Black | Pack of 1', 'similar'],
+    ['JBL Partybox Encore Essential 100W Bluetooth Speaker ( Black )', 'JBL Partybox Encore Essential 2,AI Sound Boost, 15Hrs Playtime,Guitar & Mic Inputs 100 W Bluetooth Home Audio Speaker, Black', 'similar'],
     // run 22
     ['DELL Dell KB216, MS116 Combo Set Combo Set, Black', 'DELL KB216 Wired Keyboard with Multimedia Keys (Spill Resistant, Black)', 'similar'],
     ['Fast&Up Reload Instant Hydration And Energy Drink - 80 Effervescent Tablets -Orange Flavour, 80 Effervescent Tablet(s)', "Fast&Up Reload Hydration and Energy Effervescent Tablet - Orange Flavour 20's", 'size'],

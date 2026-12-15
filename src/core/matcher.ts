@@ -600,6 +600,11 @@ function extraWords(ref: Reference, refP: Prepared, title: string): string[] {
       if (i > lastHit) ended = true;
       return;
     }
+    // "Partybox Encore Essential 2" for the "Encore Essential": the next generation, where the name ends.
+    if (/^[2-5]$/.test(t) && i > 0 && hits[i - 1] && !hits[i] && !refP.set.has(t) && /^[a-z]{4,}$/.test(name.list[i - 1]) && !GENERIC.has(name.list[i - 1]) && i === name.list.length - 1 && ref.cats.includes('electronics')) {
+      out.push(`${name.list[i - 1]} ${t}`);
+      return;
+    }
     if (/^\d+(\.\d+)?(w|mah|hz|mp|mm|pct|hrs?|hours?|h|db|days?)$/.test(t) || /^\d+\.\d+$/.test(t) || /^20[1-3]\d$/.test(t) || /^ipx?\d+$/.test(t) || t.length === 1) return;
     // "Airdopes 141 Gen 2" is the next generation; "AirPods 4 Gen" (Poorvika) and "Direct Cool" are just wording.
     if (t === 'gen' || (t === 'cool' && name.list[i - 1] === 'direct')) {
@@ -803,7 +808,7 @@ const CARE_KINDS: [string, RegExp][] = [
   ['oil', /\b(?:hair|beard|body|essential|massage|coconut|almond|onion|rosemary|bhringraj|amla|argan)\s+(?:growth\s+)?oils?\b/],
   ['serum', /\bserums?\b(?!\s+bars?)/],
   ['face wash', /\bface\s*wash\b|\bcleanser\b|\bcleansing\s+(?:gel|foam|milk)\b/],
-  ['body wash', /\bbody\s*wash\b|\bshower\s+gel\b/],
+  ['body wash', /\b(?:body|baby)\s*wash\b|\bshower\s+gel\b/],
   ['hand wash', /\bhand\s*wash\b/],
   ['soap', /\bsoaps?\b|\b(?:bathing|beauty|serum|cream|moisturi[sz]ing|soap)\s+bars?\b/],
   ['lotion', /\blotions?\b/],
@@ -827,6 +832,23 @@ const CARE_KINDS: [string, RegExp][] = [
 function careKinds(text: string, whole = false): string[] {
   const t = normalize(whole ? text : namePart(text)).replace(/\bcream\s+(?:cleanser|hand\s*wash|body\s*wash|shampoo)\b/g, (m) => m.split(/\s+/).slice(1).join(' '));
   return CARE_KINDS.filter(([, re]) => re.test(t)).map(([k]) => k);
+}
+// Kinds the words around the name decide: an ink's colour, a fan's kind, a mouthwash's flavour.
+function partKindClash(refText: string, title: string): string | undefined {
+  const r = refText.toLowerCase();
+  const t = title.toLowerCase();
+  const pick = (x: string, re: RegExp) => [...new Set([...x.matchAll(re)].map((m) => m[1].replace(/[\s-]+/g, '')))]; // "cool mint" = "Coolmint"
+  const differ = (re: RegExp) => {
+    const [mine, theirs] = [pick(r, re), pick(t, re)];
+    return mine.length && theirs.length && !theirs.some((k) => mine.includes(k)) ? theirs[0] : undefined;
+  };
+  // "HP GT52 … Cyan" isn't the yellow bottle.
+  if (/\b(?:ink|toner|cartridges?)\b/.test(r)) { const c = differ(/\b(cyan|magenta|yellow|black|tri[\s-]?colou?r)\b/g); if (c) return c; }
+  // A table fan isn't the pedestal fan of the same line.
+  if (/\bfans?\b/.test(r)) { const c = differ(/\b(table|pedestal|wall|ceiling|exhaust|tower)\s+fans?\b/g); if (c) return `${c} fan`; }
+  // Listerine "Coolmint" isn't "Original".
+  if (/\bmouth\s*wash\b/.test(r)) { const c = differ(/\b(cool\s*mint|original|fresh\s*burst|total\s*care|gum\s*care|naturals?|zero|fresh\s*citrus|tartar)\b/g); if (c) return c; }
+  return undefined;
 }
 function careKindClash(ref: Reference, title: string): string | undefined {
   if (!ref.cats.includes('beauty') || ref.cats.includes('electronics') || ref.cats.includes('fashion')) return undefined;
@@ -1580,7 +1602,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), resClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), bodyClash(ref.text, title), caseClash(ref.text, title), resClash(ref.text, title), nonClash(ref.text, title), partKindClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   // "FS-RAW318HIDO" for "RAW318HIDO": the same part number with the maker's prefix.
   extra.splice(0, extra.length, ...extra.filter((w) => !refP.list.some((r) => isPartNumber(r) && r !== w && w.endsWith(r) && /^[a-z]{1,3}$/.test(w.slice(0, -r.length)))));
   const sugar = sugarFreeClash(ref.text, title);
