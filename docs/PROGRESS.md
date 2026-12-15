@@ -48,6 +48,7 @@ so a new work session can pick up from here.
 | 2026-12-15 (run 23 model codes) | 726 (+ 674 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 24 everyday searches) | 726 (+ 684 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 25 model codes) | 726 (+ 689 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-15 (run 26 shards 1–3) | 726 (+ 699 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -253,6 +254,11 @@ error found in them was fixed; they stay as regression checks.
     this also found the same Samsung TVs across Croma and Reliance in shared-product runs), and "2 Channel" only
     describes a speaker. Left: chargers, ink and mounts whose own short code is the search stay "different", since
     a spare made for a model reads the same way.
+39. Run 26 shards 1–3 (`seeds-8.txt`, product mode): 8 wrong "same product" picks fixed. An ink bottle's colour
+    (GT52 Cyan vs Yellow), a fan's kind (table vs pedestal vs wall), a mouthwash's flavour (Coolmint vs Original),
+    baby wash vs baby cream, a speaker's "Essential 2" (the second generation), a fruit flavour (Watermelon vs Orange)
+    and PharmEasy's "72 Pcs/Pack - Pack Of 3" (216 wipes, not 72) now keep them apart. Checks now rescore every
+    saved run (23 runs, 32,000 rows) with the old and new matcher side by side, so each change is seen in full.
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -385,6 +391,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 23: `codes-1.txt` (240 model-number searches; run 49475511460): reviewed (Done 36).
 - [x] Run 24: `typed-7.txt` (166 everyday searches; run 49484921025): reviewed (Done 37).
 - [x] Run 25: `codes-2.txt` (210 brand + model-code searches; run 49490089523): reviewed (Done 38).
-- [ ] Run 26: `seeds-8.txt` (335 product titles from run 24's listings on Flipkart, Nykaa, Tata CLiQ, Ajio, Reliance, Croma, Poorvika, Netmeds, PharmEasy, searched on the other sites; run 49495426839): review when done.
+- [ ] Run 26: `seeds-8.txt` (335 product titles from run 24's listings, searched on the other sites; run 49495426839): shards 1–3 reviewed (Done 39); shard 0 still running.
+- [ ] Run 27: `grocery-4.txt` (205 new grocery and household searches from Powai, Mumbai; BigBasket, Flipkart Minutes, Flipkart, Zepto, Amazon Now; run 49510720242): review when done.
 - [ ] Food (restaurant) prototype: Swiggy dish search vs Zomato (see PLAN.md phase 5).
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
