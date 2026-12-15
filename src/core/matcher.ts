@@ -150,6 +150,7 @@ export function extractQuantity(title: string, prefer?: Quantity['unit']): Quant
   const networkG = NETWORK_CONTEXT.test(title);
   // "25g Protein Per Scoop": what one scoop holds, not the tub.
   title = title.replace(/\b\d+(?:\.\d+)?\s*(?:g|gm|gms|grams?|mg)\s+(?:of\s+)?(?:protein|fib(?:re|er)|sugars?|carbs?|bcaa|eaa|creatine|caffeine)\b/gi, ' ');
+  title = title.replace(/\b(\d{1,2}(?:\.\d)?)\s*\/\s*(\d{1,2}(?:\.\d)?)(?:\s*\/\s*\d{1,2}(?:\.\d)?)?\s*kg\b/gi, '$1 kg/$2 kg'); // a washer dryer's "12/7 kg": 12 kg wash
   const found: { value: number; unit: Quantity['unit'] }[] = [];
   // "Liv 52 Tablets" is a name; "Dolo 650 Tablets" a strength: neither is a count.
   const t = title.toLowerCase().replace(/\bliv\s*-?\s*52\b/g, 'liv52').replace(/([a-z]\s+)(\d{3,4})(\s*(?:tablets?|capsules?)\b)/g, '$1$2 strength$3')
@@ -1666,6 +1667,10 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   }
   // "Diaper Bag" for the diapers.
   if (/\b(?:diapers?|nappies|pants)\b/i.test(ref.text) && !/\bbags?\b/i.test(ref.text) && /\bdiaper\s+(?:bags?|backpacks?|caddy|changing)\b/i.test(title.split(/[,(|\[]/)[0])) s = Math.min(s, 0.5);
+  // A full SKU code ("WD12FB8B94GBTL"; Reliance drops the region letters: "WD12FB8B94GB") is this exact product,
+  // however differently the site words the rest.
+  const sameSku = (t: string, w: string) => w === t || (Math.min(t.length, w.length) >= 10 && Math.abs(t.length - w.length) <= 3 && (t.startsWith(w) ? /^[a-z]+$/.test(t.slice(w.length)) : w.startsWith(t) && /^[a-z]+$/.test(w.slice(t.length))));
+  if (ref.mode === 'product' && rt.some((t) => t.length >= 10 && /[a-z]/.test(t) && /\d\D*\d\D*\d/.test(t) && !isSizeToken(t) && [...tp.list, ...tp.joins].some((w) => sameSku(t, w)))) s = Math.max(s, 0.9);
   if (s >= 0.5 && isAccessory(ref, rt, title, titleNorm)) why.accessory = true;
   // "Mach 3 Shaving Razor Blades, 6 Cartridges": a refill pack, not the razor ("Razor with 2 Cartridges" is the razor).
   // "Mach3 Razor and 4 Blades" for "mach3 cartridges": the razor, not the refill pack.

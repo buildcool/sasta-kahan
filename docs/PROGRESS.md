@@ -221,6 +221,11 @@ error found in them was fixed; they stay as regression checks.
     matched a 20-tablet tube), a model code written with the maker's prefix ("FS-RAW318HIDO" for "RAW318HIDO")
     is the same code, a product's own part number counts wherever its title puts it (Flipkart and Croma put it
     last: "…, 43UA82006LA", "X1607CA-MB142WS"), Croma's "Firetv", and "Streaming Device" only describes it.
+    Reliance no-match review: a full 10+ character SKU code in the listing is that product, with or without the
+    region letters Reliance drops ("WD12FB8B94GB" for "WD12FB8B94GBTL", "AR50H18D13H" for "AR50H18D13HNNA"), and a
+    washer dryer's "12/7 kg" / "9/6/3 kg" is its wash size. Across runs 7–22 this found exact matches that had been
+    missed for Samsung ACs and fridges, LG microwaves and washers, a Bosch fridge and an HP laptop. Search queries no
+    longer split "Wi-Fi" into a stray "fi" or add "compatible" as the product noun.
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
