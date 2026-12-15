@@ -52,6 +52,7 @@ so a new work session can pick up from here.
 | 2026-12-15 (runs 27–28 grocery, Mumbai) | 726 (+ 704 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (run 26 all shards) | 726 (+ 707 unit tests) | 100 % | 99.6 % | 100 % |
 | 2026-12-15 (runs 29–30 shards 1–2) | 726 (+ 715 unit tests) | 100 % | 99.6 % | 100 % |
+| 2026-12-15 (run 29 shard 3) | 726 (+ 725 unit tests) | 100 % | 99.6 % | 100 % |
 
 Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-beauty.tsv`, `lab-product.tsv`) are real listing
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
@@ -282,6 +283,14 @@ error found in them was fixed; they stay as regression checks.
     "washing machine 7kg samsung top load"; Flipkart 128 ok, Croma 43, Reliance 45, Poorvika 43, Nykaa 44, Tata
     CLiQ 56, Netmeds, PharmEasy): every "same product" pick fits its search. Also from run 29: an iron's water tank
     ("210ml Steam Iron") isn't a pack size, so the same Usha and Bajaj irons now match on Flipkart and Reliance.
+45. Run 29 shard 3 (Reliance, PharmEasy, Derma Co): which listing is picked.
+    - The searched product out of stock now beats a look-alike in stock: the card says "out of stock" instead of
+      showing another model ("Galaxy A57 12 GB" out of stock, not the 8 GB one; "GOBOULT Saber", not "Drift+").
+      Within one label, a listing in stock still wins.
+    - At the same price, the closer title wins: the phone in the searched colour, not the first one listed.
+    - A razor with its handle isn't a pack of refill blades; "Whey … with Micronised Creatine" isn't the plain whey;
+      when a title gives both "2 lbs" and "1.032 kg", the metric weight counts.
+    - A case "for Galaxy S25 Plus" isn't the plain S25's case; a "Router Battery Compatible with …" isn't the router.
 28. Run 16 "similar" review (missed matches): words that only describe the plain grocery product (veg, vegetable,
     homogenised, freeze-dried, curd, creme, doodh, plain, value) no longer make another product, so "Ching's Secret
     Schezwan Chutney", "Eggless Veg Mayonnaise", "Masti Dahi Plain Curd" and "Taaza Homogenised Toned Milk" match.
@@ -415,7 +424,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
 - [x] Run 24: `typed-7.txt` (166 everyday searches; run 49484921025): reviewed (Done 37).
 - [x] Run 25: `codes-2.txt` (210 brand + model-code searches; run 49490089523): reviewed (Done 38).
 - [x] Run 26: `seeds-8.txt` (335 product titles from run 24's listings; run 49495426839): reviewed (Done 39, 42).
-- [ ] Run 29: `seeds-9.txt` (335 product titles from run 26's listings; run 49517103976): shards 1–2 reviewed (Done 43); 0 and 3 running.
+- [ ] Run 29: `seeds-9.txt` (335 product titles from run 26's listings; run 49517103976): shards 1–3 reviewed (Done 43, 45); 0 running.
 - [x] Run 30: `typed-8.txt` (158 loosely typed everyday searches; run 49519357829): reviewed (Done 44).
 - [x] Run 27: `grocery-4.txt` (205 grocery searches from Powai, Mumbai; run 49510720242): reviewed (Done 40).
 - [x] Run 28: Flipkart Minutes from five places (run 49515320748): Done 41.

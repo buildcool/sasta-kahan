@@ -112,7 +112,9 @@ export function normalize(s: string): string {
     .replace(/\bfull\s*hd\b/g, 'fhd')
     .replace(/\bmoisturi[sz](?:ing|er|ers)\b/g, 'moisturiser')
     .replace(/\bcolou?r/g, 'color')
-    .replace(/\b(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)\b/g, (_, n: string) => `${Math.round(Number(n) * 453.592)}g`) // whey: "2 lb" is 907 g
+    .replace(/\b(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)\b/g, (_, n: string, at: number, all: string) =>
+      // whey: "2 lb" is 907 g; but "2 lbs, with Creatine, 1.032 kg" weighs what its metric figure says
+      /\b\d+(?:\.\d+)?\s*(?:kg|kgs|g|gm|gms|grams?)\b/.test(all.slice(0, at) + ' ' + all.slice(at + _.length)) ? ' ' : `${Math.round(Number(n) * 453.592)}g`)
     .replace(UNIT_AFTER_NUMBER, (_, d: string, u: string) => d + canonicalUnit(u)) // "50 ml" → "50ml", "5 Litre" → "5l"
     .replace(/\b(spf|ipx|ip)\s+(\d+)/g, '$1$2') // "SPF 50" → "spf50"
     .replace(/([a-z])-(?=\d)|(\d)-(?=[a-z])/g, '$1$2') // WH-1000XM5 → wh1000xm5, Gel-Kayano stays two words
@@ -477,6 +479,8 @@ function isAccessory(ref: Reference, rt: string[], title: string, titleNorm: str
   if (refAcc.has('cartridge') && /\b(?:gillette|venus|mach\s?3|razors?|shav\w*)\b/.test(refNorm)) refAcc.add('blade');
   // "Contour Plus One | 25 Test Strips" for the glucometer: the strips alone.
   if (/\b(?:glucometer|glucose (?:meter|monitor))\b/.test(refNorm) && /\bstrips?\b/.test(titleNorm) && !/\b(?:glucometer|meter|monitor|kit|device)\b/.test(titleNorm.replace(/\b(?:glucometer|glucose)\s+(?:test\s+)?strips?\b/g, ' '))) return true;
+  // "JioFi BI-Jio2600 2600 mAh … Router Battery Compatible with JMR-540": a spare battery for the device.
+  if (!/\bbatter(?:y|ies)\b/.test(refNorm) && /\bbatter(?:y|ies)\s+(?:compatible|for|replacement)\b|\breplacement\s+batter(?:y|ies)\b/.test(titleNorm)) return true;
   const f = titleNorm.match(FOR_RE);
   if (f && coverage(rt, titleNorm) >= 0.5) {
     const before = titleNorm.slice(0, f.index).trim();
@@ -855,6 +859,22 @@ function partKindClash(refText: string, title: string, product = true): string |
   };
   // "HP GT52 … Cyan" isn't the yellow bottle.
   if (/\b(?:ink|toner|cartridges?)\b/.test(r)) { const c = differ(/\b(cyan|magenta|yellow|black|tri[\s-]?colou?r)\b/g); if (c) return c; }
+  // "Kindsuit Case For Galaxy S25 Plus": the case for the plain S25 doesn't fit the Plus.
+  {
+    const rn = normalize(refText);
+    const dev = rn.match(/\b(?:case|cases|cover|covers|protector|tempered|screen guard|skin|strap|band)\b.*?\bfor\s+(.+)$/)?.[1];
+    if (dev) {
+      const tn = ` ${normalize(title)} `;
+      const v = dev.split(' ').slice(0, 6).find((w) => /^(?:plus|ultra|pro|max|mini|fe|lite|edge)$/.test(w) && !tn.includes(` ${w} `));
+      if (v) return `not ${v}`;
+    }
+  }
+  // "Gold Standard Whey … with Micronised Creatine" is its own tub, not the plain whey.
+  if (/\b(?:whey|protein)\b/.test(r + ' ' + t)) {
+    const withCr = (x: string) => /\bwith\b[^,|()]*\bcreatine\b/.test(x);
+    if (withCr(r) && !/\bcreatine\b/.test(t)) return 'no creatine';
+    if (product && withCr(t) && !/\bcreatine\b/.test(r)) return 'with creatine';
+  }
   // A table fan isn't the pedestal fan of the same line.
   if (/\bfans?\b/.test(r)) { const c = differ(/\b(table|pedestal|wall|ceiling|exhaust|tower)\s+fans?\b/g); if (c) return `${c} fan`; }
   // Listerine "Coolmint" isn't "Original".
@@ -1758,6 +1778,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   // "Mach 3 Shaving Razor Blades, 6 Cartridges": a refill pack, not the razor ("Razor with 2 Cartridges" is the razor).
   // "Mach3 Razor and 4 Blades" for "mach3 cartridges": the razor, not the refill pack.
   else if (s >= 0.5 && /\b(?:blades?|cartridges?|refills?)\b/i.test(ref.text.replace(/\bone\s*blade\b/gi, ' ')) && !/\brazors?\b(?!\s+(?:blades?|cartridges?|refills?))/i.test(ref.text) && /\brazors?\b(?!\s+(?:blades?|cartridges?|refills?))/i.test(namePart(title))) why.accessory = true;
+  // "Mach 3 Shaving Razor, 1 Handle + 2 Extra Cartridges" vs "Mach 3 Shaving Blades Pack Of 6": the refills alone.
+  else if (s >= 0.5 && /\b(?:razors?|handle)\b(?!\s+(?:blades?|cartridges?|refills?))/i.test(ref.text) && /\b(?:blades?|cartridges?|refills?)\b/i.test(title) && /\b(?:shav\w*|razors?|gillette)\b/i.test(title) && !/\b(?:razors?|handle)\b(?!\s*(?:blades?|cartridges?|refills?))/i.test(title)) why.accessory = true;
   else if (s >= 0.5 && !/\b(?:blades?|cartridges?|refills?)\b/.test(ref.text.toLowerCase()) && /\b\d+\s*(?:cartridges|blades)\b/i.test(title) && /\b(?:shav\w*|razors?)\b/i.test(title) && !/\brazor\b(?!\s+blades?)/i.test(title)) why.accessory = true;
   // "Accu-Chek Instant | 25 Test Strips" for "accu-chek instant glucometer": the meter's consumables.
   else if (s >= 0.5 && /\b(?:glucometer|glucose meter|bp monitor|nebuli[sz]er)\b/i.test(ref.text) && !/\b(?:strips?|lancets?|masks?|cuffs?)\b/i.test(ref.text) && /\b(?:test strips?|lancets?)\b/i.test(title) && !/(?:\bwith|\bincludes?|\+)\s+(?:free\s+)?\d*\s*(?:test strips?|lancets?)\b/i.test(title)) why.accessory = true;
@@ -1817,11 +1839,13 @@ export function median(xs: number[]): number {
 export function pickBest(scored: ScoredListing[], ref?: Reference): ScoredListing | undefined {
   const rank: Record<MatchLabel, number> = { exact: 3, size: 2, similar: 1, different: 0 };
   const matching = scored.filter((s) => s.match !== 'different');
-  const inStock = matching.filter((s) => s.inStock !== false);
-  const pool = inStock.length ? inStock : matching;
-  if (!pool.length) return undefined;
-  const topRank = Math.max(...pool.map((s) => rank[s.match]));
-  let tier = pool.filter((s) => rank[s.match] === topRank);
+  if (!matching.length) return undefined;
+  // The searched product out of stock beats a look-alike in stock: the card says "out of stock" rather than
+  // showing another model. Within one label, a listing in stock wins.
+  const topRank = Math.max(...matching.map((s) => rank[s.match]));
+  const top = matching.filter((s) => rank[s.match] === topRank);
+  const inStock = top.filter((s) => s.inStock !== false);
+  let tier = inStock.length ? inStock : top;
   // Appliances: among look-alikes, the searched capacity beats another model's (a 28 L microwave, not a cheaper 21 L).
   const sized = tier.filter((s) => s.why?.size === 'same');
   if (topRank === rank.similar && sized.length && ref && APPLIANCE.test(ref.text)) tier = sized;
@@ -1833,7 +1857,8 @@ export function pickBest(scored: ScoredListing[], ref?: Reference): ScoredListin
     const sane = close.filter((s) => s.price >= mid * 0.4);
     if (sane.length) close = sane;
   }
-  return close.sort((a, b) => a.price - b.price || (a.sponsored ? 1 : 0) - (b.sponsored ? 1 : 0))[0];
+  // Same price: the closer title wins (the phone in the searched colour, not the first one listed).
+  return close.sort((a, b) => a.price - b.price || b.score - a.score || (a.sponsored ? 1 : 0) - (b.sponsored ? 1 : 0))[0];
 }
 
 // Strong words decide the category on their own. Weak words ("gel", "cream", "watch") only

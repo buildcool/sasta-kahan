@@ -207,6 +207,17 @@ describe('pickBest (stock and sanity)', () => {
   it('shows an out-of-stock listing when nothing is in stock', () => {
     expect(pickBest(scoreListings(ref, [l(899, { inStock: false })]))?.inStock).toBe(false);
   });
+  it('at the same price, the listing in the searched colour wins', () => {
+    const r = makeReference('IQOO 15R 5G (Triumph Silver, 256 GB), 8 GB RAM', 'product');
+    const t = (c: string): Listing => ({ site: 's', title: `IQOO 15R 5G 256 GB, 8 GB RAM, ${c}, Mobile Phone`, price: 53999, url: c });
+    expect(pickBest(scoreListings(r, [t('Dark Knight'), t('Triumph Silver')]), r)?.url).toBe('Triumph Silver');
+  });
+  it('the searched product out of stock beats another model in stock', () => {
+    const other = l(799, { title: 'boAt Airdopes 141 Pro TWS' });
+    const best = pickBest(scoreListings(ref, [l(899, { inStock: false }), other]));
+    expect(best?.title).toBe('boAt Airdopes 141 TWS');
+    expect(best?.inStock).toBe(false);
+  });
   it('ignores one "same product" far cheaper than the rest', () => {
     expect(pickBest(scoreListings(ref, [l(99), l(999), l(1049), l(1099)]))?.price).toBe(999);
   });
@@ -290,6 +301,7 @@ describe('lab run 10 mistakes', () => {
     ['pringles original', 'Pringles Potato Chips Pizza Flavor Pack of 4, 4 x 102 g', 'similar'],
     ['boost 500 g', 'Gytree Total Menopause Support Daily Nutrition Boost Protien Powder - Cafe Mocha, 500g', 'different'],
     ['boat airdopes 141', 'boAt Airdopes 141 Gen 2, 4 Mics ENx Tech,48H Battery', 'similar'],
+    ['jiofi', 'JioFi BI-Jio2600 2600 mAh Rechargable Lithium-ion (Li-Ion) Router Battery Compatible with JMR-540', 'different'],
     ['jbl tune 520bt', 'JBL Tune 520 BT 57Hr Playtime, Pure Bass, Multi Connect Bluetooth Headset', 'exact'],
   ])('%s ← %s', (q, title, want) => expect(m(q, title)).toBe(want));
 });
@@ -572,6 +584,12 @@ describe('run 13: shared products', () => {
     ['Muscleblaze Chocolate Peanut Butter | Creamy | High Protein | No Trans Fat | Energy Booster', 'MuscleBlaze Chocolate Peanut Butter - Crunchy 750 gm', 'similar'],
     ['Accu-Chek Instant | 50 Test Strips', "Accu-Chek Instant Blood Glucose Test Strips 100's", 'size'],
     // run 29
+    ['Gillette Mach 3, Shaving Razor For Men, 1 Handle + 2 Extra Cartridges', 'Gillette Mach 3 Shaving Blades Pack Of 6, 6 Razor Blades(s)', 'different'],
+    ['Gillette Mach 3, Shaving Razor For Men, 1 Handle + 2 Extra Cartridges', 'Gillette Mach3 Razor with 2 Cartridges', 'exact'],
+    ['Optimum Nutrition Gold Standard 100% Whey Protein Powder - 2 lbs, with Micronised Creatine Whey Protein, 1.032 kg, Double Rich Chocolate', 'Optimum Nutrition (On) Gold Standard 100% Whey Protein Double Rich Chocolate Flavour 907Gm Powder, 907g Oral Powder', 'similar'],
+    ['Optimum Nutrition Gold Standard 100% Whey Protein Powder - 2 lbs, with Micronised Creatine Whey Protein, 1.032 kg, Double Rich Chocolate', 'Optimum Nutrition Gold Standard 100% Whey Protein Powder with Micronised Creatine, 1.032 kg, Double Rich Chocolate', 'exact'],
+    ['Samsung Kindsuit Case For Galaxy S25 Plus 5G ( Camel )', 'Samsung Galaxy S25 Kindsuit Mobile Case, Light Blue', 'similar'],
+    ['Samsung Kindsuit Case For Galaxy S25 Ultra 5G ( Camel )', 'Samsung Galaxy S25 Ultra Kindsuit Mobile Case, Grey', 'exact'],
     ['BAJAJ MX40C 2000 Watts 210ml Steam Iron (Variable Steam Output, Blue)', 'BAJAJ MX40C 2000 W Steam Iron, Blue', 'exact'],
     ['VIP Fiesta Strolly55 360JBK Polypropylene Trolley Bag (4 Wheels, FIESIS55JBK, Black)', 'VIP ZORRO STROLLY 55 360° JBK Cabin Suitcase 4 Wheels - 22 inch', 'similar'],
     ['Titan Workwear Watch with Black Dial & Leather Strap', 'Titan Workwear With Date Silver Dial Silver Stainless Steel Strap Analog Watch  - For Women', 'similar'],
