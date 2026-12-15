@@ -46,12 +46,15 @@ class PageReader {
     private static final String HOOK =
         "(function(){if(window.__skHook)return;window.__skHook=1;var re=new RegExp(CAPTURE);" +
         "function post(u,s,t){try{" + BRIDGE + ".postMessage(JSON.stringify({url:String(u),status:s,body:t}))}catch(e){}}" +
+        // A body that isn't UTF-8 text (Swiggy's protobuf menus) goes as "base64:…", so no byte is lost.
+        "function txt(b){var a=new Uint8Array(b);try{return new TextDecoder('utf-8',{fatal:true}).decode(a)}catch(e){var s='';" +
+        "for(var i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return 'base64:'+btoa(s)}}" +
         "var f=window.fetch;if(f){window.fetch=function(i){var u=typeof i==='string'?i:(i&&i.url)||String(i);" +
-        "var p=f.apply(this,arguments);if(re.test(u))p.then(function(r){r.clone().text().then(function(t){post(u,r.status,t)},function(){})},function(){});return p}}" +
+        "var p=f.apply(this,arguments);if(re.test(u))p.then(function(r){r.clone().arrayBuffer().then(function(b){post(u,r.status,txt(b))},function(){})},function(){});return p}}" +
         "var X=XMLHttpRequest.prototype,op=X.open,sd=X.send;" +
         "X.open=function(m,u){this.__skUrl=String(u);return op.apply(this,arguments)};" +
         "X.send=function(){var x=this;if(re.test(x.__skUrl||''))x.addEventListener('load',function(){try{" +
-        "var t=x.responseType===''||x.responseType==='text'?x.responseText:x.responseType==='json'?JSON.stringify(x.response):null;" +
+        "var t=x.responseType===''||x.responseType==='text'?x.responseText:x.responseType==='json'?JSON.stringify(x.response):x.responseType==='arraybuffer'?txt(x.response):null;" +
         "if(t!=null)post(x.__skUrl,x.status,t)}catch(e){}});return sd.apply(this,arguments)};})();";
 
     private final Activity activity;

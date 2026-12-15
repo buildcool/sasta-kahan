@@ -442,8 +442,11 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
   150–360 KB), so the hidden browser can capture it as it does Instamart's search. The menu is protobuf, not JSON:
   dish id, name, category, veg / non-veg and `swiggy_listing_price` (paise) are readable as text, but dishes with
   sizes (46 of 84 at Biryani Blues) carry their prices as binary floats that reading the body as text garbles.
-  Next: capture such bodies as bytes (base64) in the app's hook and the lab, and read them with a small
-  protobuf decoder.
+  Done (run 37): the lab browser and the app's hidden-browser hook (PageReader.java) now pass a body that isn't
+  UTF-8 text as "base64:…" (the hook was tested in Chromium: text unchanged, bytes exact, over fetch and XHR;
+  still to check on a phone), and `parseSwiggyMenu` reads the menu with `src/core/protobuf.ts`: every dish's
+  name, category, veg flag, stock and price, the default size's price for dishes with sizes (Biryani Blues
+  saved as a test).
 - [x] Run 30: `typed-8.txt` (158 loosely typed everyday searches; run 49519357829): reviewed (Done 44).
 - [x] Run 27: `grocery-4.txt` (205 grocery searches from Powai, Mumbai; run 49510720242): reviewed (Done 40).
 - [x] Run 28: Flipkart Minutes from five places (run 49515320748): Done 41.
@@ -457,6 +460,7 @@ near misses were reviewed and labelled (`bench/lab-product.tsv`).
   - Done: `src/core/food.ts` reads a Zomato restaurant page into its menu (name, area, open now, rating, every dish
     with price, veg / non-veg and availability), with two saved pages as tests; `dishKey` lines up dish names
     ("Wings (6 Pc)" = "Wings - 6 Pieces").
-  - Next: Swiggy's menu through the hidden browser, then restaurants matched by name + area and dishes by
-    `dishKey`; ships behind a "beta" switch only after a check on real phones.
+  - Done: Swiggy's menu through the hidden browser (`parseSwiggyMenu`, run 37).
+  - Next: find the same restaurant on both apps (name + area), match dishes by `dishKey`, and a "Food (beta)"
+    screen; ships only after a check on real phones.
 - [x] Ajio "empty" pages: they are its new storefront's app shell (no products in the page). A real Ajio search page has the "Best Offers on …" title, so that is its marker; a shell now reads as "could not check" (config version 5).
