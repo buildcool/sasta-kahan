@@ -572,6 +572,7 @@ describe('run 13: shared products', () => {
     ['Muscleblaze Chocolate Peanut Butter | Creamy | High Protein | No Trans Fat | Energy Booster', 'MuscleBlaze Chocolate Peanut Butter - Crunchy 750 gm', 'similar'],
     ['Accu-Chek Instant | 50 Test Strips', "Accu-Chek Instant Blood Glucose Test Strips 100's", 'size'],
     // run 29
+    ['BAJAJ MX40C 2000 Watts 210ml Steam Iron (Variable Steam Output, Blue)', 'BAJAJ MX40C 2000 W Steam Iron, Blue', 'exact'],
     ['VIP Fiesta Strolly55 360JBK Polypropylene Trolley Bag (4 Wheels, FIESIS55JBK, Black)', 'VIP ZORRO STROLLY 55 360° JBK Cabin Suitcase 4 Wheels - 22 inch', 'similar'],
     ['Titan Workwear Watch with Black Dial & Leather Strap', 'Titan Workwear With Date Silver Dial Silver Stainless Steel Strap Analog Watch  - For Women', 'similar'],
     ["Dabur Shilajit Double Gold Capsules 10's", 'Dabur Shilajit Gold | Premium Vitality | Ayurvedic Supplement for Men | 10 Capsules', 'similar'],

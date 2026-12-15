@@ -1566,6 +1566,8 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (/\b(?:strips?|lancets?)\b/i.test(ref.text) && !/\b(?:glucometer|meter|monitor|kit)\b/i.test(ref.text) && /\b(?:glucometer|glucose (?:meter|monitor)|monitoring system)\b(?!\s+(?:test\s+)?strips?)/i.test(title)) s = Math.min(s, 0.5);
 
   const why: MatchWhy = { found, missing, size: sizeStatus(ref.qty, qty, title, OILY.test(ref.text)) };
+  // An iron's "210ml" is its water tank, not a pack size: a listing that leaves it out is still the same iron.
+  if (why.size === 'unknown' && ref.qty?.unit === 'ml' && /\b(?:steam|dry|spray)\s+iron\b|\bgarment steamer\b/i.test(ref.text)) why.size = 'none';
   // A search without a size or a pack wants one item: "Pack of 3", "3 x 141 g" is another size of it,
   // so its price isn't set against single items.
   if (why.size === 'none' && multipack(title, ref.text) && !PACK_SEARCH.test(ref.text)) why.size = 'different';
