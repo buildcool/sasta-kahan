@@ -493,6 +493,11 @@ describe('run 13: shared products', () => {
   };
   it.each([
     ['Skechers Women Go Walk 6 Walking Shoes', "Skechers Men's GO WALK 6 - AVALO 2. Grey Running Shoes", 'similar'],
+    // run 20
+    ['SleepyCat Orthopaedic Memory Foam Pillow for Better Shoulder and Neck Support, 1 Piece (Standard Size, 25x16 inches, White, Bamboo Fabric)', 'SleepyCat Memory Foam Orthopaedic Pillow Pack of 2 Solid Bamboo Fabric Standard Size (25x16 inches), White and Grey', 'size'],
+    ['Butterfly Pestle 750W Mixer Grinder ( 4 Jars,Ink Blue )', 'Butterfly Pestle 750 W Mixer Grinder, Pestle 3 Jar 750WT | 3 Jars | Multicolor', 'similar'],
+    ['WD My Passport 1 TB External Solid State Drive (SSD), Silver, Black', 'WD My Passport 1 TB Portable External Hard Drive (Black) (WDBYVG0010BBK-WESN)', 'similar'],
+    ['WONDERCHEF Cube 1000 W Juicer Mixer Grinder, Cube | 4 Jars | Blue', 'Wonderchef Cube 1000W Mixer Grinder With 4 Jars', 'exact'],
     // run 18
     ['Simple Refreshing Facial Wash, 100% Soap-Free, Perfect for Sensitive Skin', 'Simple Kind To Skin Refreshing Facial Wash - 150 ml', 'exact'],
     ['Simple Refreshing Facial Wash, 100% Soap-Free, Perfect for Sensitive Skin', 'Simple Kind to Skin Refreshing Facial Wash, 150ml & Kind to Skin Moisturising Facial Wash Facewash, 150ml', 'different'],

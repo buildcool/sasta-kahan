@@ -805,6 +805,19 @@ function careKindClash(ref: Reference, title: string): string | undefined {
   return theirs[0];
 }
 
+// Mixers and stoves: "4 Jars" is another model than "3 Jars", a "3 Burner" stove isn't the 2-burner one.
+// Storage: an SSD isn't the hard drive of the same line ("My Passport").
+function countClash(refText: string, title: string): string | undefined {
+  const counts = (x: string) => [...x.toLowerCase().matchAll(/\b(\d)\s*-?\s*(jars?|burners?)\b/g)].map((m) => `${m[1]} ${m[2].replace(/s$/, '')}`);
+  const [mine, theirs] = [counts(refText), counts(title.split('|').slice(0, 2).join(' '))];
+  if (mine.length && theirs.length && !theirs.some((c) => mine.includes(c))) return theirs[0];
+  const ssd = (x: string) => /\bssd\b|solid\s+state/i.test(x);
+  const hdd = (x: string) => /\bhdd\b|hard\s+(?:disk|drive)/i.test(x.replace(/\bsolid\s+state\s+(?:hard\s+)?drive\b/gi, ' '));
+  if (ssd(refText) && !hdd(refText) && hdd(title) && !ssd(title)) return 'hdd';
+  if (hdd(refText) && !ssd(refText) && ssd(title) && !hdd(title)) return 'ssd';
+  return undefined;
+}
+
 /** "Nikon Z50 II" isn't the "Z50", "EOS R6 Mark II" isn't the "R6": a version numeral right after the model number. */
 function romanClash(refText: string, title: string): string | undefined {
   const [r, t] = [normalize(refText), normalize(title)];
@@ -1275,7 +1288,7 @@ function brandOutsideName(brand: string, title: string, afterName = true): boole
 const WORD_BRANDS = /^(?:mac|spaces|sunrise|boost|rasna|tang|vim|surf|tide|catch|eastern|dove|axe|lux|pears|eno|bru|glow|fiama|joy|milo|action|campus|max|liberty|metro|red|yardley)$/;
 const OILY = /\b(oil|ghee|vanaspati)\b/i;
 
-const PACK_SEARCH = /\b(?:packs?|combo|sets?|pairs?|pcs|pieces|bundle|multipack)\b|\d\s*(?:x|\*)\s*\d/i;
+const PACK_SEARCH = /\b(?:packs?|combo|sets?|pairs?|pcs|pieces|bundle|multipack)\b|\d\s*(?:x|\*)\s*\d+(?![\d.])(?!\s*(?:inch|inches|in\b|cm|mm|ft|feet|m\b|"))/i; // not "25x16 inches"
 /** "Pack of 3", "Combo of 2", "3 x 141 g", "150ml x 2": several of the item sold together. */
 function multipack(title: string, refText = ''): boolean {
   const t = title.toLowerCase();
@@ -1485,7 +1498,7 @@ export function analyze(ref: Reference, title: string, qty = extractQuantity(tit
   if (dash && !extra.includes(dash)) extra.push(dash);
   const letter = seriesLetterClash(ref.text, title);
   if (letter && !extra.includes(letter)) extra.push(letter);
-  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
+  for (const c of [codeClash(ref.text, title), tvClash(ref.text, title), modelNameClash(ref, title), inOneClash(ref, title), formMissing(ref, title), careKindClash(ref, title), shadeClash(ref, title), romanClash(ref.text, title), countClash(ref.text, title), nonClash(ref.text, title)]) if (c && !extra.includes(c)) extra.push(c);
   const sugar = sugarFreeClash(ref.text, title);
   if (sugar && !extra.includes(sugar)) extra.push(sugar);
   const line = !ref.cats.includes('electronics') && !ref.cats.includes('fashion') ? groceryLineClash(ref.text, title) : undefined;
