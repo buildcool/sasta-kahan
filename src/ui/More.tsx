@@ -50,6 +50,15 @@ export function More({ settings, onSettings, version, onRestored, location, onEd
         ))}
       </div>
 
+      <h3>{t('more.theme')}</h3>
+      <div className="chips">
+        {(['system', 'light', 'dark'] as const).map((th) => (
+          <button key={th} className={`chip ${(settings.theme ?? 'system') === th ? 'on' : ''}`} onClick={() => onSettings({ ...settings, theme: th })}>
+            {t(`more.theme.${th}`)}
+          </button>
+        ))}
+      </div>
+
       <label className="toggle">
         <input type="checkbox" checked={settings.background} onChange={() => toggle('background')} />
         <span>

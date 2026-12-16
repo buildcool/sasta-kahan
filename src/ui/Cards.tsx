@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Membership } from '../core/config.ts';
 import { BANKS, COBRANDS, PAY_APPS } from '../core/offers.ts';
 import type { UserCard, Wallet } from '../core/types.ts';
@@ -19,11 +20,29 @@ export function Cards({ wallet, memberships, offersUpdated, onChange }: Props) {
   const cards = wallet.cards;
   const has = (c: UserCard) => cards.some((x) => key(x) === key(c));
   const toggle = (c: UserCard) => onChange({ ...wallet, cards: has(c) ? cards.filter((x) => key(x) !== key(c)) : [...cards, c] });
+  const [bankQuery, setBankQuery] = useState('');
+  const q = bankQuery.trim().toLowerCase();
+  const banks = q ? BANKS.filter((b) => b.name.toLowerCase().includes(q) || b.id.includes(q)) : BANKS;
+
+  // What the user has added, in words, so they can see it without scrolling the whole list.
+  const cardName = (c: UserCard) =>
+    c.card
+      ? (COBRANDS.find((x) => x.id === c.card)?.name ?? c.card)
+      : `${BANKS.find((b) => b.id === c.bank)?.name ?? c.bank} ${t(c.type === 'credit' ? 'cards.credit' : 'cards.debit')}`;
+  const added = [
+    ...cards.map(cardName),
+    ...wallet.apps.map((id) => (id === 'rupay' ? t('offer.rupay') : (PAY_APPS.find((a) => a.id === id)?.name ?? id))),
+    ...wallet.memberships.map((id) => memberships.find((m) => m.id === id)?.name ?? id),
+  ];
 
   return (
     <div className="page">
       <h2>{t('cards.title')}</h2>
       <p className="muted">{t('cards.intro')}</p>
+      <div className={`wallet-summary ${added.length ? '' : 'empty'}`}>
+        <b>{added.length ? t('cards.added', { n: added.length }) : t('cards.none')}</b>
+        {added.length > 0 && <span className="muted small block">{added.join(' · ')}</span>}
+      </div>
 
       <h3>{t('cards.cobrand')}</h3>
       <div className="chips">
@@ -77,8 +96,10 @@ export function Cards({ wallet, memberships, offersUpdated, onChange }: Props) {
       </label>
 
       <h3>{t('cards.banks')}</h3>
+      <input className="bank-search" type="search" value={bankQuery} onChange={(e) => setBankQuery(e.target.value)} placeholder={t('cards.findBank')} />
       <div className="bank-grid">
-        {BANKS.map((b) => (
+        {banks.length === 0 && <div className="muted small">{t('cards.noBank')}</div>}
+        {banks.map((b) => (
           <div key={b.id} className="bank-row">
             <span className="bank-name">{b.name}</span>
             {(['credit', 'debit'] as const).map((type) => {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { fetchText } from '../core/fetcher.ts';
 import { useT } from '../i18n.ts';
 import type { Recent } from '../storage.ts';
+import { IconClock, IconScan, IconSearch, IconX } from './Icons.tsx';
 
 interface Props {
   value: string;
@@ -20,6 +21,8 @@ export function SearchBar({ value, onChange, onSubmit, onScan, suggestions, rece
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<string[]>([]);
   const seq = useRef(0);
+  const input = useRef<HTMLInputElement>(null);
+  const recentLabels = new Set(recent.map((r) => r.label));
 
   useEffect(() => {
     const q = value.trim();
@@ -63,7 +66,9 @@ export function SearchBar({ value, onChange, onSubmit, onScan, suggestions, rece
       }}
     >
       <div className="search-field">
+        <IconSearch className="search-icon" size={18} />
         <input
+          ref={input}
           value={value}
           onChange={(e) => {
             onChange(e.target.value);
@@ -76,9 +81,23 @@ export function SearchBar({ value, onChange, onSubmit, onScan, suggestions, rece
           autoCapitalize="off"
           autoComplete="off"
         />
-        {onScan && (
+        {value && (
+          <button
+            type="button"
+            className="clear"
+            aria-label={t('search.clearInput')}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              onChange('');
+              input.current?.focus();
+            }}
+          >
+            <IconX size={18} />
+          </button>
+        )}
+        {onScan && !value && (
           <button type="button" className="scan" onClick={onScan} aria-label={t('search.scan')} title={t('search.scan')}>
-            📷
+            <IconScan size={22} />
           </button>
         )}
         {open && items.length > 0 && (
@@ -87,7 +106,8 @@ export function SearchBar({ value, onChange, onSubmit, onScan, suggestions, rece
               <li key={s}>
                 {/* mousedown keeps the input focused so the list doesn't close before the tap lands */}
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(s)}>
-                  {s}
+                  {recentLabels.has(s) ? <IconClock size={16} /> : <IconSearch size={16} />}
+                  <span>{s}</span>
                 </button>
               </li>
             ))}

@@ -19,6 +19,7 @@ const S = {
   'search.go': ['Compare', 'Compare', 'तुलना करें'],
   'search.scan': ['Scan a barcode', 'Barcode scan karo', 'बारकोड स्कैन करें'],
   'search.recent': ['Recent', 'Recent', 'हाल की खोजें'],
+  'search.clearInput': ['Clear text', 'Text hatao', 'टेक्स्ट हटाएँ'],
   'search.clear': ['Clear', 'Hatao', 'हटाएँ'],
   'search.try': ['Try', 'Try karo', 'आज़माएँ'],
   'how.1': ['Type a product, **or** in Amazon/Flipkart tap **Share → SastaKahan**.', 'Product type karo, **ya** Amazon/Flipkart me **Share → SastaKahan** dabao.', 'प्रोडक्ट टाइप करें, **या** Amazon/Flipkart में **Share → SastaKahan** दबाएँ।'],
@@ -26,8 +27,19 @@ const S = {
   'how.3': ['Add your cards and UPI apps in **My Cards** to see the price after offers.', '**Mere Cards** me apne cards aur UPI apps add karo, offer ke baad ki price dikhegi.', '**मेरे कार्ड** में अपने कार्ड और UPI ऐप जोड़ें, ऑफ़र के बाद की कीमत दिखेगी।'],
   'how.4': ['In a shop? Tap 📷 and scan the barcode to see online prices.', 'Dukaan me ho? 📷 dabao aur barcode scan karo.', 'दुकान में हैं? 📷 दबाकर बारकोड स्कैन करें।'],
 
-  'loc.set': ['📍 Set delivery location to compare Blinkit, Zepto, Instamart…', '📍 Delivery location set karo — Blinkit, Zepto, Instamart bhi compare honge', '📍 डिलीवरी लोकेशन चुनें — Blinkit, Zepto, Instamart भी तुलना में'],
-  'loc.deliverTo': ['📍 Delivering to {place} · change', '📍 Delivery: {place} · badlo', '📍 डिलीवरी: {place} · बदलें'],
+  'home.drops': ['Price dropped on your watchlist', 'Watchlist me price giri', 'वॉचलिस्ट में दाम गिरे'],
+  'home.popular': ['Popular searches', 'Popular searches', 'लोकप्रिय खोजें'],
+  'home.how': ['How it works', 'Kaise kaam karta hai', 'यह कैसे काम करता है'],
+  'cat.phones': ['Phones', 'Phones', 'फ़ोन'],
+  'cat.audio': ['Audio', 'Audio', 'ऑडियो'],
+  'cat.beauty': ['Beauty', 'Beauty', 'ब्यूटी'],
+  'cat.grocery': ['Grocery', 'Grocery', 'किराना'],
+  'cat.home': ['Home', 'Ghar', 'घर'],
+  'cat.fashion': ['Fashion', 'Fashion', 'फ़ैशन'],
+  'current.progress': ['Checked {done} of {total} sites', '{total} me se {done} sites check hui', '{total} में से {done} साइट्स जाँची गईं'],
+  'a11y.top': ['Back to top', 'Upar jao', 'ऊपर जाएँ'],
+  'loc.set': ['Set delivery location to compare Blinkit, Zepto, Instamart…', 'Delivery location set karo — Blinkit, Zepto, Instamart bhi compare honge', 'डिलीवरी लोकेशन चुनें — Blinkit, Zepto, Instamart भी तुलना में'],
+  'loc.deliverTo': ['Delivering to {place} · change', 'Delivery: {place} · badlo', 'डिलीवरी: {place} · बदलें'],
   'loc.title': ['Delivery location', 'Delivery location', 'डिलीवरी लोकेशन'],
   'loc.why': ['Quick-delivery apps (Blinkit, Zepto, Instamart, BigBasket, Flipkart Minutes) and JioMart/DMart price items for the store near you. Your location stays on this phone and goes only to those sites.', 'Quick-delivery apps (Blinkit, Zepto, Instamart, BigBasket, Flipkart Minutes) aur JioMart/DMart aapke paas ke store ki price dikhate hain. Location sirf is phone pe rehti hai aur sirf in sites ko jaati hai.', 'क्विक-डिलीवरी ऐप (Blinkit, Zepto, Instamart, BigBasket, Flipkart Minutes) और JioMart/DMart आपके पास के स्टोर की कीमत दिखाते हैं। लोकेशन सिर्फ़ इस फ़ोन पर रहती है और सिर्फ़ इन साइट्स को जाती है।'],
   'loc.gps': ['📍 Use my current location', '📍 Meri abhi ki location lo', '📍 मेरी अभी की लोकेशन लें'],
@@ -50,16 +62,16 @@ const S = {
   'current.resolving': ['Reading the product from the link…', 'Link se product dhoondh rahe hain…', 'लिंक से प्रोडक्ट पढ़ रहे हैं…'],
   'current.comparing': ['Comparing', 'Compare', 'तुलना'],
   'current.resultsFor': ['Results for', 'Results', 'नतीजे'],
-  'current.watch': ['🔔 Watch price', '🔔 Price watch karo', '🔔 कीमत पर नज़र रखें'],
-  'current.watching': ['✓ Watching', '✓ Watch ho raha hai', '✓ नज़र रखी जा रही है'],
+  'current.watch': ['Watch price', 'Price watch karo', 'कीमत पर नज़र रखें'],
+  'current.watching': ['Watching', 'Watch ho raha hai', 'नज़र रखी जा रही है'],
   'current.share': ['Share', 'Share', 'शेयर'],
-  'current.refresh': ['↻ Refresh', '↻ Refresh', '↻ रीफ़्रेश'],
+  'current.refresh': ['Refresh', 'Refresh', 'रीफ़्रेश'],
   'current.checked': ['Checked {ago}', '{ago} check kiya', '{ago} जाँचा'],
   'current.tipExact': ['Many products match? Tap “Find exactly this everywhere” on the one you want.', 'Bahut products match hue? Jo chahiye uspe “Yahi product har jagah dhoondo” dabao.', 'बहुत प्रोडक्ट मिले? जो चाहिए उस पर “यही प्रोडक्ट हर जगह ढूँढें” दबाएँ।'],
   'ago.now': ['just now', 'abhi', 'अभी'],
   'ago.min': ['{n} min ago', '{n} min pehle', '{n} मिनट पहले'],
   'ago.hour': ['{n} h ago', '{n} ghante pehle', '{n} घंटे पहले'],
-  'ago.day': ['{n} days ago', '{n} din pehle', '{n} दिन पहले'],
+  'ago.day': ['{n} day{s} ago', '{n} din pehle', '{n} दिन पहले'],
 
   'err.noTitle': ["Couldn't read the product name from this link. Type the product name and search.", 'Is link se product ka naam nahi mila. Product ka naam type karke search karo.', 'इस लिंक से प्रोडक्ट का नाम नहीं मिला। नाम टाइप करके खोजें।'],
   'err.generic': ['Something went wrong: {msg}', 'Kuch gadbad hui: {msg}', 'कुछ गड़बड़ हुई: {msg}'],
@@ -67,6 +79,10 @@ const S = {
   'scan.notFound': ['No product found for barcode {code}. Type the name instead.', 'Barcode {code} ka product nahi mila. Naam type karo.', 'बारकोड {code} का प्रोडक्ट नहीं मिला। नाम टाइप करें।'],
   'scan.failed': ["Couldn't open the scanner: {msg}", 'Scanner nahi khula: {msg}', 'स्कैनर नहीं खुला: {msg}'],
 
+  'res.buyOn': ['Buy on {site}', '{site} pe khareedo', '{site} पर ख़रीदें'],
+  'res.glance': ['Prices at a glance · {n} sites', 'Ek nazar me price · {n} sites', 'एक नज़र में कीमतें · {n} साइट्स'],
+  'res.noneTitle': ['No site had this product', 'Kisi site pe ye product nahi mila', 'किसी साइट पर यह प्रोडक्ट नहीं मिला'],
+  'res.noneHint': ['Try a shorter name (brand + model), or open a site below to look yourself.', 'Chhota naam try karo (brand + model), ya neeche site khol ke khud dekho.', 'छोटा नाम आज़माएँ (ब्रांड + मॉडल), या नीचे साइट खोलकर ख़ुद देखें।'],
   'res.cheapest': ['Cheapest', 'Sabse sasta', 'सबसे सस्ता'],
   'res.cheapestSimilar': ['Cheapest similar item — check name and size', 'Sabse sasta milta-julta item — naam aur size check karo', 'सबसे सस्ता मिलता-जुलता आइटम — नाम और साइज़ जाँचें'],
   'res.afterOffer': ['{price} − your {offer} offer', '{price} − aapka {offer} offer', '{price} − आपका {offer} ऑफ़र'],
@@ -75,7 +91,7 @@ const S = {
   'res.saves': ['Saves {amount} vs the costliest site', 'Sabse mehngi site se {amount} bachat', 'सबसे महँगी साइट से {amount} की बचत'],
   'res.addCards': ['Add your cards in “My Cards” to see prices after bank offers.', '“Mere Cards” me cards add karo, bank offer ke baad ki price dikhegi.', '“मेरे कार्ड” में कार्ड जोड़ें, बैंक ऑफ़र के बाद की कीमत दिखेगी।'],
   'res.fees': ['+ about {fee} delivery/fees', '+ lagbhag {fee} delivery/fees', '+ लगभग {fee} डिलीवरी/फ़ीस'],
-  'res.checking': ['Checking {n} sites…', '{n} sites check ho rahi hain…', '{n} साइट्स जाँच रहे हैं…'],
+  'res.checking': ['Checking {n} site{s}…', '{n} sites check ho rahi hain…', '{n} साइट्स जाँच रहे हैं…'],
   'res.sort': ['Sort', 'Sort', 'क्रम'],
   'sort.best': ['Best price', 'Best price', 'सबसे कम'],
   'sort.list': ['Listed price', 'Site price', 'साइट की कीमत'],
@@ -93,7 +109,7 @@ const S = {
   'res.show': ['See them', 'Dekho', 'देखें'],
 
   'status.loading': ['Searching…', 'Search ho raha hai…', 'खोज रहे हैं…'],
-  'status.nomatch': ['{n} results, none is this product', '{n} results, yeh product nahi', '{n} नतीजे, यह प्रोडक्ट नहीं'],
+  'status.nomatch': ['{n} result{s}, none is this product', '{n} results, yeh product nahi', '{n} नतीजे, यह प्रोडक्ट नहीं'],
   'status.empty': ['Not sold here', 'Yahan nahi milta', 'यहाँ नहीं मिलता'],
   'status.blocked': ["The site didn't let us check", 'Site ne check nahi karne diya', 'साइट ने जाँचने नहीं दिया'],
   'status.emptyPage': ['The site sent an empty page — try Refresh', 'Site ne khaali page bheja — Refresh karo', 'साइट ने ख़ाली पेज भेजा — रीफ़्रेश करें'],
@@ -125,15 +141,15 @@ const S = {
   'card.withAny': ['{price} with {offer}', '{offer} se {price}', '{offer} से {price}'],
   'card.coupon': ['{price} with coupon', 'Coupon se {price}', 'कूपन से {price}'],
   'card.off': ['{n}% off', '{n}% off', '{n}% छूट'],
-  'card.offers': ['{n} offers', '{n} offers', '{n} ऑफ़र'],
-  'card.options': ['{n} more options', '{n} aur options', '{n} और विकल्प'],
+  'card.offers': ['{n} offer{s}', '{n} offer{s}', '{n} ऑफ़र'],
+  'card.options': ['{n} more option{s}', '{n} aur options', '{n} और विकल्प'],
   'card.hide': ['Hide', 'Chhupao', 'छिपाएँ'],
   'card.openApp': ['Open in app', 'App me kholo', 'ऐप में खोलें'],
   'card.exact': ['Find exactly this everywhere', 'Yahi product har jagah dhoondo', 'यही प्रोडक्ट हर जगह ढूँढें'],
   'card.compareThis': ['Compare this one', 'Isko compare karo', 'इसकी तुलना करें'],
   'card.report': ['Report wrong price', 'Galat price report karo', 'ग़लत कीमत बताएँ'],
   'card.history': ['Price history (Keepa)', 'Price history (Keepa)', 'कीमत का इतिहास (Keepa)'],
-  'card.ratings': ['{n} ratings', '{n} ratings', '{n} रेटिंग'],
+  'card.ratings': ['{n} rating{s}', '{n} ratings', '{n} रेटिंग'],
 
   'offer.off': ['off', 'off', 'छूट'],
   'offer.cashback': ['cashback', 'cashback', 'कैशबैक'],
@@ -151,6 +167,10 @@ const S = {
   'tag.needs': ['needs {what}', '{what} chahiye', '{what} चाहिए'],
   'tag.verified': ['checked {date}', '{date} ko check kiya', '{date} को जाँचा'],
 
+  'cards.added': ['{n} added', '{n} add kiye', '{n} जोड़े गए'],
+  'cards.none': ['Nothing added yet — prices show without card offers', 'Abhi kuch add nahi — price bina card offer ke dikhegi', 'अभी कुछ नहीं जोड़ा — कीमतें बिना कार्ड ऑफ़र के दिखेंगी'],
+  'cards.findBank': ['Find your bank', 'Apna bank dhoondo', 'अपना बैंक खोजें'],
+  'cards.noBank': ['No bank by that name', 'Is naam ka bank nahi mila', 'इस नाम का कोई बैंक नहीं'],
   'cards.title': ['My Cards & Apps', 'Mere Cards & Apps', 'मेरे कार्ड और ऐप'],
   'cards.intro': ['Pick what you have. We only use this to work out which offers you can use — it never leaves your phone. No card numbers.', 'Jo aapke paas hai woh chuno. Isse sirf pata chalta hai kaunsa offer aapko milega — yeh phone se bahar nahi jaata. Card number nahi chahiye.', 'जो आपके पास है वह चुनें। इससे सिर्फ़ पता चलता है कौन-सा ऑफ़र आपको मिलेगा — यह फ़ोन से बाहर नहीं जाता। कार्ड नंबर नहीं चाहिए।'],
   'cards.cobrand': ['Shopping cards', 'Shopping cards', 'शॉपिंग कार्ड'],
@@ -166,6 +186,8 @@ const S = {
   'cards.credit': ['Credit', 'Credit', 'क्रेडिट'],
   'cards.debit': ['Debit', 'Debit', 'डेबिट'],
 
+  'watch.down': ['↓ {amount} since you started', 'Shuru se {amount} sasta', 'शुरू से {amount} सस्ता'],
+  'watch.up': ['↑ {amount} since you started', 'Shuru se {amount} mehenga', 'शुरू से {amount} महँगा'],
   'watch.title': ['Watchlist', 'Watchlist', 'वॉचलिस्ट'],
   'watch.empty': ['Search a product and tap “Watch price”. We re-check it every few hours (also in the background), keep a price history, and tell you when it gets cheaper or comes back in stock.', 'Product search karke “Price watch karo” dabao. Hum har kuch ghante me check karenge, history rakhenge, aur sasta hone ya stock aane pe batayenge.', 'प्रोडक्ट खोजें और “कीमत पर नज़र रखें” दबाएँ। हम हर कुछ घंटे में जाँचेंगे, इतिहास रखेंगे और सस्ता होने या स्टॉक आने पर बताएँगे।'],
   'watch.on': ['on {site} · {date}', '{site} pe · {date}', '{site} पर · {date}'],
@@ -195,6 +217,10 @@ const S = {
   'notif.stock.body': ['Available on {site} at {price}', '{site} pe {price} me mil raha hai', '{site} पर {price} में उपलब्ध'],
 
   'more.title': ['More', 'Aur', 'और'],
+  'more.theme': ['Theme', 'Theme', 'थीम'],
+  'more.theme.system': ['Same as phone', 'Phone jaisa', 'फ़ोन जैसा'],
+  'more.theme.light': ['Light', 'Light', 'लाइट'],
+  'more.theme.dark': ['Dark', 'Dark', 'डार्क'],
   'more.lang': ['Language', 'Bhasha', 'भाषा'],
   'more.bg': ['Background price checks', 'Background price check', 'बैकग्राउंड कीमत जाँच'],
   'more.bgHint': ['Checks your watchlist every ~4 hours even when the app is closed. Some phones (Xiaomi, Oppo, Vivo, Realme…) stop background work — allow SastaKahan in battery settings.', 'App band ho tab bhi har ~4 ghante watchlist check hoti hai. Kuch phones (Xiaomi, Oppo, Vivo, Realme…) background kaam rok dete hain — battery settings me SastaKahan ko allow karo.', 'ऐप बंद हो तब भी हर ~4 घंटे वॉचलिस्ट जाँची जाती है। कुछ फ़ोन (Xiaomi, Oppo, Vivo, Realme…) बैकग्राउंड काम रोक देते हैं — बैटरी सेटिंग में SastaKahan को अनुमति दें।'],
@@ -244,7 +270,10 @@ const IDX: Record<Lang, number> = { en: 0, hinglish: 1, hi: 2 };
 
 export function translate(lang: Lang, key: Key, vars?: Vars): string {
   const s = S[key]?.[IDX[lang] ?? 0] ?? key;
-  return vars ? s.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? '')) : s;
+  if (!vars) return s;
+  // {s} is the English plural ending for {n}: "1 offer", "2 offers".
+  const plural = vars.n === 1 || vars.n === '1' ? '' : 's';
+  return s.replace(/\{(\w+)\}/g, (_, k: string) => (k === 's' && !('s' in vars) ? plural : String(vars[k] ?? '')));
 }
 
 export function defaultLang(): Lang {

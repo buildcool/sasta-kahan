@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { priceStats, type PricePoint, type WatchItem } from '../core/watchLogic.ts';
+import { chartPoints, priceChange, priceStats, type PricePoint, type WatchItem } from '../core/watchLogic.ts';
 import { useT } from '../i18n.ts';
 import { rupees, shortDate } from './format.ts';
 
@@ -39,9 +39,8 @@ function WatchCard({ it, onCheck, onRemove, onOpen, onTarget }: Omit<Props, 'ite
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(it.target ? String(it.target) : '');
-  // Older points stored the after-card price; chart the site prices once there are enough of them.
-  const v2 = it.history.filter((h) => h.v === 2);
-  const points = v2.length >= 2 ? v2 : it.history;
+  const points = chartPoints(it.history);
+  const change = priceChange(it.history);
   const last = it.history.at(-1);
   const stats = priceStats(it.history);
   const low = points.length ? Math.min(...points.map((h) => h.price)) : undefined;
@@ -54,8 +53,9 @@ function WatchCard({ it, onCheck, onRemove, onOpen, onTarget }: Omit<Props, 'ite
 
   return (
     <div className="card watch">
-      <button className="watch-title link" onClick={() => onOpen(it)}>
-        {it.title}
+      <button className="watch-head" onClick={() => onOpen(it)}>
+        {it.image ? <img className="watch-img" src={it.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} /> : null}
+        <span className="watch-title">{it.title}</span>
       </button>
       <div className="watch-row">
         <div>
@@ -63,7 +63,14 @@ function WatchCard({ it, onCheck, onRemove, onOpen, onTarget }: Omit<Props, 'ite
           <div className="muted small">{last ? t('watch.on', { site: last.site, date: shortDate(last.t) }) : t('watch.notChecked')}</div>
           {low !== undefined && last && low < last.price && <div className="muted small">{t('watch.lowest', { price: rupees(low) })}</div>}
         </div>
-        {stats && <span className={`badge deal-${stats.deal}`}>{t(`watch.deal.${stats.deal}`)}</span>}
+        <div className="watch-badges">
+          {change && change.diff !== 0 && (
+            <span className={`badge ${change.diff < 0 ? 'deal-good' : 'deal-high'}`}>
+              {t(change.diff < 0 ? 'watch.down' : 'watch.up', { amount: rupees(Math.abs(change.diff)) })}
+            </span>
+          )}
+          {stats && <span className={`badge deal-${stats.deal}`}>{t(`watch.deal.${stats.deal}`)}</span>}
+        </div>
       </div>
       {it.inStock === false && <div className="badge badge-bad inline">{t('watch.oos')}</div>}
       <Chart points={points} target={it.target} />

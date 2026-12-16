@@ -6,8 +6,8 @@ import { makeReference } from '../src/core/matcher.ts';
 import { parseOfferText } from '../src/core/offers.ts';
 import { priceFor, readSearch, sortResults } from '../src/core/search.ts';
 import type { SiteResult, Wallet } from '../src/core/types.ts';
-import { applyCheck, type WatchItem } from '../src/core/watchLogic.ts';
-import { LangContext, type Lang } from '../src/i18n.ts';
+import { applyCheck, priceChange, type WatchItem } from '../src/core/watchLogic.ts';
+import { LangContext, translate, type Lang } from '../src/i18n.ts';
 import { DEFAULT_SETTINGS } from '../src/storage.ts';
 import { Cards } from '../src/ui/Cards.tsx';
 import { LocationSheet } from '../src/ui/LocationSheet.tsx';
@@ -47,6 +47,18 @@ describe.each(['en', 'hinglish', 'hi'] as Lang[])('screens render (%s)', (lang) 
     expect(html).toContain('badge-quick');
     expect(html).toContain('need-loc');
     expect(html).not.toMatch(/\b(res|card|status|match|badge)\.[a-z]+/); // no untranslated keys
+    expect(html).toContain('glance-row'); // every price at a glance
+    expect(html).toContain('class="buy"');
+  });
+  it('results while loading, and when nothing matched', () => {
+    const loading = results.map((r): SiteResult => ({ ...r, status: 'loading', best: undefined, listings: [] }));
+    const props = { query: 'x', wallet, version: '1', membershipName: (x: string) => x, onCompareExact: noop };
+    expect(render(lang, h(Results, { ...props, results: loading }))).toContain('skel');
+    const none = results.map((r): SiteResult => ({ ...r, status: 'nomatch', best: undefined }));
+    const html = render(lang, h(Results, { ...props, results: none }));
+    expect(html).toContain('class="empty"');
+    expect(html).not.toContain('glance');
+    expect(html).not.toMatch(/\bres\.[a-z]+/);
   });
   it('cards', () => {
     const html = render(lang, h(Cards, { wallet, memberships: [{ id: 'prime', name: 'Amazon Prime', site: 'amazon' }], offersUpdated: '2026-10-22', onChange: noop }));
@@ -93,4 +105,20 @@ describe('share summary', () => {
     expect(lines[2]).toContain('[Similar — check name: Lakme Sun Expert Tinted]');
     expect(text).not.toContain('Myntra');
   });
+});
+
+describe('words', () => {
+  it('English plurals follow the count', () => {
+    expect(translate('en', 'card.offers', { n: 1 })).toBe('1 offer');
+    expect(translate('en', 'card.offers', { n: 3 })).toBe('3 offers');
+    expect(translate('en', 'ago.day', { n: 1 })).toBe('1 day ago');
+    expect(translate('hi', 'card.offers', { n: 1 })).not.toContain('{');
+  });
+});
+
+describe('watchlist price change', () => {
+  const pt = (price: number, v?: 2) => ({ t: 0, price, site: 'Amazon', v });
+  it('compares now with when watching started', () => expect(priceChange([pt(500, 2), pt(450, 2), pt(420, 2)])).toEqual({ from: 500, now: 420, diff: -80 }));
+  it('needs two prices', () => expect(priceChange([pt(500, 2)])).toBeUndefined());
+  it('ignores the older after-card prices once there are site prices', () => expect(priceChange([pt(300), pt(500, 2), pt(520, 2)])?.diff).toBe(20));
 });

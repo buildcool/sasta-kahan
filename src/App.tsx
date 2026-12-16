@@ -8,7 +8,7 @@ import type { UserLocation } from './core/location.ts';
 import { condenseTitle, makeReference, tokens, type Reference } from './core/matcher.ts';
 import { parseResponse } from './core/parse.ts';
 import type { ScoredListing, SiteResult, Wallet } from './core/types.ts';
-import type { WatchItem } from './core/watchLogic.ts';
+import { priceChange, type WatchItem } from './core/watchLogic.ts';
 import { LangContext, defaultLang, translate, type Key, type Lang, type Vars } from './i18n.ts';
 import {
   appVersion,
@@ -40,7 +40,8 @@ import {
   type Settings,
 } from './storage.ts';
 import { Cards } from './ui/Cards.tsx';
-import { ago, summaryText } from './ui/format.ts';
+import { IconArrowDown, IconArrowUp, IconBell, IconCard, IconClipboard, IconMenu, IconPin, IconRefresh, IconSearch, IconShare } from './ui/Icons.tsx';
+import { ago, rupees, summaryText } from './ui/format.ts';
 import { LocationSheet } from './ui/LocationSheet.tsx';
 import { More } from './ui/More.tsx';
 import { Results } from './ui/Results.tsx';
@@ -59,7 +60,15 @@ interface Current {
   pending?: boolean;
 }
 
-const EXAMPLES = ['lakme sunscreen spf 50', 'boat airdopes 141', 'iphone 15 128gb', 'nivea soft cream 100ml'];
+/** Starting points on the home screen, by category. */
+const CATEGORIES: { id: 'phones' | 'audio' | 'beauty' | 'grocery' | 'home' | 'fashion'; icon: string; items: string[] }[] = [
+  { id: 'phones', icon: '📱', items: ['iphone 16 128gb', 'samsung galaxy s24 fe', 'oneplus nord ce4', 'redmi note 14 pro'] },
+  { id: 'audio', icon: '🎧', items: ['boat airdopes 141', 'jbl tune 520bt', 'sony wh-1000xm5', 'oneplus buds 3'] },
+  { id: 'beauty', icon: '💄', items: ['lakme sunscreen spf 50', 'minimalist niacinamide serum', 'cetaphil gentle cleanser 125ml', 'nivea soft cream 100ml'] },
+  { id: 'grocery', icon: '🛒', items: ['amul butter 500g', 'tata salt 1kg', 'fortune sunflower oil 1l', 'maggi noodles 12 pack'] },
+  { id: 'home', icon: '🏠', items: ['philips air fryer', 'prestige induction cooktop', 'milton thermosteel 1l', 'havells ceiling fan'] },
+  { id: 'fashion', icon: '👟', items: ['levis 511 jeans', 'puma running shoes', 'crocs classic clog', 'fastrack watch'] },
+];
 const SHOP_LINK =
   /https?:\/\/(?:[\w-]+\.)*(?:amazon\.in|amzn\.(?:in|to|eu)|flipkart\.com|fkrt\.\w+|myntra\.com|myntr\.it|nykaa\.com|nykaafashion\.com|meesho\.com|ajio\.com|tatacliq\.com|croma\.com|reliancedigital\.in|jiomart\.com|vijaysales\.com|purplle\.com|smytten\.com|bigbasket\.com|blinkit\.com|zeptonow\.com|swiggy\.com|pharmeasy\.in|netmeds\.com|1mg\.com|snapdeal\.com|shopsy\.in|firstcry\.com|poorvika\.com|decathlon\.in)\S*/i;
 
@@ -96,11 +105,28 @@ export default function App() {
   const [version, setVersion] = useState({ version: 'dev', build: 0 });
   const [location, setLocation] = useState<UserLocation>();
   const [locOpen, setLocOpen] = useState(false);
+  const [cat, setCat] = useState<(typeof CATEGORIES)[number]['id']>('phones');
+  const [showTop, setShowTop] = useState(false);
   const abort = useRef<AbortController>(undefined);
   // Listeners registered once read the latest state through refs.
   const live = useRef({ wallet, lang, settings, tab, current, location });
   live.current = { wallet, lang, settings, tab, current, location };
   const config = getConfig();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme ?? 'system';
+  }, [settings.theme]);
+
+  // A new tab starts at its top, not where the last one was scrolled to.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 900);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const search = useCallback(async (text: string, ref?: Reference, label?: string, fresh = false) => {
     if (!text.trim()) return;
@@ -276,15 +302,22 @@ export default function App() {
   const checked = results.map((r) => r.checkedAt).filter((x): x is number => !!x);
   const checkedAt = checked.length ? Math.min(...checked) : undefined;
   const membershipName = (id: string) => config.memberships.find((m) => m.id === id)?.name ?? id;
+  const doneSites = results.filter((r) => r.status !== 'loading').length;
+  const drops = watch
+    .map((it) => ({ it, ch: priceChange(it.history) }))
+    .filter((x) => x.ch && x.ch.diff < 0)
+    .sort((a, b) => a.ch!.diff - b.ch!.diff)
+    .slice(0, 3);
+  const walletCount = wallet.cards.length + wallet.apps.length + wallet.memberships.length;
 
   return (
     <LangContext.Provider value={lang}>
       <div className="app">
-        <header className="top">
+        <header className={`top ${tab === 'search' && !current ? '' : 'compact'}`}>
           <div className="brand">
             Sasta<span>Kahan</span>
           </div>
-          <div className="tagline">{t('tagline')}</div>
+          {tab === 'search' && !current && <div className="tagline">{t('tagline')}</div>}
         </header>
         {update && (
           <button className="update-banner" onClick={() => openUrl(update.url)}>
@@ -304,12 +337,15 @@ export default function App() {
                 recent={recent}
               />
               <button className={`loc-chip ${location ? 'set' : ''}`} onClick={() => setLocOpen(true)}>
-                {location ? t('loc.deliverTo', { place: location.label }) : t('loc.set')}
+                <IconPin size={16} />
+                <span>{location ? t('loc.deliverTo', { place: location.label }) : t('loc.set')}</span>
               </button>
 
               {clip && (
                 <div className="clip">
-                  <span className="clip-text">📋 {t('clip.found')}</span>
+                  <span className="clip-text">
+                    <IconClipboard size={16} /> {t('clip.found')}
+                  </span>
                   <button
                     className="pill"
                     onClick={() => {
@@ -328,39 +364,72 @@ export default function App() {
 
               {!current && (
                 <div className="intro">
+                  {drops.length > 0 && (
+                    <section className="home-card drops">
+                      <div className="home-title">
+                        <IconArrowDown size={16} /> {t('home.drops')}
+                      </div>
+                      {drops.map(({ it, ch }) => (
+                        <button key={it.id} className="drop-row" onClick={() => search(it.query, it.refTitle ? makeReference(it.refTitle, 'product') : undefined, it.title)}>
+                          <span className="drop-name">{it.title}</span>
+                          <span className="drop-price">
+                            <b>{rupees(ch!.now)}</b>
+                            <span className="drop-diff">−{rupees(-ch!.diff)}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </section>
+                  )}
+
                   {recent.length > 0 && (
-                    <>
+                    <section>
                       <div className="row between">
-                        <span className="muted small">{t('search.recent')}</span>
+                        <span className="section-label">{t('search.recent')}</span>
                         <button className="link" onClick={async () => setRecent(await clearRecent())}>
                           {t('search.clear')}
                         </button>
                       </div>
-                      <div className="chips">
+                      <div className="chips scroll">
                         {recent.map((r) => (
                           <button key={r.refTitle ?? r.query} className="chip" onClick={() => runRecent(r)}>
                             {r.refTitle ? '🎯 ' : ''}
-                            {r.label.length > 48 ? `${r.label.slice(0, 46)}…` : r.label}
+                            {r.label.length > 40 ? `${r.label.slice(0, 38)}…` : r.label}
                           </button>
                         ))}
                       </div>
-                    </>
+                    </section>
                   )}
-                  <ol className="how">
-                    {(['how.1', 'how.2', 'how.3', ...(canScan() ? (['how.4'] as const) : [])] as const).map((k) => (
-                      <li key={k}>
-                        <Rich text={t(k)} />
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="muted small">{t('search.try')}</div>
-                  <div className="chips">
-                    {EXAMPLES.map((q) => (
-                      <button key={q} className="chip ghost" onClick={() => search(q)}>
-                        {q}
-                      </button>
-                    ))}
-                  </div>
+
+                  <section>
+                    <span className="section-label">{t('home.popular')}</span>
+                    <div className="cats" role="tablist">
+                      {CATEGORIES.map((c) => (
+                        <button key={c.id} role="tab" aria-selected={cat === c.id} className={`cat ${cat === c.id ? 'on' : ''}`} onClick={() => setCat(c.id)}>
+                          <span className="cat-icon">{c.icon}</span>
+                          {t(`cat.${c.id}`)}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="suggest-list">
+                      {CATEGORIES.find((c) => c.id === cat)!.items.map((q) => (
+                        <button key={q} className="suggest-row" onClick={() => search(q)}>
+                          <IconSearch size={16} />
+                          <span>{q}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="home-card">
+                    <div className="home-title">{t('home.how')}</div>
+                    <ol className="how">
+                      {(['how.1', 'how.2', 'how.3', ...(canScan() ? (['how.4'] as const) : [])] as const).map((k) => (
+                        <li key={k}>
+                          <Rich text={t(k)} />
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
                 </div>
               )}
 
@@ -371,17 +440,23 @@ export default function App() {
                     <b>{current.label}</b>
                     {busy && <span className="spinner" aria-label="loading" />}
                   </div>
+                  {busy && results.length > 0 && (
+                    <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={results.length} aria-valuenow={doneSites}>
+                      <div className="progress-bar" style={{ width: `${Math.max(6, (doneSites / results.length) * 100)}%` }} />
+                      <span className="progress-text">{t('current.progress', { done: doneSites, total: results.length })}</span>
+                    </div>
+                  )}
                   {results.some((r) => r.best) && (
                     <div className="current-actions">
-                      <button className="pill" onClick={watchCurrent} disabled={isWatched}>
-                        {isWatched ? t('current.watching') : t('current.watch')}
+                      <button className={`pill ${isWatched ? 'done' : 'primary'}`} onClick={watchCurrent} disabled={isWatched}>
+                        <IconBell size={15} /> {isWatched ? t('current.watching') : t('current.watch')}
                       </button>
                       <button className="pill" onClick={() => shareText(summaryText(current.label, results, t))}>
-                        {t('current.share')}
+                        <IconShare size={15} /> {t('current.share')}
                       </button>
                       {!busy && (
                         <button className="pill" onClick={refresh}>
-                          {t('current.refresh')}
+                          <IconRefresh size={15} /> {t('current.refresh')}
                         </button>
                       )}
                     </div>
@@ -436,25 +511,29 @@ export default function App() {
 
         {locOpen && <LocationSheet value={location} onSave={updateLocation} onClose={() => setLocOpen(false)} />}
 
+        {showTop && tab === 'search' && (
+          <button className="to-top" aria-label={t('a11y.top')} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+            <IconArrowUp size={20} />
+          </button>
+        )}
+
         <nav className="tabs">
-          <button className={tab === 'search' ? 'on' : ''} onClick={() => setTab('search')}>
-            <span>🔍</span>
-            {t('tab.compare')}
-          </button>
-          <button className={tab === 'cards' ? 'on' : ''} onClick={() => setTab('cards')}>
-            <span>💳</span>
-            {t('tab.cards')}
-            {wallet.cards.length + wallet.apps.length ? ` (${wallet.cards.length + wallet.apps.length})` : ''}
-          </button>
-          <button className={tab === 'watch' ? 'on' : ''} onClick={() => setTab('watch')}>
-            <span>🔔</span>
-            {t('tab.watch')}
-            {watch.length ? ` (${watch.length})` : ''}
-          </button>
-          <button className={tab === 'more' ? 'on' : ''} onClick={() => setTab('more')}>
-            <span>⚙️</span>
-            {t('tab.more')}
-          </button>
+          {(
+            [
+              ['search', IconSearch, t('tab.compare'), 0],
+              ['cards', IconCard, t('tab.cards'), walletCount],
+              ['watch', IconBell, t('tab.watch'), watch.length],
+              ['more', IconMenu, t('tab.more'), 0],
+            ] as const
+          ).map(([id, Icon, label, n]) => (
+            <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+              <span className="tab-icon">
+                <Icon size={22} />
+                {n > 0 && <span className="tab-badge">{n > 99 ? '99+' : n}</span>}
+              </span>
+              {label}
+            </button>
+          ))}
         </nav>
       </div>
     </LangContext.Provider>
