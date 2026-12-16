@@ -58,6 +58,13 @@ Lab-derived sets (`bench/lab-grocery.tsv`, `lab-electronics.tsv`, `lab-fashion-b
 titles from BigBasket, Flipkart Minutes, Flipkart, Ajio and Reliance Digital, labelled by hand. Every hard
 error found in them was fixed; they stay as regression checks.
 
+## Release 1.3 (UI phase)
+Accuracy work paused at the owner's request for a UI/UX round, then released as 1.3:
+progress bar and skeletons, prices at a glance, Buy button, new home (drops, categories,
+getting started), icons, theme setting, watchlist change badge and Check all, My Cards
+summary and bank search, price-per-unit sort, offline notice. Accuracy resumes from the
+open items below (runs 31 shards 0/2, 34, 35, 38; Harpic scent).
+
 ## Done
 
 1. Plan (`docs/PLAN.md`), live lab (`scripts/lab.ts`, `.github/workflows/lab.yml`, `scripts/lab-fetch.ts`),
