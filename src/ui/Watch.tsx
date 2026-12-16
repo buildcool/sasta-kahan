@@ -14,6 +14,7 @@ interface Props {
 
 export function Watch({ items, backgroundOn, onCheck, onRemove, onOpen, onTarget }: Props) {
   const t = useT();
+  const [checkingAll, setCheckingAll] = useState<number>();
   if (!items.length) {
     return (
       <div className="page">
@@ -24,7 +25,25 @@ export function Watch({ items, backgroundOn, onCheck, onRemove, onOpen, onTarget
   }
   return (
     <div className="page">
-      <h2>{t('watch.title')}</h2>
+      <div className="row between">
+        <h2>{t('watch.title')}</h2>
+        {items.length > 1 && (
+          <button
+            className="pill"
+            disabled={checkingAll !== undefined}
+            onClick={async () => {
+              // One at a time: each check reads every site, and sites block bursts.
+              for (const [i, it] of items.entries()) {
+                setCheckingAll(i + 1);
+                await onCheck(it).catch(() => undefined);
+              }
+              setCheckingAll(undefined);
+            }}
+          >
+            {checkingAll ? t('watch.checkingAll', { done: checkingAll, total: items.length }) : t('watch.checkAll')}
+          </button>
+        )}
+      </div>
       {!backgroundOn && <p className="muted small">{t('watch.bgOff')}</p>}
       {items.map((it) => (
         <WatchCard key={it.id} it={it} onCheck={onCheck} onRemove={onRemove} onOpen={onOpen} onTarget={onTarget} />

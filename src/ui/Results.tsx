@@ -7,7 +7,7 @@ import { openInApp } from '../native.ts';
 import { IconExternal } from './Icons.tsx';
 import { discountPct, keepaUrl, offerNotes, offerShort, payWith, reportUrl, rupees, statusText } from './format.ts';
 
-type SortBy = 'best' | 'list' | 'rating';
+type SortBy = 'best' | 'list' | 'rating' | 'unit';
 
 interface Props {
   results: SiteResult[];
@@ -41,6 +41,14 @@ export function Results({ results, query, wallet, version, membershipName, onCom
 
   let shown = found.filter((r) => (!onlySame || r.best!.match === 'exact') && (!hideOos || r.best!.inStock !== false) && (!onlyQuick || r.site.quick));
   if (sortBy === 'list') shown = [...shown].sort((a, b) => a.best!.price - b.best!.price);
+  // Per 100 g / 100 ml etc.: only comparable within one unit, so the most common unit leads and the rest follow.
+  const units = found.map((r) => r.best!.unitPrice?.per).filter((u): u is string => !!u);
+  const unit = units.sort((a, b) => units.filter((u) => u === b).length - units.filter((u) => u === a).length)[0];
+  const canUnit = !!unit && found.filter((r) => r.best!.unitPrice?.per === unit).length >= 2;
+  if (sortBy === 'unit' && canUnit) {
+    const per = (r: SiteResult) => (r.best!.unitPrice?.per === unit ? r.best!.unitPrice.value : Infinity);
+    shown = [...shown].sort((a, b) => per(a) - per(b));
+  }
   if (sortBy === 'rating') shown = [...shown].sort((a, b) => (b.best!.rating ?? 0) - (a.best!.rating ?? 0) || (b.best!.ratingCount ?? 0) - (a.best!.ratingCount ?? 0));
   const hidden = found.length - shown.length;
 
@@ -86,6 +94,7 @@ export function Results({ results, query, wallet, version, membershipName, onCom
               <option value="best">{t('sort.best')}</option>
               <option value="list">{t('sort.list')}</option>
               <option value="rating">{t('sort.rating')}</option>
+              {canUnit && <option value="unit">{t('sort.unit', { unit })}</option>}
             </select>
           </label>
           <button className={`chip small ${onlySame ? 'on' : ''}`} onClick={() => setOnlySame(!onlySame)}>

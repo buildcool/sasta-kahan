@@ -40,7 +40,7 @@ import {
   type Settings,
 } from './storage.ts';
 import { Cards } from './ui/Cards.tsx';
-import { IconArrowDown, IconArrowUp, IconBell, IconCard, IconClipboard, IconMenu, IconPin, IconRefresh, IconSearch, IconShare } from './ui/Icons.tsx';
+import { IconArrowDown, IconArrowUp, IconBell, IconCard, IconClipboard, IconMenu, IconPin, IconRefresh, IconSearch, IconShare, IconX } from './ui/Icons.tsx';
 import { ago, rupees, summaryText } from './ui/format.ts';
 import { LocationSheet } from './ui/LocationSheet.tsx';
 import { More } from './ui/More.tsx';
@@ -107,6 +107,7 @@ export default function App() {
   const [locOpen, setLocOpen] = useState(false);
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]['id']>('phones');
   const [showTop, setShowTop] = useState(false);
+  const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
   const abort = useRef<AbortController>(undefined);
   // Listeners registered once read the latest state through refs.
   const live = useRef({ wallet, lang, settings, tab, current, location });
@@ -123,6 +124,17 @@ export default function App() {
   }, [tab]);
 
   useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+
+  useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 900);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -135,6 +147,10 @@ export default function App() {
     abort.current = ctrl;
     const tr = (k: Key, v?: Vars) => translate(live.current.lang, k, v);
     setTab('search');
+    if (navigator.onLine === false) {
+      setError(tr('err.offline'));
+      return;
+    }
     setError(undefined);
     setBusy(true);
     setResults([]);
@@ -309,6 +325,7 @@ export default function App() {
     .sort((a, b) => a.ch!.diff - b.ch!.diff)
     .slice(0, 3);
   const walletCount = wallet.cards.length + wallet.apps.length + wallet.memberships.length;
+  const showStart = !current && !settings.introDone && (walletCount === 0 || !location);
 
   return (
     <LangContext.Provider value={lang}>
@@ -319,6 +336,7 @@ export default function App() {
           </div>
           {tab === 'search' && !current && <div className="tagline">{t('tagline')}</div>}
         </header>
+        {!online && <div className="offline-banner">{t('err.offline')}</div>}
         {update && (
           <button className="update-banner" onClick={() => openUrl(update.url)}>
             {t('update.banner', { v: update.version })} · <b>{t('update.download')}</b>
@@ -336,10 +354,12 @@ export default function App() {
                 suggestions={settings.suggestions}
                 recent={recent}
               />
-              <button className={`loc-chip ${location ? 'set' : ''}`} onClick={() => setLocOpen(true)}>
-                <IconPin size={16} />
-                <span>{location ? t('loc.deliverTo', { place: location.label }) : t('loc.set')}</span>
-              </button>
+              {(location || !showStart) && (
+                <button className={`loc-chip ${location ? 'set' : ''}`} onClick={() => setLocOpen(true)}>
+                  <IconPin size={16} />
+                  <span>{location ? t('loc.deliverTo', { place: location.label }) : t('loc.set')}</span>
+                </button>
+              )}
 
               {clip && (
                 <div className="clip">
@@ -364,6 +384,32 @@ export default function App() {
 
               {!current && (
                 <div className="intro">
+                  {showStart && (
+                    <section className="home-card start">
+                      <div className="row between">
+                        <span className="home-title">{t('start.title')}</span>
+                        <button className="icon-btn" aria-label={t('start.close')} onClick={() => updateSettings((st) => ({ ...st, introDone: true }))}>
+                          <IconX size={18} />
+                        </button>
+                      </div>
+                      <span className="muted small">{t('start.why')}</span>
+                      <button className={`start-step ${walletCount ? 'done' : ''}`} onClick={() => setTab('cards')}>
+                        <span className="step-mark">{walletCount ? '✓' : '1'}</span>
+                        <span>
+                          <b>{t('start.cards')}</b>
+                          <span className="muted small block">{t('start.cardsHint')}</span>
+                        </span>
+                      </button>
+                      <button className={`start-step ${location ? 'done' : ''}`} onClick={() => setLocOpen(true)}>
+                        <span className="step-mark">{location ? '✓' : '2'}</span>
+                        <span>
+                          <b>{t('start.loc')}</b>
+                          <span className="muted small block">{t('start.locHint')}</span>
+                        </span>
+                      </button>
+                    </section>
+                  )}
+
                   {drops.length > 0 && (
                     <section className="home-card drops">
                       <div className="home-title">
