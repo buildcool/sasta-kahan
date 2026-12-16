@@ -1,0 +1,1 @@
+{ "mode": "query", "input": "lab/queries/fk-empty.txt", "sites": ["flipkart"], "delayMs": 2500, "raw": "fail" }

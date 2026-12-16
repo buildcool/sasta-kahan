@@ -1,0 +1,2 @@
+{ "mode": "query", "input": "lab/queries/grocery-3.txt", "sites": ["bigbasket", "fkminutes", "flipkart", "jiomart", "blinkit", "dmart", "amazonnow"], "delayMs": 2500, "raw": "fail",
+  "location": { "pincode": "110017", "lat": 28.5245, "lng": 77.2066, "area": "Saket", "city": "New Delhi", "state": "Delhi" } }

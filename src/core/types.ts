@@ -1,4 +1,4 @@
-export type Category = 'beauty' | 'fashion' | 'electronics' | 'grocery' | 'home' | 'general';
+export type Category = 'beauty' | 'fashion' | 'electronics' | 'grocery' | 'home' | 'health' | 'sports' | 'general';
 
 /** A price you get by applying a public coupon on the site (no card needed). */
 export interface Coupon {
@@ -104,6 +104,8 @@ export interface SiteConfig {
   browser?: BrowserConfig;
   /** Which categories this site is worth querying for. */
   categories: Category[];
+  /** A brand's own store: asked only when the search names one of these brands ("boat", "derma co"). */
+  brands?: string[];
   /** false → never fetched, only shown as a "Check manually" link. */
   fetch?: boolean;
   /** false → don't open product pages for bank offers (site has none / blocks quickly). */
@@ -160,6 +162,10 @@ export interface SiteConfig {
    * (e.g. Amazon sometimes answers busy periods with an empty page).
    */
   emptyMarkers?: string[];
+  /** Text in a search answer that means the site doesn't deliver to this location right now (Flipkart Minutes sends its home page). */
+  noDeliveryMarkers?: string[];
+  /** HTTP statuses the site answers a search with no results with (Poorvika: 404). */
+  emptyStatus?: number[];
   /** Searches for this site that use the query's words in the URL path. */
   slugQuery?: boolean;
 }
@@ -193,7 +199,7 @@ export interface SiteResult {
 export interface Quantity {
   value: number;
   /** Normalised unit: ml, g, gb, tb, pcs */
-  unit: 'ml' | 'g' | 'gb' | 'tb' | 'pcs';
+  unit: 'ml' | 'g' | 'gb' | 'tb' | 'pcs' | 'inch' | 'ton';
   pack: number;
 }
 
@@ -208,8 +214,12 @@ export interface MatchWhy {
   size: 'same' | 'different' | 'unknown' | 'none';
   /** A variant word the search doesn't have ("pro", "lite", "plus"…). */
   variant?: string;
+  /** Words in the listing's name that the reference doesn't have ("anc", "shield", "cow"). */
+  extra?: string[];
   /** The listing is an accessory for the product (case, cable, protector…). */
   accessory?: boolean;
+  /** Not the plain product: a refurbished unit or a combo / bundle with something else. */
+  offer?: 'refurbished' | 'combo';
 }
 
 export interface ScoredListing extends Listing {

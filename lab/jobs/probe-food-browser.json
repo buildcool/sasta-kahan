@@ -1,0 +1,13 @@
+{
+ "mode": "probe",
+ "input": "lab/queries/probe-food-browser.txt",
+ "browser": true,
+ "delayMs": 3000,
+ "probeCapture": "swiggy\\.com/(?:dapi|api|mapi)/|zomato\\.com/webroutes/(?!auth|jumbo)",
+ "probeCookies": [
+  {
+   "url": "https://www.swiggy.com",
+   "value": "userLocation=%7B%22lat%22%3A12.9352%2C%22lng%22%3A77.6245%2C%22address%22%3A%22%22%2C%22area%22%3A%22%22%2C%22showUserDefaultAddressHint%22%3Afalse%7D; path=/; domain=.swiggy.com"
+  }
+ ]
+}

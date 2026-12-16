@@ -1,0 +1,2 @@
+{ "mode": "product", "input": "lab/queries/seeds-g1.txt", "sites": ["bigbasket", "fkminutes", "flipkart", "jiomart", "amazon"], "allSites": false, "delayMs": 2500, "raw": "fail",
+  "location": { "pincode": "560034", "lat": 12.9352, "lng": 77.6245, "area": "Koramangala", "city": "Bengaluru", "state": "Karnataka" } }

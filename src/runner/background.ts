@@ -10,7 +10,7 @@ import { EMPTY_WALLET, expandWallet } from '../core/effectivePrice.ts';
 import { asLocation, type UserLocation } from '../core/location.ts';
 import { makeReference } from '../core/matcher.ts';
 import type { SiteRequest } from '../core/parse.ts';
-import { canCheck, checkSiteWith, flagOutliers, priceFor, type FetchResult, type Net } from '../core/search.ts';
+import { canCheck, checkSiteWith, flagOutliers, priceFor, siteWanted, type FetchResult, type Net } from '../core/search.ts';
 import type { SiteResult, Wallet } from '../core/types.ts';
 import { applyCheck, isStale, lowestExact, mergeItems, type WatchItem } from '../core/watchLogic.ts';
 import type { Lang } from '../strings.ts';
@@ -64,8 +64,7 @@ const net: Net = { fetch: fetchText };
 /** Search the item on every relevant site at once (one request per site), like the app does. */
 async function searchItem(item: WatchItem, config: AppConfig, wallet: Wallet, location?: UserLocation): Promise<SiteResult[]> {
   const ref = item.refTitle ? makeReference(item.refTitle, 'product') : makeReference(item.query, 'query');
-  const general = ref.cats.includes('general');
-  const sites = config.sites.filter((s) => canCheck(s, net, location) === 'yes' && (general || s.categories.some((c) => ref.cats.includes(c))));
+  const sites = config.sites.filter((s) => canCheck(s, net, location) === 'yes' && siteWanted(s, ref));
   const results = await Promise.all(
     sites.map(async (site): Promise<SiteResult> => {
       try {

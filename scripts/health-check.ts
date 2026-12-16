@@ -12,7 +12,8 @@ import { makeReference } from '../src/core/matcher.ts';
 import { buildRequest } from '../src/core/parse.ts';
 import { readSearch } from '../src/core/search.ts';
 
-const QUERIES = ['boat airdopes 141', 'lakme sunscreen spf 50', 'levis 511 jeans'];
+// One query per category, so a site whose layout changes for one kind of product is noticed too.
+const QUERIES = ['boat airdopes 141', 'samsung galaxy m35 5g', 'lakme sunscreen spf 50', 'levis 511 jeans', 'nike revolution 7', 'prestige pressure cooker 5 litre', 'tata tea gold 500 g'];
 const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : undefined;
 const config = chooseConfig({ at: Date.now(), sites: JSON.parse(readFileSync('config/sites.json', 'utf8')), offers: JSON.parse(readFileSync('config/offers.json', 'utf8')) });
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';

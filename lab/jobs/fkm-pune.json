@@ -1,0 +1,2 @@
+{ "mode": "query", "input": "lab/queries/fkm-loc.txt", "sites": ["fkminutes", "bigbasket"], "delayMs": 2500, "raw": "all",
+  "location": { "pincode": "411001", "lat": 18.5362, "lng": 73.8940, "area": "Koregaon Park", "city": "Pune", "state": "Maharashtra" } }

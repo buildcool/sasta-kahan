@@ -92,12 +92,17 @@ export function reportUrl(r: SiteResult, query: string, version: string): string
 
 /** WhatsApp-friendly summary of a comparison. */
 export function summaryText(query: string, results: SiteResult[], t: T): string {
-  const ok = results.filter((r) => r.best && r.best.match !== 'different');
+  // The same product first, cheapest first; a similar item or another size says so, so nobody takes it for this one.
+  const pay = (r: SiteResult) => Math.min(r.best!.price, r.best!.effective?.mine ?? Infinity);
+  const ok = results
+    .filter((r) => r.best && r.best.match !== 'different')
+    .sort((a, b) => Number(a.best!.match !== 'exact') - Number(b.best!.match !== 'exact') || pay(a) - pay(b));
   const lines = ok.map((r) => {
     const b = r.best!;
     const e = b.effective;
     const eff = e && e.mine < b.price ? ` (${rupees(e.mine)}${e.mineOffer ? ` · ${payWith(e.mineOffer, t)}` : e.coupon ? ' · coupon' : ''})` : '';
-    return `• ${r.site.name}: ${rupees(b.price)}${eff}\n  ${b.url}`;
+    const note = b.match === 'exact' ? '' : ` [${t(b.match === 'size' ? 'match.size' : 'match.similar')}: ${b.title.slice(0, 60)}]`;
+    return `• ${r.site.name}: ${rupees(b.price)}${eff}${note}\n  ${b.url}`;
   });
   return `🛒 "${query}"\n\n${lines.join('\n')}\n\nSastaKahan`;
 }

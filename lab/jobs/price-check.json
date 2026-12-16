@@ -1,0 +1,1 @@
+{ "mode": "query", "input": "lab/queries/price-check.txt", "delayMs": 2500, "raw": "none", "productPages": true }

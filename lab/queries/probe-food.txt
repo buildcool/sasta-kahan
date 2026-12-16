@@ -1,0 +1,8 @@
+# Food (restaurant delivery), second look: a restaurant's own public page on each app. Koramangala, Bengaluru.
+https://www.zomato.com/bangalore/delivery-in-koramangala Accept:text/html
+https://www.zomato.com/bangalore/beijing-bites-koramangala-5th-block/order Accept:text/html
+https://www.zomato.com/bangalore/daily-sushi-koramangala-5th-block-bangalore/order Accept:text/html
+https://www.zomato.com/bangalore/kappa-chakka-kandhari-koramangala-6th-block-bangalore/order Accept:text/html
+https://www.swiggy.com/restaurants/theobroma-koramangala-bangalore-426776 Accept:text/html
+https://www.swiggy.com/restaurants/biryani-blues-koramangala-bangalore-445274 Accept:text/html
+https://www.swiggy.com/restaurants/samosa-party-koramangala-bangalore-74444 Accept:text/html

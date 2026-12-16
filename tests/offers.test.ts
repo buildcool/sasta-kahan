@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_WALLET, cardMatches, effectivePrice, feesFor, offerApplies, offerSaving } from '../src/core/effectivePrice.ts';
 import { harvestOffers, parseOfferText } from '../src/core/offers.ts';
+import { readProductPage } from '../src/core/search.ts';
 import type { Offer, UserCard, Wallet } from '../src/core/types.ts';
 import { fixture } from './helpers.ts';
 
@@ -9,6 +10,13 @@ describe('parseOfferText', () => {
     expect(parseOfferText('10% Instant Discount up to ₹1,500 on HDFC Bank Credit Card Transactions. Min purchase value ₹5,000', 'amazon')).toMatchObject({
       bank: 'hdfc', cardType: 'credit', kind: 'percent', value: 10, cap: 1500, minOrder: 5000,
     });
+  });
+  it('"Save ₹X with" and member-only offers', () => {
+    expect(parseOfferText('Save ₹2,000 with HDFC Bank Credit Cards', 'x')).toMatchObject({ bank: 'hdfc', kind: 'flat', value: 2000 });
+    expect(parseOfferText('Get 5% back with Amazon Pay ICICI Bank credit card for Prime members', 'amazon')).toMatchObject({
+      card: 'amazon-pay-icici', requires: 'prime',
+    });
+    expect(parseOfferText('Flat ₹100 off on ICICI Bank Debit Cards', 'x')?.requires).toBeUndefined();
   });
   it('flat debit card offer', () => {
     expect(parseOfferText('Flat ₹100 off on ICICI Bank Debit Cards on orders above ₹999', 'x')).toMatchObject({
@@ -97,6 +105,11 @@ describe('effectivePrice', () => {
     expect(e.any).toBe(850);
     expect(e.anyOffer?.bank).toBe('icici');
   });
+  it('the "with any card" price leaves out offers for memberships the user lacks', () => {
+    const prime = [offer({ bank: 'hdfc', value: 10 }), offer({ bank: 'icici', value: 20, requires: 'prime' })];
+    expect(effectivePrice(1000, prime, wallet({ cards: [{ bank: 'hdfc', type: 'credit' }] })).any).toBe(900);
+    expect(effectivePrice(1000, prime, wallet({ cards: [{ bank: 'hdfc', type: 'credit' }], memberships: ['prime'] })).any).toBe(800);
+  });
   it('ignores EMI-only discounts', () => {
     expect(effectivePrice(1000, offers, wallet({ cards: [{ bank: 'sbi', type: 'credit' }] })).mine).toBe(1000);
   });
@@ -167,4 +180,12 @@ describe('feesFor', () => {
   it('delivery below the free threshold', () => expect(feesFor(300, fees, EMPTY_WALLET)).toBe(40));
   it('free above it', () => expect(feesFor(600, fees, EMPTY_WALLET)).toBe(0));
   it('free with the membership', () => expect(feesFor(300, fees, wallet({ memberships: ['prime'] }))).toBe(0));
+});
+
+describe('product page facts', () => {
+  it("reads the page's own price, title and stock", () => {
+    expect(readProductPage(fixture('product-nykaa'), 'nykaa').facts).toMatchObject({ price: 424, inStock: true });
+    expect(readProductPage(fixture('product-reliance'), 'reliance').facts.price).toBe(999);
+    expect(readProductPage(fixture('product-flipkart'), 'flipkart').facts.price).toBe(263);
+  });
 });

@@ -114,6 +114,21 @@ export function priceStats(history: PricePoint[]): PriceStats | undefined {
   return { low, avg, high, deal };
 }
 
+/** The points to chart: site prices once there are two of them (older points stored the after-card price). */
+export function chartPoints(history: PricePoint[]): PricePoint[] {
+  const v2 = history.filter((h) => h.v === 2);
+  return v2.length >= 2 ? v2 : history;
+}
+
+/** Price now against when watching started; undefined until there are two prices to compare. */
+export function priceChange(history: PricePoint[]): { from: number; now: number; diff: number } | undefined {
+  const pts = chartPoints(history);
+  if (pts.length < 2) return undefined;
+  const from = pts[0].price;
+  const now = pts.at(-1)!.price;
+  return { from, now, diff: now - from };
+}
+
 /** Is this item due for a re-check? */
 export const isStale = (it: WatchItem, maxAgeMs: number, now = Date.now()) => now - it.lastChecked > maxAgeMs;
 

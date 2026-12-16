@@ -70,6 +70,10 @@ export interface Settings {
   logins?: string[];
   /** Read Zepto and Instamart in a hidden in-app browser (default on). */
   quickBrowser: boolean;
+  /** Colours: follow the phone (default), or always light or dark. */
+  theme?: 'system' | 'light' | 'dark';
+  /** The getting-started card on the home screen was closed. */
+  introDone?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = { background: true, clipboard: true, suggestions: true, quickBrowser: true };

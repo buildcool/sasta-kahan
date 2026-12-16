@@ -67,7 +67,8 @@ export function feesFor(amount: number, fees: SiteFees | undefined, w: Wallet): 
 export function effectivePrice(price: number, offers: Offer[], w: Wallet, coupon?: Coupon, fees?: SiteFees): EffectivePrice {
   const base = coupon && coupon.price < price ? coupon.price : price;
   const mine = best(offers.filter((o) => offerApplies(o, w)), base);
-  const any = best(offers.filter((o) => !o.newUser), base);
+  // Another card is in reach; a new account or a membership the user doesn't have isn't ("for Prime members").
+  const any = best(offers.filter((o) => !o.newUser && (!o.requires || w.memberships.includes(o.requires))), base);
   return {
     price,
     base,

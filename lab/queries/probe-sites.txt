@@ -1,0 +1,30 @@
+# Candidate sites: search pages / APIs to look at. "{q}" = probeQuery. Optional "Header:value" words after the URL.
+https://www.vijaysales.com/search-listing?q={q}
+https://www.purplle.com/search?q={q}
+https://www.tirabeauty.com/search?q={q}
+https://www.tirabeauty.com/ext/raven-api/catalog/v1.0/products?q={q}&page_size=20 Accept:application/json
+https://www.snapdeal.com/search?keyword={q}
+https://www.decathlon.in/search?query={q}
+https://www.pepperfry.com/site_product/search?q={q}
+https://www.nykaafashion.com/catalogsearch/result?q={q}
+https://www.lenskart.com/search?q={q}
+https://www.firstcry.com/search?q={q}
+https://www.poorvika.com/s?q={q}
+https://www.sangeethamobiles.com/search?q={q}
+https://shop.samsung.com/in/search/?searchvalue={q}
+https://www.boat-lifestyle.com/search?q={q}
+https://www.gonoise.com/search?q={q}
+https://www.shopsy.in/search?q={q}
+https://www.bewakoof.com/search/{q}
+https://www.myntra.com/{q}
+https://www.flipkart.com/search?q=levis+511+jeans
+https://www.1mg.com/search/all?name=dolo+650
+https://pharmeasy.in/search/all?name=dolo+650
+https://www.netmeds.com/catalogsearch/result/dolo%20650/all
+https://www.apollopharmacy.in/search-medicines/dolo%20650
+https://www.amazon.in/s?k={q}&i=nowstore
+https://www.swiggy.com/dapi/restaurants/list/v5?lat=12.9352&lng=77.6245&page_type=DESKTOP_WEB_LISTING Accept:application/json
+https://www.swiggy.com/dapi/restaurants/search/v3?lat=12.9352&lng=77.6245&str=biryani&submitAction=ENTER Accept:application/json
+https://www.zomato.com/bangalore/restaurants
+https://www.zomato.com/webroutes/search/home?q=biryani Accept:application/json
+https://magicpin.in/Bangalore/Koramangala/Restaurant/

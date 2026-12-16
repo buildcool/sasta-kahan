@@ -2,9 +2,11 @@
 // background price checker (runner/background.ts) both use this with their own fetch.
 import { dedupe, extractJsonBlobs, getPath, stockOf } from './extract.ts';
 import { effectivePrice } from './effectivePrice.ts';
+import { decodeEntities, metaContent } from './html.ts';
 import { hasNeed, locationVars, type UserLocation } from './location.ts';
-import { extractQuantity, label, median, pickBest, sameQuantity, scoreListings, unitPrice, type Reference } from './matcher.ts';
+import { extractQuantity, fallbackQuery, label, median, normalize, pickBest, sameQuantity, scoreListings, unitPrice, type Reference } from './matcher.ts';
 import { harvestOffers } from './offers.ts';
+import { cleanStoreTitle } from './share.ts';
 import { buildRequest, fill, parseResponse, templateRequest, type HtmlParser, type SiteRequest, type Vars } from './parse.ts';
 import type { Listing, MatchWhy, Offer, ScoredListing, SiteConfig, SiteResult, SiteStatus, Wallet } from './types.ts';
 
@@ -67,15 +69,27 @@ export function readSearch(site: SiteConfig, res: FetchResult, ref: Reference, p
   // 202 with no body is how AWS WAF asks for its browser challenge.
   if (isBlockedStatus(res.status) && (res.status !== 202 || !res.body.trim())) return { status: 'blocked', listings: [], error: `HTTP ${res.status}` };
   if (site.location && res.status >= 400 && res.status < 500 && NO_DELIVERY.test(res.body.slice(0, 3000))) return { status: 'empty', listings: [], reason: 'no-delivery' };
+  if (site.emptyStatus?.includes(res.status)) return { status: 'empty', listings: [] };
+  if (site.noDeliveryMarkers?.some((m) => res.body.includes(m))) return { status: 'empty', listings: [], reason: 'no-delivery' };
   if (res.status !== 200 && res.status !== 202) return { status: 'error', listings: [], error: `HTTP ${res.status}` };
   const parsed = parseResponse(site, res.body, parseHtml);
   if (parsed.status !== 'ok') return { status: parsed.status as SiteCheck['status'], listings: [], reason: parsed.reason };
-  return scored(parsed.listings, ref);
+  return scored(parsed.listings, ref, site);
 }
 
-function scored(raw: Listing[], ref: Reference): SiteCheck {
-  const listings = scoreListings(ref, raw);
-  const best = pickBest(listings);
+/** A brand's own store often leaves the brand out of its titles ("Pore Minimizing Sunscreen Gel"): put it back. */
+export function withBrand(site: SiteConfig, raw: Listing[]): Listing[] {
+  if (!site.brands?.length) return raw;
+  return raw.map((l) => {
+    const t = ` ${normalize(l.title)} `;
+    const url = l.url.replace(/\?_pos=.*$/, ''); // Shopify search tracking
+    return site.brands!.some((b) => t.includes(` ${normalize(b)} `)) ? { ...l, url } : { ...l, url, title: `${site.name} ${l.title}` };
+  });
+}
+
+function scored(raw: Listing[], ref: Reference, site: SiteConfig): SiteCheck {
+  const listings = scoreListings(ref, withBrand(site, raw));
+  const best = pickBest(listings, ref);
   return { status: best ? 'ok' : 'nomatch', listings, best };
 }
 
@@ -168,7 +182,7 @@ export async function browserCheck(site: SiteConfig, query: string, ref: Referen
 export function readPageResult(site: SiteConfig, res: PageResult, ref: Reference, parseHtml?: HtmlParser): SiteCheck {
   const good = res.captures.filter((c) => c.status === 200 && c.body);
   const raw = dedupe(good.flatMap((c) => parseResponse(site, c.body, parseHtml).listings));
-  if (raw.length) return scored(raw, ref);
+  if (raw.length) return scored(raw, ref, site);
   if (good.length) return { status: 'empty', listings: [] };
   const seen = `${res.title ?? ''} ${res.text ?? ''}`;
   if (NO_DELIVERY.test(seen)) return { status: 'empty', listings: [], reason: 'no-delivery' };
@@ -182,7 +196,38 @@ export function readPageResult(site: SiteConfig, res: PageResult, ref: Reference
  * Check one site: setup steps (when `setup` is given they already ran), the search request,
  * and the hidden browser when the site needs it or blocks the plain request.
  */
+const MATCH_RANK = { exact: 4, size: 3, similar: 2, different: 1 } as const;
+
+/** Should a site that found nothing (or nothing that's this product) get the shorter search? */
+export function wantsFallback(check: SiteCheck): boolean {
+  if (check.reason === 'no-delivery' || check.reason === 'empty-page') return false;
+  return check.status === 'nomatch' || check.status === 'empty' || (check.status === 'ok' && check.best?.match === 'similar');
+}
+
+/** The better of two checks of one site: a closer match wins; both lists are kept. */
+export function betterCheck(a: SiteCheck, b: SiteCheck): SiteCheck {
+  const ra = a.best ? MATCH_RANK[a.best.match] : 0;
+  const rb = b.best ? MATCH_RANK[b.best.match] : 0;
+  if (rb > ra) return { ...b, listings: [...b.listings, ...a.listings] };
+  if (ra === 0 && rb === 0 && b.status === 'nomatch' && a.status === 'empty') return b;
+  return a;
+}
+
 export async function checkSiteWith(
+  site: SiteConfig,
+  query: string,
+  ref: Reference,
+  opts: { net: Net; vars?: Vars; parseHtml?: HtmlParser; location?: UserLocation; noFallback?: boolean },
+): Promise<SiteCheck> {
+  const first = await checkSiteOnce(site, query, ref, opts);
+  // Nothing matching: one more, shorter search (brand + model) — some sites need every word to match.
+  const short = !opts.noFallback && wantsFallback(first) ? fallbackQuery(ref, query) : undefined;
+  if (!short) return first;
+  const second = await checkSiteOnce(site, short, ref, opts);
+  return second.status === 'blocked' || second.status === 'error' ? first : betterCheck(first, second);
+}
+
+async function checkSiteOnce(
   site: SiteConfig,
   query: string,
   ref: Reference,
@@ -208,8 +253,8 @@ export async function checkSite(site: SiteConfig, query: string, ref: Reference,
 }
 
 /** What a product page says about itself: its full title and stock. */
-export function productFacts(html: string, blobs: unknown[] = extractJsonBlobs(html)): { title?: string; inStock?: boolean } {
-  const facts: { title?: string; inStock?: boolean } = {};
+export function productFacts(html: string, blobs: unknown[] = extractJsonBlobs(html)): { title?: string; inStock?: boolean; price?: number } {
+  const facts: { title?: string; inStock?: boolean; price?: number } = {};
   for (const blob of blobs) {
     const items = Array.isArray(blob) ? blob : [blob, ...(((blob as Record<string, unknown>)?.['@graph'] as unknown[]) ?? [])];
     for (const it of items) {
@@ -217,12 +262,30 @@ export function productFacts(html: string, blobs: unknown[] = extractJsonBlobs(h
       if (o?.['@type'] !== 'Product') continue;
       if (typeof o.name === 'string') facts.title ??= o.name;
       facts.inStock ??= stockOf(o);
+      facts.price ??= offerPrice(o.offers);
     }
   }
-  facts.title ??= html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i)?.[1];
+  if (facts.price === undefined) {
+    const meta = Number((metaContent(html, 'product:price:amount') ?? '').replace(/,/g, ''));
+    if (meta > 0) facts.price = meta;
+  }
+  const og = metaContent(html, 'og:title');
+  facts.title ??= og && cleanStoreTitle(decodeEntities(og)); // "Buy X Online - Croma" → "X"
   const packSize = html.match(/"(?:packSize|pack_size|netQuantity|net_quantity)"\s*:\s*"([^"]{2,20})"/)?.[1];
   if (packSize && facts.title && !extractQuantity(facts.title)) facts.title += ` ${packSize}`;
   return facts;
+}
+
+/** The selling price in a JSON-LD "offers" (Offer, a list of them, or AggregateOffer). */
+function offerPrice(offers: unknown): number | undefined {
+  const list = Array.isArray(offers) ? offers : offers ? [offers] : [];
+  const prices = list
+    .map((x) => {
+      const o = x as Record<string, unknown>;
+      return Number(String(o?.price ?? o?.lowPrice ?? '').replace(/,/g, ''));
+    })
+    .filter((n) => n > 0);
+  return prices.length ? Math.min(...prices) : undefined;
 }
 
 /**
@@ -276,8 +339,24 @@ export function sortResults(r: SiteResult[]): SiteResult[] {
       if (rank(a) !== rank(b)) return rank(a) - rank(b);
       if (a.best.match !== b.best.match) return tier[a.best.match] - tier[b.best.match];
     }
-    const pa = a.best?.effective?.mine ?? a.best?.price ?? Infinity;
-    const pb = b.best?.effective?.mine ?? b.best?.price ?? Infinity;
-    return pa - pb;
+    // Other sizes: compare what each gram or millilitre costs, not the pack price.
+    const ua = a.best?.match === 'size' ? a.best.unitPrice : undefined;
+    const ub = b.best?.match === 'size' ? b.best.unitPrice : undefined;
+    if (ua && ub && ua.per === ub.per) return ua.value - ub.value;
+    return (a.best ? totalPrice(a.best) : Infinity) - (b.best ? totalPrice(b.best) : Infinity);
   });
+}
+
+/** What the user pays in the end: after the coupon and their best offer, plus delivery and platform fees. */
+export const totalPrice = (b: ScoredListing) => (b.effective?.mine ?? b.price) + (b.effective?.fees ?? 0);
+
+/** Should this search ask this site? Sites that sell that kind of thing; a brand's own store only when the
+ *  search starts with its brand ("noise colorfit", not "sony noise cancelling"). */
+export function siteWanted(site: SiteConfig, ref: Reference): boolean {
+  if (site.brands?.length) {
+    const text = `${normalize(ref.text)} `;
+    return site.brands.some((b) => text.startsWith(`${normalize(b)} `));
+  }
+  if (ref.cats.includes('general')) return site.fetch !== false || site.categories.includes('general');
+  return site.categories.some((c) => ref.cats.includes(c));
 }

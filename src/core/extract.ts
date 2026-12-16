@@ -83,7 +83,7 @@ function lenientParse(text: string): unknown {
 export function toNumber(v: unknown): number | undefined {
   if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? v : undefined;
   if (typeof v === 'string') {
-    const n = parseFloat(v.replace(/[₹,\s]|Rs\.?|INR/gi, ''));
+    const n = parseFloat(v.replace(/[₹,\s:]|Rs\.?|INR|M\.?R\.?P\.?/gi, ''));
     return Number.isFinite(n) && n > 0 ? n : undefined;
   }
   if (v && typeof v === 'object') {
@@ -219,6 +219,10 @@ function pickPrice(o: Record<string, unknown>, keys: string[]): number | undefin
   return undefined;
 }
 
+const PACK_KEYS = ['packSize', 'pack_size', 'netQuantity', 'net_quantity'];
+const PACK_SIZE = /^\s*\d+(?:\.\d+)?\s*(?:ml|l|ltr|litres?|g|gm|gms|grams?|kg|pcs|pieces|tablets|capsules)\s*$/i;
+const SIZE_IN_TITLE = /\b\d+(?:\.\d+)?\s*(?:ml|l|ltr|litres?|g|gm|gms|grams?|kg|pcs|pieces|tablets|capsules)\b/i;
+
 export function absolutize(url: string | undefined, base: string): string | undefined {
   if (!url) return undefined;
   url = url.trim().replace(/&amp;/g, '&').replace(/&#x2F;/g, '/').replace(/&#x3D;/g, '=');
@@ -269,12 +273,18 @@ export function findProducts(root: unknown, site: SiteConfig): Listing[] {
       const mrp = scaled(pickPrice(o, mrpKeys));
       const brandRaw = site.json?.brand ? pick(o, site.json.brand) : o.brand;
       const brand = typeof brandRaw === 'string' ? brandRaw : pickString((brandRaw as Record<string, unknown>) ?? {}, ['name']);
-      let fullTitle = brand && !title.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${title}` : title;
+      // A "brand" that is the store itself (Netmeds' own platform field) isn't the product's brand.
+      const ownBrand = !!brand && brand.toLowerCase() === site.name.toLowerCase();
+      let fullTitle = brand && !ownBrand && !title.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${title}` : title;
       // Some sites keep the pack size in a separate subtitle field ("30 g").
       for (const k of site.json?.extra ?? []) {
         const extra = getPath(o, k);
         if (typeof extra === 'string' && extra && !fullTitle.includes(extra)) fullTitle += `, ${extra}`;
       }
+      // Nykaa's search keeps the size apart from the name ("packSize": "50ml"): without it the
+      // same product can't be told from its other sizes.
+      const pack = pickString(o, PACK_KEYS);
+      if (pack && PACK_SIZE.test(pack) && !fullTitle.includes(pack) && !SIZE_IN_TITLE.test(fullTitle)) fullTitle += `, ${pack}`;
       const couponRaw = site.json?.coupon ? pick(o, site.json.coupon) : undefined;
       const coupon = sanePrice(couponPrice(couponRaw), price);
       // Flipkart image URLs carry size placeholders: .../image/{@width}/{@height}/...?q={@quality}
@@ -303,13 +313,77 @@ export function findProducts(root: unknown, site: SiteConfig): Listing[] {
 }
 
 /** Cheap CSS-selector fallback for sites that render results in HTML only. */
+/**
+ * Server-driven "widget" cards (Flipkart's 2026 search layout): each card is an object whose child has
+ * `action.url` to a product page ("/…/p/itm…"), with the name and prices in `label_N.value.text` entries.
+ */
+export function findWidgetCards(root: unknown, site: SiteConfig): Listing[] {
+  const found: Listing[] = [];
+  const PRICE_TEXT = /^₹\s?[\d,]+(?:\.\d+)?$/;
+  const BADGE = /^(sponsored|bestseller|best seller|assured|new|trending|hot deal|ad)$/i;
+  const labels = (node: unknown, out: { key: string; text: string; parent: object }[], depth: number) => {
+    if (!node || typeof node !== 'object' || depth > 12) return;
+    for (const [k, v] of Object.entries(node)) {
+      const text = /^label_\d+$/.test(k) ? (v as { value?: { text?: unknown } })?.value?.text : undefined;
+      if (typeof text === 'string' && text.trim()) out.push({ key: k, text: text.trim(), parent: node });
+      else labels(v, out, depth + 1);
+    }
+  };
+  const imageIn = (node: unknown): string | undefined => {
+    const m = JSON.stringify(node).match(/"dynamicImageUrl":"([^"]*\/image\/[^"]*)"/);
+    return m?.[1];
+  };
+  const visit = (node: unknown, depth: number) => {
+    if (!node || typeof node !== 'object' || depth > 60) return;
+    if (Array.isArray(node)) {
+      for (const n of node) visit(n, depth + 1);
+      return;
+    }
+    const o = node as Record<string, unknown>;
+    const link = Object.values(o)
+      .map((c) => (c as { action?: { url?: unknown } } | null)?.action?.url)
+      .find((u): u is string => typeof u === 'string' && /\/p\/itm/.test(u));
+    if (link) {
+      const ls: { key: string; text: string; parent: object }[] = [];
+      labels(o, ls, 0);
+      const prices = ls.filter((l) => PRICE_TEXT.test(l.text)).map((l) => toNumber(l.text)!).filter(Boolean);
+      const words = ls.filter((l) => !PRICE_TEXT.test(l.text) && !/^\d+%/.test(l.text) && !BADGE.test(l.text));
+      const titleL = words.reduce<(typeof words)[number] | undefined>((b, l) => (!b || l.text.length > b.text.length ? l : b), undefined);
+      if (titleL && prices.length && titleL.text.split(' ').length >= 2) {
+        // The most repeated price is the selling price (it's shown again in the deal tag); a higher one is the MRP.
+        const count = new Map<number, number>();
+        for (const p of prices) count.set(p, (count.get(p) ?? 0) + 1);
+        const price = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+        const mrp = Math.max(...prices);
+        const brandL = words.find((l) => l.parent === titleL.parent && l.key === 'label_0' && l !== titleL);
+        const brand = brandL && /^[^\d₹]{2,30}$/.test(brandL.text) && brandL.text.split(' ').length <= 3 ? brandL.text : undefined;
+        const title = brand && !titleL.text.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${titleL.text}` : titleL.text;
+        const image = imageIn(o)?.replace('{@width}', '312').replace('{@height}', '312').replace('{@quality}', '70');
+        found.push({
+          site: site.id,
+          title,
+          price,
+          mrp: mrp > price ? mrp : undefined,
+          url: absolutize(link, site.base)!,
+          image: absolutize(image, site.base),
+        });
+        return;
+      }
+    }
+    for (const k in o) visit(o[k], depth + 1);
+  };
+  visit(root, 0);
+  return found;
+}
+
 export function extractWithSelectors(doc: Document, site: SiteConfig): Listing[] {
   const s = site.selectors;
   if (!s) return [];
   const out: Listing[] = [];
   for (const el of Array.from(doc.querySelectorAll(s.item))) {
     const rawTitle = (s.titleAttr ? el.querySelector(s.title)?.getAttribute(s.titleAttr) : el.querySelector(s.title)?.textContent)?.trim();
-    let title = rawTitle?.replace(/^Sponsored\s*(Ad)?\s*[-–:]\s*/i, '');
+    // "Stag Iconic STAG ICONIC Table Tennis Racket": a brand written twice reads once.
+    let title = rawTitle?.replace(/^Sponsored\s*(Ad)?\s*[-–:]\s*/i, '').replace(/^(\S+(?:\s\S+)?)\s+\1\b/i, '$1');
     const brand = s.brand ? el.querySelector(s.brand)?.textContent?.trim() : undefined;
     if (title && brand && !title.toLowerCase().includes(brand.toLowerCase())) title = `${brand} ${title}`;
     const price = toNumber(el.querySelector(s.price)?.textContent);
@@ -354,10 +428,14 @@ export function couponFromText(text: string, price: number): number | undefined 
   return undefined;
 }
 
+// A price filter of the search page ("₹1,001-₹2,000", "Under ₹500", "₹5,000 & Above") read as a product.
+const PRICE_FILTER = /^\s*(?:under|below|above)?\s*(?:₹|rs\.?)\s*[\d,]+\s*(?:(?:-|–|to)\s*(?:₹|rs\.?)?\s*[\d,]+)?\s*(?:(?:&|and)\s*(?:above|below|more|less))?\s*$/i;
+
 /** Remove duplicates (same URL, or same title at same price) and junk. */
 export function dedupe(list: Listing[]): Listing[] {
   const byKey = new Map<string, Listing>();
   for (const l of list) {
+    if (PRICE_FILTER.test(l.title)) continue;
     const key = canonicalUrl(l.url);
     const prev = byKey.get(key);
     // Prefer the organic (non-sponsored) entry and the one with more info.

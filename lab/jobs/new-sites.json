@@ -1,0 +1,1 @@
+{ "mode": "query", "input": "lab/queries/new-sites.txt", "sites": ["netmeds", "pharmeasy", "poorvika", "boat", "noise", "dermaco", "mamaearth"], "delayMs": 2000, "raw": "all" }

@@ -8,7 +8,9 @@ Search a product once (or tap **Share → SastaKahan** in the Amazon/Flipkart ap
 
 | | |
 |---|---|
-| **Sites (live price)** | Amazon, Flipkart, Nykaa, Myntra, Meesho, Ajio, Tata CLiQ, Reliance Digital, Croma |
+| **Sites (live price)** | Amazon, Flipkart, Nykaa, Myntra, Meesho, Ajio, Tata CLiQ, Reliance Digital, Croma, Poorvika |
+| **Brand stores** | boAt, Noise, The Derma Co, Mamaearth: asked only when your search starts with the brand |
+| **Medicines & health** | PharmEasy, Netmeds, plus the big stores and quick-delivery apps for vitamins, protein, OTC medicines. Dose counts: Dolo 650 is not Dolo 500, a strip of 15 is not a strip of 30 |
 | **Quick delivery (live, needs your location)** | Blinkit, Zepto, Swiggy Instamart, BigBasket (BB Now), Flipkart Minutes, plus JioMart and DMart Ready. Prices and stock are for the store that delivers to you, with the delivery time (⚡ 10 min) |
 | **Sites (Check manually link)** | Vijay Sales, Purplle, Smytten, Amazon Now (it lives inside the Amazon app): you get a ready-made search link |
 | **Smart site choice** | Only asks sites that sell that kind of thing (sunscreen → beauty sites, earbuds → electronics, cooker → home) |

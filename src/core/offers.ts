@@ -102,7 +102,8 @@ export function parseOfferText(text: string, site: string, source: Offer['source
   const pct = t.match(/(up\s*to\s*|upto\s*)?(\d+(?:\.\d+)?)\s*%/i);
   const flat =
     t.match(/(?:flat|extra|get|save|instant discount of|discount of)?\s*(up\s*to\s*|upto\s*)?₹\s*([\d,]+(?:\.\d+)?)\s*(?:off|instant|discount|cashback|savings?|back)/i) ??
-    t.match(/^()₹\s*([\d,]+)\s/);
+    t.match(/^()₹\s*([\d,]+)\s/) ??
+    t.match(/\b(?:save|additional|extra)\s+(up\s*to\s*|upto\s*)?₹\s*([\d,]+(?:\.\d+)?)\s+(?:with|on|using|via)\b/i);
   const cap = t.match(/(?:up\s*to|upto|max(?:imum)?(?: discount| cashback)?(?: of)?)\s*₹\s*([\d,]+)/i);
   const min = t.match(MIN_ORDER);
   const cashback = /cash\s*back|%\s*back\b|\bback as\b/i.test(t);
@@ -147,8 +148,19 @@ export function parseOfferText(text: string, site: string, source: Offer['source
   if (pct && cap) offer.cap = num(cap[1]);
   if (min) offer.minOrder = num(min[1]);
   if (kind === 'emi' || emiOnly) offer.emiOnly = true;
+  const member = MEMBERS.find(([, re]) => re.test(t))?.[0];
+  if (member) offer.requires = member;
   return offer;
 }
+
+/** Offers only for members: "for Prime members", "Flipkart VIP", "Myntra Insiders", "NeuPass". */
+const MEMBERS: [string, RegExp][] = [
+  ['prime', /\bprime (?:members?|customers?|users?)\b|\bfor prime\b/i],
+  ['flipkart-vip', /\bflipkart vip\b|\bvip members?\b/i],
+  ['myntra-insider', /\binsiders?\b/i],
+  ['nykaa-prive', /\bpriv[eé]\b/i],
+  ['neupass', /\bneu ?pass\b/i],
+];
 
 const OFFER_HINT = /(bank|credit card|debit card|cashback|instant discount|\bupi\b|\bemi\b)/i;
 

@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { offerApplies } from '../core/effectivePrice.ts';
+import { totalPrice } from '../core/search.ts';
 import type { ScoredListing, SiteResult, Wallet } from '../core/types.ts';
 import { useT } from '../i18n.ts';
 import { openInApp } from '../native.ts';
+import { IconExternal } from './Icons.tsx';
 import { discountPct, keepaUrl, offerNotes, offerShort, payWith, reportUrl, rupees, statusText } from './format.ts';
 
-type SortBy = 'best' | 'list' | 'rating';
+type SortBy = 'best' | 'list' | 'rating' | 'unit';
 
 interface Props {
   results: SiteResult[];
@@ -31,13 +33,22 @@ export function Results({ results, query, wallet, version, membershipName, onCom
   // The winner must be buyable and believable: in stock, not a suspiciously low outlier.
   const winner = found.find((r) => r.best!.inStock !== false && !r.outlier);
   const w = winner?.best;
-  // Only compare like with like: a "similar" item elsewhere isn't a saving on this product.
-  const peers = w ? found.filter((r) => r.best!.match === w.match && r.best!.inStock !== false && !r.outlier) : [];
-  const costliest = peers.length > 1 ? Math.max(...peers.map(finalPrice)) : undefined;
+  // Other sizes ("size") and lookalikes ("similar") differ in what you get, so no "you save" for them.
+  const peers = w && w.match === 'exact' ? found.filter((r) => r.best!.match === 'exact' && r.best!.inStock !== false && !r.outlier) : [];
+  // Savings count delivery and platform fees: ₹250 + ₹70 delivery isn't cheaper than ₹280 delivered free.
+  const costliest = peers.length > 1 ? Math.max(...peers.map((r) => totalPrice(r.best!))) : undefined;
   const hasWallet = wallet.cards.length + wallet.apps.length + wallet.memberships.length > 0;
 
   let shown = found.filter((r) => (!onlySame || r.best!.match === 'exact') && (!hideOos || r.best!.inStock !== false) && (!onlyQuick || r.site.quick));
   if (sortBy === 'list') shown = [...shown].sort((a, b) => a.best!.price - b.best!.price);
+  // Per 100 g / 100 ml etc.: only comparable within one unit, so the most common unit leads and the rest follow.
+  const units = found.map((r) => r.best!.unitPrice?.per).filter((u): u is string => !!u);
+  const unit = units.sort((a, b) => units.filter((u) => u === b).length - units.filter((u) => u === a).length)[0];
+  const canUnit = !!unit && found.filter((r) => r.best!.unitPrice?.per === unit).length >= 2;
+  if (sortBy === 'unit' && canUnit) {
+    const per = (r: SiteResult) => (r.best!.unitPrice?.per === unit ? r.best!.unitPrice.value : Infinity);
+    shown = [...shown].sort((a, b) => per(a) - per(b));
+  }
   if (sortBy === 'rating') shown = [...shown].sort((a, b) => (b.best!.rating ?? 0) - (a.best!.rating ?? 0) || (b.best!.ratingCount ?? 0) - (a.best!.ratingCount ?? 0));
   const hidden = found.length - shown.length;
 
@@ -63,12 +74,17 @@ export function Results({ results, query, wallet, version, membershipName, onCom
             <div className="winner-sub">{t('res.later', { now: rupees(w.effective.mine + w.effective.mineLater), later: rupees(w.effective.mineLater) })}</div>
           )}
           {!!w.effective?.fees && <div className="winner-sub">{t('res.fees', { fee: rupees(w.effective.fees) })}</div>}
-          {costliest !== undefined && costliest > finalPrice(winner) && (
-            <div className="winner-sub">{t('res.saves', { amount: rupees(costliest - finalPrice(winner)) })}</div>
+          {costliest !== undefined && costliest > totalPrice(w) && (
+            <div className="winner-sub">{t('res.saves', { amount: rupees(costliest - totalPrice(w)) })}</div>
           )}
           {!hasWallet && <div className="winner-hint">{t('res.addCards')}</div>}
+          <button className="buy" onClick={() => openInApp(w.url, winner.site.app)}>
+            {t('res.buyOn', { site: winner.site.name })} <IconExternal size={16} />
+          </button>
         </div>
       )}
+
+      <Glance found={found} winner={winner} />
 
       {found.length > 1 && (
         <div className="controls">
@@ -78,6 +94,7 @@ export function Results({ results, query, wallet, version, membershipName, onCom
               <option value="best">{t('sort.best')}</option>
               <option value="list">{t('sort.list')}</option>
               <option value="rating">{t('sort.rating')}</option>
+              {canUnit && <option value="unit">{t('sort.unit', { unit })}</option>}
             </select>
           </label>
           <button className={`chip small ${onlySame ? 'on' : ''}`} onClick={() => setOnlySame(!onlySame)}>
@@ -110,7 +127,30 @@ export function Results({ results, query, wallet, version, membershipName, onCom
       ))}
       {hidden > 0 && <div className="muted small center">{t('res.hidden', { n: hidden })}</div>}
 
-      {loading > 0 && found.length === 0 && <div className="skeleton">{t('res.checking', { n: loading })}</div>}
+      {loading > 0 && found.length === 0 && (
+        <div aria-label={t('res.checking', { n: loading })}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="card skel" style={{ '--i': i } as CSSProperties}>
+              <div className="skel-line w30" />
+              <div className="card-body">
+                <div className="thumb skel-box" />
+                <div className="card-info">
+                  <div className="skel-line" />
+                  <div className="skel-line w60" />
+                  <div className="skel-line w40 tall" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {loading === 0 && found.length === 0 && results.length > 0 && (
+        <div className="empty">
+          <div className="empty-title">{t('res.noneTitle')}</div>
+          <div className="muted small">{t('res.noneHint')}</div>
+        </div>
+      )}
 
       {nomatch.length > 0 && (
         <div className="manual">
@@ -218,7 +258,7 @@ function SiteCard({ r, isWinner, query, wallet, version, membershipName, onCompa
     .join(' · ');
 
   return (
-    <div className={`card ${isWinner ? 'card-best' : ''} ${b.inStock === false || r.outlier ? 'card-dim' : ''}`}>
+    <div id={`card-${r.site.id}`} className={`card ${isWinner ? 'card-best' : ''} ${b.inStock === false || r.outlier ? 'card-dim' : ''}`}>
       <div className="card-head">
         <span className="site-dot" data-site={r.site.id}>
           {r.site.name[0]}
@@ -232,13 +272,13 @@ function SiteCard({ r, isWinner, query, wallet, version, membershipName, onCompa
       </div>
 
       <a className="card-body" href={b.url} target="_blank" rel="noreferrer">
-        {b.image ? <img className="thumb" src={b.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <div className="thumb" />}
+        <Thumb src={b.image} letter={r.site.name[0]} />
         <div className="card-info">
           <div className="card-title">{b.title}</div>
           <div className="price-row">
             <span className="price">{rupees(b.price)}</span>
             {b.mrp && off > 0 && <span className="mrp">{rupees(b.mrp)}</span>}
-            {off > 0 && <span className="off">{off}% off</span>}
+            {off > 0 && <span className="off">{t('card.off', { n: off })}</span>}
           </div>
           {b.coupon && (
             <div className="coupon" title={b.coupon.text}>
@@ -349,6 +389,48 @@ function SiteCard({ r, isWinner, query, wallet, version, membershipName, onCompa
           {t('card.openApp')}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Product picture; the site's letter when there is none or it doesn't load. */
+function Thumb({ src, letter }: { src?: string; letter: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <div className="thumb thumb-empty">{letter}</div>;
+  return <img className="thumb" src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+}
+
+/** Every buyable price as a bar, cheapest first: the whole comparison at a glance. */
+function Glance({ found, winner }: { found: SiteResult[]; winner?: SiteResult }) {
+  const t = useT();
+  if (!winner) return null;
+  // Same product only when the cheapest is the same product; otherwise everything that isn't a different item.
+  const exactOnly = winner.best!.match === 'exact';
+  const rows = found
+    .filter((r) => r.best!.inStock !== false && !r.outlier && (!exactOnly || r.best!.match === 'exact'))
+    .map((r) => ({ r, price: finalPrice(r) }))
+    .sort((a, b) => a.price - b.price)
+    .slice(0, 8);
+  if (rows.length < 2) return null;
+  const max = rows.at(-1)!.price;
+  const min = rows[0].price;
+  return (
+    <div className="glance">
+      <div className="glance-title">{t('res.glance', { n: rows.length })}</div>
+      {rows.map(({ r, price }, i) => (
+        <button
+          key={r.site.id}
+          className={`glance-row ${i === 0 ? 'best' : ''}`}
+          onClick={() => document.getElementById(`card-${r.site.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+        >
+          <span className="glance-site">{r.site.name}</span>
+          <span className="glance-track">
+            <span className="glance-bar" style={{ width: `${Math.max(8, (price / max) * 100)}%` }} />
+          </span>
+          <span className="glance-price">{rupees(price)}</span>
+          <span className="glance-diff">{i === 0 ? '' : `+${rupees(price - min)}`}</span>
+        </button>
+      ))}
     </div>
   );
 }

@@ -1,10 +1,12 @@
 import { getConfig } from './config.ts';
 import { fetchText } from './fetcher.ts';
+import { decodeEntities, metaContent } from './html.ts';
 import { locationKey, locationVars, type UserLocation } from './location.ts';
-import { condenseTitle, makeReference, type Reference } from './matcher.ts';
+import { condenseTitle, fallbackQuery, makeReference, type Reference } from './matcher.ts';
 import { dedupeOffers } from './offers.ts';
 import { buildRequest, manualUrl, type Vars } from './parse.ts';
 import {
+  betterCheck,
   canCheck,
   fetchWithDc,
   flagOutliers,
@@ -15,7 +17,9 @@ import {
   readSearch,
   refineWithPage,
   runSetup,
+  siteWanted,
   sortResults,
+  wantsFallback,
   type FetchResult,
   type Net,
   type PageResult,
@@ -23,7 +27,7 @@ import {
   type SiteCheck,
 } from './search.ts';
 import { cleanSharedText, cleanStoreTitle, isProductTitle } from './share.ts';
-import type { Category, Offer, SiteConfig, SiteResult, Wallet } from './types.ts';
+import type { Offer, SiteConfig, SiteResult, Wallet } from './types.ts';
 
 export { sortResults } from './search.ts';
 
@@ -103,11 +107,8 @@ function noteOk(siteId: string) {
   saveBackoff(b);
 }
 
-export function sitesFor(cats: Category[]): { fetch: SiteConfig[]; manualOnly: SiteConfig[] } {
-  const general = cats.includes('general');
-  const relevant = getConfig().sites.filter((s) =>
-    general ? s.fetch !== false || s.categories.includes('general') : s.categories.some((c) => cats.includes(c)),
-  );
+export function sitesFor(ref: Reference): { fetch: SiteConfig[]; manualOnly: SiteConfig[] } {
+  const relevant = getConfig().sites.filter((s) => siteWanted(s, ref));
   return {
     fetch: relevant.filter((s) => s.fetch !== false),
     manualOnly: relevant.filter((s) => s.fetch === false),
@@ -135,6 +136,16 @@ interface SiteOpts {
 }
 
 async function searchSite(site: SiteConfig, query: string, ref: Reference, opts: SiteOpts): Promise<{ check: SiteCheck; at: number }> {
+  const first = await searchSiteOnce(site, query, ref, opts);
+  // Nothing matching: one more, shorter search (brand + model) — some sites need every word to match.
+  const short = wantsFallback(first.check) && !opts.signal?.aborted ? fallbackQuery(ref, query) : undefined;
+  if (!short) return first;
+  const second = await searchSiteOnce(site, short, ref, opts);
+  if (second.check.status === 'blocked' || second.check.status === 'error') return first;
+  return { check: betterCheck(first.check, second.check), at: Math.min(first.at, second.at) };
+}
+
+async function searchSiteOnce(site: SiteConfig, query: string, ref: Reference, opts: SiteOpts): Promise<{ check: SiteCheck; at: number }> {
   const { fresh, loc, net } = opts;
   const setup = await setupFor(site, loc, net, fresh);
   if (!setup.ok) return { check: setup.check, at: Date.now() };
@@ -194,7 +205,7 @@ async function productPage(site: SiteConfig, url: string, fresh?: boolean) {
 export async function runSearch(input: SearchInput): Promise<SiteResult[]> {
   const { query, wallet, onUpdate, signal, fresh, location: loc } = input;
   const ref = input.ref ?? makeReference(query, 'query');
-  const { fetch: toFetch, manualOnly } = sitesFor(ref.cats);
+  const { fetch: toFetch, manualOnly } = sitesFor(ref);
   const config = getConfig();
   const net: Net = { fetch: fetchText, ...input.net };
 
@@ -278,23 +289,14 @@ export async function titleFromUrl(url: string): Promise<string | undefined> {
   const html = res.body;
   const pick = (re: RegExp) => html.match(re)?.[1];
   const raw =
-    pick(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i) ??
-    pick(/"@type"\s*:\s*"Product"[\s\S]{0,400}?"name"\s*:\s*"([^"]+)"/) ??
+    metaContent(html, 'og:title') ??
+    pick(/"@type"\s*:\s*"Product"[\s\S]{0,400}?"name"\s*:\s*"((?:[^"\\]|\\.)+)"/)?.replace(/\\(["\\/])/g, '$1') ??
     pick(/<span[^>]+id=["']productTitle["'][^>]*>\s*([^<]+)/i) ??
     pick(/<title[^>]*>([^<]+)/i);
   const title = raw && cleanStoreTitle(decodeEntities(raw));
   return isProductTitle(title) ? title : undefined;
 }
 
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
-}
 
 /** Turn whatever the user gave us (words, link, shared text) into a search. */
 export async function resolveInput(text: string): Promise<{ query: string; ref: Reference; from: 'text' | 'link' }> {

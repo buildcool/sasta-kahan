@@ -1,0 +1,1 @@
+{ "mode": "query", "input": "lab/queries/discover.txt", "sites": ["amazon", "flipkart"], "delayMs": 2500, "raw": "none" }

@@ -31,6 +31,21 @@ describe('flagOutliers', () => {
   });
 });
 
+describe('sortResults (fees and sizes)', () => {
+  it('delivery fees count: ₹250 + ₹70 delivery is dearer than ₹280 delivered free', () => {
+    const nykaa = result('nykaa', 250, 'exact');
+    nykaa.best!.effective = { price: 250, base: 250, fees: 70, mine: 250, mineLater: 0, any: 250 };
+    expect(sortResults([nykaa, result('amazon', 280, 'exact')]).map((x) => x.site.id)).toEqual(['amazon', 'nykaa']);
+  });
+  it('other sizes are ranked by price per 100 g', () => {
+    const big = result('bigbasket', 400, 'size');
+    big.best!.unitPrice = { value: 40, per: '100g' };
+    const small = result('zepto', 100, 'size');
+    small.best!.unitPrice = { value: 50, per: '100g' };
+    expect(sortResults([small, big]).map((x) => x.site.id)).toEqual(['bigbasket', 'zepto']);
+  });
+});
+
 describe('sortResults (stock)', () => {
   it('out of stock goes after in-stock', () => {
     const oos = result('flipkart', 100, 'exact');

@@ -1,0 +1,1 @@
+{ "mode": "probe", "input": "lab/queries/probe-food.txt", "delayMs": 2000 }

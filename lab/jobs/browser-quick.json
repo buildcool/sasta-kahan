@@ -1,0 +1,2 @@
+{ "mode": "query", "input": "lab/queries/grocery-4.txt", "limit": 60, "sites": ["zepto", "instamart", "blinkit"], "browser": true, "delayMs": 3000, "raw": "fail",
+  "location": { "pincode": "560034", "lat": 12.9352, "lng": 77.6245, "area": "Koramangala", "city": "Bengaluru", "state": "Karnataka" } }

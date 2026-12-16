@@ -1,0 +1,691 @@
+# Second corpus of things people type (India), to grow coverage past 1000 searches.
+# electronics: phones
+iphone 16 128gb
+iphone 16 plus 256gb
+iphone 15 plus 128gb
+iphone 14 128gb
+samsung galaxy s25 ultra
+samsung galaxy s25 256gb
+samsung galaxy a35 5g
+samsung galaxy a06
+samsung galaxy m15 5g
+samsung galaxy f16 5g
+samsung galaxy z flip 6
+oneplus 13 12gb 256gb
+oneplus nord 4
+oneplus nord ce 5
+redmi note 14 5g
+redmi 14c 5g
+redmi a4 5g
+poco x7 pro
+poco m7 5g
+poco c75
+realme 14 pro plus
+realme narzo 80 pro
+realme c75
+realme p3 pro
+vivo v40 5g
+vivo y29 5g
+vivo t4 5g
+iqoo z10 5g
+iqoo 13
+oppo reno 13 5g
+oppo a5 pro 5g
+oppo k13 5g
+motorola g85 5g
+motorola edge 60 fusion
+moto g35 5g
+nothing phone 3a
+cmf phone 2 pro
+google pixel 9a
+infinix hot 50 5g
+tecno pova 6 pro
+lava blaze duo
+itel a80
+jio bharat b2
+nokia 110 4g
+# electronics: audio
+boat airdopes 311 pro
+boat airdopes 91
+boat rockerz 450
+boat rockerz 550
+boat nirvana ion
+boat stone 1200
+boat aavante bar 1160
+jbl wave beam
+jbl tune 520bt
+jbl go 4
+jbl charge 5
+jbl flip 6
+sony wh-ch520
+sony wf-1000xm5
+sony ult field 1
+sony srs-xb100
+apple airpods pro 2nd generation
+apple airpods 4 anc
+samsung galaxy buds 3 pro
+oneplus nord buds 3 pro
+oneplus buds pro 3
+realme buds air 6
+realme buds wireless 5 anc
+noise buds n1
+noise airwave max 4
+cmf buds pro 2
+nothing ear 2024
+marshall emberton ii
+bose quietcomfort earbuds
+skullcandy dime 3
+mivi superpods immersio
+truke buds q1
+zebronics juke bar 3900
+portronics sound slick
+philips tah4209
+# electronics: wearables
+apple watch series 10 42mm
+apple watch se 40mm
+samsung galaxy watch 7
+samsung galaxy fit 3
+noise colorfit icon 4
+noise halo 2
+fire-boltt phoenix ultra
+boat lunar discovery
+boat ultima chronos
+amazfit active 2
+amazfit gts 4 mini
+redmi watch 5 active
+oneplus watch 2r
+cmf watch pro 2
+titan smart 3
+fastrack limitless fs1
+garmin forerunner 165
+# electronics: computers and accessories
+macbook air m4 13 inch
+macbook pro m4
+hp 15s ryzen 5
+hp victus 16
+hp pavilion 14
+dell inspiron 3520
+dell vostro 3530
+lenovo ideapad slim 3 i5
+lenovo loq 15 rtx 4050
+lenovo thinkpad e14
+asus vivobook 15 i3
+asus tuf f15
+acer aspire lite
+acer nitro v 15
+msi thin 15
+ipad air m2
+ipad mini a17 pro
+samsung galaxy tab s10 fe
+samsung galaxy tab a9 plus
+lenovo tab m11
+redmi pad 2
+oneplus pad go
+logitech mx master 3s
+logitech m221
+logitech k380
+logitech mk270
+zebronics zeb transformer
+hp x200 mouse
+dell km117
+sandisk ultra 64gb pendrive
+sandisk ultra dual drive 128gb
+sandisk extreme 128gb microsd
+samsung evo plus 256gb
+samsung 990 evo 1tb
+wd blue sn580 1tb
+crucial bx500 500gb
+seagate expansion 2tb
+wd my passport 2tb
+kingston datatraveler 64gb
+tp-link archer ax23
+tp-link deco m4
+jio airfiber router
+d-link dir-615
+hp 803 ink cartridge
+canon pg 47 cartridge
+epson 003 ink
+hp smart tank 580
+canon pixma e477
+brother dcp-t426w
+hp laserjet m1005
+# electronics: tv and streaming
+samsung 43 inch crystal 4k tv
+lg 43 inch 4k smart tv
+sony bravia 55 inch 4k
+mi 43 inch tv
+tcl 55 inch qled
+acer 32 inch smart tv
+vu 43 inch glo qled
+oneplus 43 inch y1s pro
+hisense 55 inch 4k
+fire tv stick lite
+fire tv stick 4k max
+google tv streamer
+mi tv stick 4k
+apple tv 4k
+# electronics: cameras and gaming
+canon eos r50
+sony alpha a6400
+nikon z30
+gopro hero 13
+dji osmo action 5 pro
+dji mini 4 pro
+instax mini 12
+playstation 5 digital edition
+ps5 dualsense controller
+xbox series x
+nintendo switch oled
+redgear pro wireless gamepad
+cosmic byte headset
+# electronics: chargers and power
+apple 20w charger
+samsung 45w charger
+oneplus 80w supervooc charger
+anker 20w charger
+mi 33w charger
+ambrane 20000mah power bank
+mi 20000mah power bank
+anker powercore 10000
+urbn 10000mah power bank
+boat type c cable
+apple usb-c to lightning cable
+portronics konnect cable
+belkin magsafe charger
+# appliances: large
+lg 6.5 kg washing machine
+samsung 7 kg front load washing machine
+ifb 6 kg front load
+whirlpool 7 kg top load
+bosch 7 kg front load
+godrej 6.5 kg semi automatic
+lg 242 l refrigerator
+samsung 236 l double door refrigerator
+haier 190 l refrigerator
+godrej 180 l refrigerator
+whirlpool 184 l single door
+voltas 1.5 ton 3 star split ac
+daikin 1.5 ton 5 star inverter ac
+lloyd 1.5 ton split ac
+blue star 1 ton ac
+carrier 1.5 ton ac
+panasonic 1.5 ton ac
+hitachi 1.5 ton ac
+samsung 28 l convection microwave
+lg 28 l convection microwave
+ifb 25 l convection microwave
+bajaj 17 l microwave
+morphy richards 30 l otg
+agaro 30 l otg
+# appliances: small
+philips hl7756 mixer grinder
+bajaj gx 1 mixer grinder
+prestige iris 750 w mixer grinder
+preethi zodiac mixer grinder
+sujata dynamix
+butterfly jet elite mixer grinder
+philips hd9200 air fryer
+inalsa air fryer 4.2 l
+havells prolife air fryer
+prestige pic 20 induction cooktop
+philips viva induction cooktop
+pigeon induction cooktop
+prestige electric kettle 1.5 l
+pigeon electric kettle
+kent electric kettle
+philips gc1905 steam iron
+bajaj majesty dx 6 iron
+usha dry iron
+havells instanio 3 l geyser
+bajaj new shakti 15 l geyser
+ao smith 15 l geyser
+racold 25 l geyser
+crompton greaves highflo ceiling fan
+havells stealth fan
+atomberg renesa ceiling fan
+orient electric table fan
+bajaj pedestal fan
+symphony 70 l air cooler
+bajaj platini cooler
+crompton air cooler
+kent grand plus ro
+aquaguard delight nxt
+livpure glo star
+pureit vital max
+dyson v8
+eureka forbes quick clean dx
+agaro regal vacuum cleaner
+mi robot vacuum
+philips air purifier ac1215
+honeywell air purifier
+coway air purifier
+philips bt3241 trimmer
+philips bt1232 trimmer
+mi trimmer 1c
+braun series 3 shaver
+havells bt5100 trimmer
+nova hair dryer 1800 w
+philips bhd308 hair dryer
+philips bhs386 straightener
+vega hair straightener
+dyson airwrap
+oral b vitality 100
+philips sonicare 3100
+omron hem 7120 bp monitor
+dr trust pulse oximeter
+accu-chek instant glucometer
+# home and kitchen
+prestige 5 l pressure cooker
+hawkins 3 l pressure cooker
+hawkins contura 3 l
+pigeon 3 l pressure cooker
+prestige omega deluxe kadai
+hawkins futura tawa
+pigeon non stick cookware set
+cello opalware dinner set
+milton thermosteel flask 1 l
+milton water bottle 1 l
+cello h2o water bottle
+borosil glass lunch box
+tupperware water bottle 1 l
+signoraware lunch box
+solimo bedsheet double
+bombay dyeing bedsheet
+spaces bath towel
+wakefit orthopedic mattress
+sleepyhead mattress
+duroflex balance mattress
+the sleep company pillow
+recron fibre pillow
+nilkamal plastic chair
+green soul office chair
+cello storage box
+scotch brite spin mop
+gala spin mop
+spotzero mop
+philips led bulb 9 w
+wipro led bulb 12 w
+syska led batten
+havells extension board
+anchor 6 a switch
+godrej interio wardrobe
+# beauty: skin
+cetaphil gentle skin cleanser
+cerave hydrating cleanser
+neutrogena hydro boost water gel
+the ordinary niacinamide 10%
+minimalist salicylic acid 2% serum
+minimalist sunscreen spf 50
+dot and key vitamin c sunscreen
+re'equil oxybenzone free sunscreen
+lakme sun expert spf 50
+lotus safe sun sunscreen
+aqualogica glow sunscreen
+foxtale vitamin c serum
+the derma co 1% hyaluronic sunscreen
+mamaearth ubtan face wash
+himalaya neem face wash
+garnier men acno fight face wash
+nivea men face wash
+cetaphil moisturising cream
+nivea soft cream 200 ml
+ponds light moisturiser
+vaseline cocoa glow lotion
+nivea body lotion 400 ml
+biotique papaya scrub
+plum vitamin c serum
+simple kind to skin face wash
+kaya clinic face wash
+wow vitamin c face wash
+pilgrim squalane glow moisturiser
+# beauty: hair
+head and shoulders shampoo 650 ml
+clinic plus shampoo 650 ml
+pantene hair fall control shampoo
+loreal paris total repair 5 shampoo
+sunsilk black shine shampoo
+dove intense repair conditioner
+mamaearth onion shampoo
+bblunt shampoo
+wow apple cider vinegar shampoo
+indulekha bringha oil
+parachute advansed coconut oil 300 ml
+dabur amla hair oil 450 ml
+bajaj almond drops hair oil
+navratna oil
+streax hair colour
+garnier color naturals
+loreal casting creme gloss
+livon serum
+set wet hair gel
+# beauty: makeup and fragrance
+lakme absolute lipstick
+maybelline fit me foundation 128
+maybelline lash sensational mascara
+lakme eyeconic kajal
+sugar matte lipstick
+swiss beauty primer
+insight cosmetics lipstick
+mars foundation
+faces canada lipstick
+kay beauty lipstick
+nykaa matte to last lipstick
+lakme 9 to 5 primer matte
+blue heaven kajal
+fogg scent xpressio
+wild stone code perfume
+engage on deo
+park avenue deo
+denver deo
+axe signature perfume
+skinn by titan perfume
+bella vita oud perfume
+the man company perfume
+villain perfume
+# personal care
+dove soap 125 g pack of 3
+lux soap pack of 4
+santoor soap 125 g
+lifebuoy soap pack of 4
+dettol soap pack of 4
+cinthol soap
+pears soap 125 g
+colgate maxfresh 150 g
+colgate visible white
+sensodyne fresh gel 100 g
+closeup toothpaste 150 g
+pepsodent germicheck
+oral b toothbrush pack of 4
+colgate slim soft toothbrush
+listerine mouthwash 500 ml
+dettol handwash refill 750 ml
+lifebuoy handwash refill
+savlon hand sanitizer 500 ml
+gillette guard razor
+gillette venus razor
+bombay shaving company shaving foam
+old spice after shave
+nivea men deodorant
+whisper ultra clean xl plus
+stayfree secure xl
+sofy antibacteria xl
+carefree panty liners
+pampers pants m
+pampers pants l
+mamypoko pants l
+huggies wonder pants m
+himalaya baby lotion
+johnsons baby powder
+sebamed baby wash
+# health
+dolo 650
+crocin advance
+combiflam
+saridon
+vicks vaporub 50 ml
+vicks action 500
+digene tablets
+eno sachet
+electral powder
+volini spray
+moov cream
+iodex balm
+betadine ointment
+dettol antiseptic liquid 550 ml
+savlon antiseptic liquid
+liv 52 tablets
+himalaya ashwagandha
+dabur chyawanprash 1 kg
+zandu balm
+revital h capsules
+supradyn tablets
+becosules capsules
+limcee vitamin c
+neurobion forte
+shelcal 500
+evion 400
+muscleblaze whey protein 1 kg
+optimum nutrition gold standard whey 2 lb
+myprotein impact whey
+avvatar whey protein
+ensure powder 400 g
+protinex powder
+pediasure 400 g
+horlicks women plus
+durex condoms 10
+manforce condoms
+prega news
+dr morepen bp monitor
+# grocery: staples
+aashirvaad select atta 5 kg
+pillsbury chakki fresh atta 5 kg
+fortune chakki fresh atta 10 kg
+daawat rozana basmati rice 5 kg
+india gate classic basmati rice 1 kg
+kohinoor basmati rice 5 kg
+tata sampann toor dal 1 kg
+tata sampann moong dal
+fortune soya chunks
+tata salt 1 kg
+tata salt lite
+aashirvaad salt
+madhur sugar 1 kg
+fortune refined soyabean oil 1 l
+fortune kachi ghani mustard oil 1 l
+saffola gold oil 1 l
+saffola total oil 5 l
+dhara mustard oil 1 l
+gemini sunflower oil 1 l
+patanjali cow ghee 1 l
+gowardhan ghee 1 l
+nandini ghee 1 l
+amul taaza milk 1 l
+amul gold milk
+mother dairy toned milk
+amul cheese slices
+amul mozzarella cheese 200 g
+britannia cheese cubes
+amul fresh paneer 200 g
+nestle a+ curd
+epigamia greek yogurt
+# grocery: tea, coffee, drinks
+tata tea premium 1 kg
+red label tea 1 kg
+taj mahal tea 1 kg
+wagh bakri tea 1 kg
+brooke bond 3 roses
+tetley green tea 100 bags
+lipton green tea
+nescafe gold 100 g
+bru gold coffee
+davidoff coffee
+continental coffee
+sleepy owl cold brew
+coca cola 750 ml
+thums up 2 l
+sprite 2.25 l
+pepsi 2.25 l
+frooti 1.2 l
+maaza 1.2 l
+real fruit juice 1 l
+tropicana orange juice 1 l
+paper boat aamras
+red bull 250 ml
+monster energy drink
+bisleri 1 l
+kinley water 1 l
+tang orange 500 g
+rasna
+bournvita 500 g
+horlicks 500 g
+complan 500 g
+boost 500 g
+# grocery: snacks and breakfast
+lays magic masala
+lays american style cream and onion
+kurkure masala munch
+bingo mad angles
+uncle chips
+haldiram aloo bhujia 400 g
+haldiram moong dal
+bikaji bhujia
+balaji wafers
+pringles original
+act ii popcorn
+britannia marie gold
+britannia bourbon
+britannia nutrichoice
+parle hide and seek
+parle monaco
+sunfeast mom's magic
+oreo biscuits
+mcvities digestive
+unibic cookies
+cadbury dairy milk 50 g
+cadbury 5 star
+cadbury bournville
+cadbury celebrations
+nestle munch
+ferrero rocher 16 pieces
+amul dark chocolate
+kelloggs chocos 1.2 kg
+kelloggs muesli
+quaker oats 1.5 kg
+saffola masala oats
+yoga bar muesli
+true elements rolled oats
+maggi masala noodles 280 g
+top ramen noodles
+ching's hakka noodles
+yippee noodles 4 pack
+knorr soup
+maggi pazzta
+kissan mixed fruit jam
+kissan tomato ketchup 950 g
+maggi hot and sweet sauce
+veeba mayonnaise
+funfoods mayonnaise
+dr oetker fun foods
+sundrop peanut butter
+pintola peanut butter 1 kg
+myfitness peanut butter
+dabur honey 1 kg
+saffola honey
+nutella 350 g
+# grocery: masala and household
+mdh garam masala
+mdh kitchen king
+everest garam masala
+everest chicken masala
+catch turmeric powder
+eastern sambar powder
+tata sampann chilli powder
+badshah pav bhaji masala
+surf excel easy wash 1 kg
+surf excel matic front load 2 kg
+ariel matic top load 2 kg
+tide plus 1 kg
+rin detergent powder
+wheel detergent
+henko detergent
+comfort fabric conditioner 860 ml
+vim dishwash gel 750 ml
+pril dishwash liquid
+exo dishwash bar
+harpic toilet cleaner 1 l
+domex toilet cleaner
+lizol floor cleaner 2 l
+colin glass cleaner
+good knight gold flash refill
+all out refill
+hit spray
+odonil air freshener
+ambi pur car freshener
+garbage bags large
+origami kitchen towel
+selpak tissue
+# fashion
+levis 512 jeans
+levis 501 jeans
+wrangler jeans
+pepe jeans men
+spykar jeans
+us polo t shirt
+allen solly polo t shirt
+van heusen formal shirt
+peter england shirt
+arrow shirt
+louis philippe formal shirt
+jockey vest
+jockey briefs pack of 3
+jockey track pants
+puma t shirt
+adidas track pants
+nike dri fit t shirt
+hrx t shirt
+roadster jacket
+biba kurta
+w kurta
+aurelia kurta
+libas kurta set
+fabindia kurta
+manyavar kurta
+nike air max
+nike air force 1
+adidas ultraboost
+adidas grand court
+puma smash
+asics gel contend
+skechers go walk
+reebok running shoes
+campus north plus
+sparx sports shoes
+red tape sneakers
+woodland boots
+bata formal shoes
+crocs literide
+paragon slippers
+bata slippers
+hush puppies shoes
+titan karishma watch
+casio g-shock
+fossil gen 6
+timex expedition
+fastrack sunglasses
+ray-ban aviator
+lenskart vincent chase sunglasses
+wildcraft backpack
+american tourister backpack
+skybags trolley bag 65 cm
+safari trolley bag
+american tourister trolley medium
+vip suitcase
+lavie handbag
+caprese handbag
+baggit handbag
+woodland wallet
+tommy hilfiger wallet
+# baby and kids
+lego city
+lego technic
+hot wheels 5 car pack
+barbie doll
+funskool monopoly
+nerf gun
+fisher price rocker
+mee mee baby wipes
+himalaya baby wipes
+pigeon feeding bottle
+philips avent feeding bottle
+cerelac 300 g
+nan pro 1
+lactogen 1
+similac 1
+# pets
+pedigree adult 3 kg
+pedigree puppy
+drools adult dog food 3 kg
+royal canin maxi adult
+whiskas adult 1.2 kg
+me-o cat food
+purina supercoat

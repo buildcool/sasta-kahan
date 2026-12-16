@@ -1,13 +1,13 @@
 {
-  "version": 2,
-  "updated": "2026-10-24",
+  "version": 7,
+  "updated": "2026-12-15",
   "sites": [
     {
       "id": "amazon",
       "name": "Amazon",
       "base": "https://www.amazon.in",
       "search": "https://www.amazon.in/s?k={q}",
-      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general"],
+      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general", "health", "sports"],
       "app": "in.amazon.mShop.android.shopping",
       "selectors": {
         "item": "[data-component-type=s-search-result]",
@@ -38,7 +38,7 @@
       "name": "Flipkart",
       "base": "https://www.flipkart.com",
       "search": "https://www.flipkart.com/search?q={q}",
-      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general"],
+      "categories": ["beauty", "fashion", "electronics", "grocery", "home", "general", "health", "sports"],
       "app": "com.flipkart.android",
       "json": {
         "name": ["titles.title"],
@@ -53,6 +53,7 @@
         "ratingCount": ["rating.count"]
       },
       "blockedMarkers": ["Are you a human", "recaptcha"],
+      "emptyMarkers": ["Sorry, no results found", "No results found", "did not match any products"],
       "fees": { "note": "Flipkart may add a platform fee and a delivery charge on small orders; they are shown at checkout.", "verified": "2026-10-22" }
     },
     {
@@ -60,7 +61,7 @@
       "name": "Nykaa",
       "base": "https://www.nykaa.com",
       "search": "https://www.nykaa.com/search/result/?q={q}",
-      "categories": ["beauty", "fashion"],
+      "categories": ["beauty", "fashion", "health"],
       "app": "com.fsn.nykaa",
       "fees": {
         "delivery": 70,
@@ -76,7 +77,8 @@
       "base": "https://www.myntra.com",
       "search": "https://www.myntra.com/{q}",
       "slugQuery": true,
-      "categories": ["beauty", "fashion", "home"],
+      "blockedMarkers": ["<title>Site Maintenance</title>"],
+      "categories": ["beauty", "fashion", "home", "sports"],
       "app": "com.myntra.android",
       "json": {
         "name": ["productInfo.additionalInfo"],
@@ -103,7 +105,7 @@
         "headers": { "Content-Type": "application/json", "Accept": "application/json" },
         "body": "{\"query\":\"{q}\",\"type\":\"text_search\",\"page\":1,\"offset\":0,\"limit\":20,\"isDevicePhone\":true}"
       },
-      "categories": ["beauty", "fashion", "home", "general"],
+      "categories": ["beauty", "fashion", "home", "general", "sports"],
       "productOffers": false,
       "app": "com.meesho.supply",
       "json": {
@@ -123,21 +125,22 @@
       "name": "Ajio",
       "base": "https://www.ajio.com",
       "search": "https://www.ajio.com/search/?text={q}",
-      "categories": ["beauty", "fashion"],
+      "categories": ["beauty", "fashion", "sports"],
       "app": "com.ril.ajio",
       "json": {
         "brand": ["fnlColorVariantData.brandName", "brandName"],
         "mrp": ["wasPriceData.value", "mrp"],
         "price": ["price.value", "price"],
         "coupon": ["offerPrice.value"]
-      }
+      },
+      "emptyMarkers": ["Best Offers on"]
     },
     {
       "id": "tatacliq",
       "name": "Tata CLiQ",
       "base": "https://www.tatacliq.com",
       "search": "https://www.tatacliq.com/search/?searchCategory=all&text={q}",
-      "categories": ["beauty", "fashion", "electronics", "home"],
+      "categories": ["beauty", "fashion", "electronics", "home", "sports"],
       "app": "com.tul.tatacliq"
     },
     {
@@ -167,6 +170,7 @@
       "base": "https://www.croma.com",
       "search": "https://api.croma.com/searchservices/v1/search?currentPage=0&query={q}:relevance&fields=FULL&channel=WEB&channelCode=400049",
       "manual": "https://www.croma.com/searchB?q={q}",
+      "productOffers": false,
       "request": {
         "headers": { "Accept": "application/json", "Origin": "https://www.croma.com", "Referer": "https://www.croma.com/" }
       },
@@ -180,6 +184,154 @@
         "rating": ["finalReviewRating", "averageRating"],
         "ratingCount": ["numberOfRatings", "finalReviewRatingCount"]
       }
+    },
+    {
+      "id": "poorvika",
+      "name": "Poorvika",
+      "base": "https://www.poorvika.com",
+      "search": "https://www.poorvika.com/s?q={q}",
+      "emptyStatus": [404],
+      "categories": ["electronics"],
+      "productOffers": false,
+      "selectors": {
+        "item": "[class*='product-cardlist_card--border']",
+        "title": "[class*='product-cardlist_card__description'] b",
+        "price": "[class*='product-cardlist_price'] span:not(.hidden)",
+        "mrp": "[class*='product-cardlist_savings'] s",
+        "link": "a[href$='/p']",
+        "image": "img"
+      },
+      "emptyMarkers": ["No products found", "0 results", "Sorry"]
+    },
+    {
+      "id": "decathlon",
+      "name": "Decathlon",
+      "base": "https://www.decathlon.in",
+      "search": "https://www.decathlon.in/search?query={q}",
+      "categories": ["sports", "fashion"],
+      "productOffers": false,
+      "selectors": {
+        "item": "[data-test-id^='search-product-card-wrapper']",
+        "title": "a[data-test-id='product-card-link']",
+        "titleAttr": "aria-label",
+        "price": "[data-test-id$='product-card:selling-price']",
+        "mrp": "[data-test-id$='product-card:mrp']",
+        "link": "a[data-test-id='product-card-link']",
+        "image": "img"
+      },
+      "emptyMarkers": ["No results found", "No products found"]
+    },
+    {
+      "id": "pharmeasy",
+      "name": "PharmEasy",
+      "base": "https://pharmeasy.in",
+      "search": "https://pharmeasy.in/search/all?name={q}",
+      "categories": ["health"],
+      "productOffers": false,
+      "app": "com.phonegap.rxpal",
+      "json": {
+        "name": ["name"],
+        "extra": ["shortSubtitleText"],
+        "price": ["assuredDiscountPrice", "salePriceDecimal"],
+        "mrp": ["mrpDecimal"],
+        "coupon": ["salePriceDecimal"],
+        "url": [],
+        "urlTemplate": "/online-medicine-order/{slug}",
+        "image": ["image"],
+        "stock": ["productAvailabilityFlags.isAvailable"]
+      },
+      "fees": { "note": "PharmEasy adds a delivery charge on small orders; prescription medicines need a valid prescription.", "verified": "2026-12-14" }
+    },
+    {
+      "id": "netmeds",
+      "name": "Netmeds",
+      "base": "https://www.netmeds.com",
+      "search": "https://www.netmeds.com/products?q={q}",
+      "categories": ["health"],
+      "productOffers": false,
+      "app": "com.NetmedsMarketplace.Netmeds",
+      "json": {
+        "name": ["name"],
+        "price": ["price.effective.min"],
+        "mrp": ["price.marked.min"],
+        "url": [],
+        "urlTemplate": "/product/{slug}",
+        "image": ["medias.0.url"],
+        "stock": ["sellable"]
+      },
+      "fees": { "note": "Netmeds adds a delivery charge on small orders; prescription medicines need a valid prescription.", "verified": "2026-12-14" }
+    },
+    {
+      "id": "boat",
+      "name": "boAt",
+      "base": "https://www.boat-lifestyle.com",
+      "search": "https://www.boat-lifestyle.com/search/suggest.json?q={q}&resources[type]=product&resources[limit]=10",
+      "categories": [],
+      "brands": ["boat"],
+      "productOffers": false,
+      "json": {
+        "name": ["title"],
+        "price": ["price"],
+        "mrp": ["compare_at_price_max"],
+        "url": ["url"],
+        "image": ["image"],
+        "stock": ["available"]
+      },
+      "emptyMarkers": ["\"products\":[]"]
+    },
+    {
+      "id": "noise",
+      "name": "Noise",
+      "base": "https://www.gonoise.com",
+      "search": "https://www.gonoise.com/search/suggest.json?q={q}&resources[type]=product&resources[limit]=10",
+      "categories": [],
+      "brands": ["noise"],
+      "productOffers": false,
+      "json": {
+        "name": ["title"],
+        "price": ["price"],
+        "mrp": ["compare_at_price_max"],
+        "url": ["url"],
+        "image": ["image"],
+        "stock": ["available"]
+      },
+      "emptyMarkers": ["\"products\":[]"]
+    },
+    {
+      "id": "dermaco",
+      "name": "The Derma Co",
+      "base": "https://www.thedermaco.com",
+      "search": "https://www.thedermaco.com/search/suggest.json?q={q}&resources[type]=product&resources[limit]=10",
+      "categories": [],
+      "brands": ["the derma co", "derma co", "dermaco"],
+      "productOffers": false,
+      "json": {
+        "name": ["title"],
+        "price": ["price"],
+        "mrp": ["compare_at_price_max"],
+        "url": ["url"],
+        "image": ["image"],
+        "stock": ["available"]
+      },
+      "emptyMarkers": ["\"products\":[]"]
+    },
+    {
+      "id": "mamaearth",
+      "name": "Mamaearth",
+      "base": "https://mamaearth.in",
+      "search": "https://mamaearth.in/search/suggest.json?q={q}&resources[type]=product&resources[limit]=10",
+      "categories": [],
+      "brands": ["mamaearth"],
+      "productOffers": false,
+      "json": {
+        "name": ["title"],
+        "price": ["price"],
+        "mrp": ["compare_at_price_max"],
+        "url": ["url"],
+        "image": ["image"],
+        "stock": ["available"]
+      },
+      "emptyMarkers": ["\"products\":[]"]
     },
     {
       "id": "vijaysales",
@@ -199,7 +351,7 @@
       "request": {
         "headers": { "Accept": "application/json", "x-location-detail": "{\"pincode\":\"{pincode}\",\"country\":\"INDIA\"}" }
       },
-      "categories": ["grocery", "beauty", "electronics", "home", "general"],
+      "categories": ["grocery", "beauty", "electronics", "home", "general", "health"],
       "productOffers": false,
       "app": "com.jpl.jiomart",
       "json": {
@@ -261,7 +413,7 @@
           { "url": "https://blinkit.com", "name": "gr_1_lon", "value": "{lng}" }
         ]
       },
-      "categories": ["grocery", "beauty", "home", "electronics", "general"],
+      "categories": ["grocery", "beauty", "home", "electronics", "general", "health"],
       "productOffers": false,
       "app": "com.grofers.customerapp",
       "json": {
@@ -290,7 +442,7 @@
         "cookies": [{ "url": "https://www.zepto.com", "name": "user_position", "value": "{\"latitude\":{lat},\"longitude\":{lng}}", "encode": true }],
         "capture": "user-search-service/api/v\\d+/search"
       },
-      "categories": ["grocery", "beauty", "home", "electronics", "general"],
+      "categories": ["grocery", "beauty", "home", "electronics", "general", "health"],
       "productOffers": false,
       "app": "com.zeptoconsumerapp",
       "json": {
@@ -327,7 +479,7 @@
         ],
         "capture": "/api/instamart/search"
       },
-      "categories": ["grocery", "beauty", "home", "electronics", "general"],
+      "categories": ["grocery", "beauty", "home", "electronics", "general", "health"],
       "productOffers": false,
       "app": "in.swiggy.android",
       "json": {
@@ -391,7 +543,7 @@
           "Referer": "https://bbnow.bigbasket.com/ps/?q={q}"
         }
       },
-      "categories": ["grocery", "beauty", "home", "electronics", "general"],
+      "categories": ["grocery", "beauty", "home", "electronics", "general", "health"],
       "productOffers": false,
       "app": "com.bigbasket.mobileapp",
       "json": {
@@ -414,6 +566,7 @@
       "search": "https://{dc}.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
       "manual": "https://www.flipkart.com/search?q={q}&marketplace=HYPERLOCAL",
       "quick": true,
+      "noDeliveryMarkers": ["\"screenName\":\"HYPERLOCAL_HOMEPAGE\""],
       "eta": "15 min",
       "location": "both",
       "session": true,
@@ -493,7 +646,7 @@
       "base": "https://www.amazon.in",
       "search": "https://www.amazon.in/s?k={q}&i=nowstore",
       "quick": true,
-      "categories": ["grocery", "beauty", "home", "general"],
+      "categories": ["grocery", "beauty", "home", "general", "health"],
       "fetch": false,
       "app": "in.amazon.mShop.android.shopping"
     }
