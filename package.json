@@ -13,7 +13,7 @@
     "test:runner": "sh scripts/runner-qjs/run.sh"
   },
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
     "@capacitor/android": "^8.5.3",

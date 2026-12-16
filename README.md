@@ -107,3 +107,7 @@ All of it is in `config/sites.json` (`location`, `setup`, `browser`, `json`), so
 - Background checks use Android's WorkManager. Some phones (Xiaomi, Oppo, Vivo, Realme…) stop background work unless you allow SastaKahan in battery settings.
 - Background checks include Blinkit, JioMart and DMart (with a saved location). Zepto, Instamart, BigBasket and Flipkart Minutes need the app (hidden browser / cookie store), so they're checked when you open it.
 - Big Bazaar's stores are now Reliance Smart Bazaar; their online shop is JioMart.
+
+## License
+
+Copyright (c) 2026 buildcool. All rights reserved. The code is public to read, not to reuse: see [LICENSE](LICENSE). You may install and use the official app from [Releases](https://github.com/buildcool/sasta-kahan/releases).
