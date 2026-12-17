@@ -62,6 +62,9 @@ export interface Alert {
   before?: number;
 }
 
+/** Did any site actually answer? With none (offline, all blocked) a check says nothing and must not count as one. */
+export const anyAnswer = (results: SiteResult[]) => results.some((r) => r.status === 'ok' || r.status === 'nomatch' || r.status === 'empty');
+
 /** Record one check on an item; says whether to notify. */
 export function applyCheck(item: WatchItem, found: { low?: Low; anyExact: boolean }, now = Date.now()): { item: WatchItem; alert?: Alert } {
   const next: WatchItem = { ...item, lastChecked: now };

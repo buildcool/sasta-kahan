@@ -198,6 +198,7 @@ const S = {
 
   'watch.down': ['↓ {amount} since you started', 'Shuru se {amount} sasta', 'शुरू से {amount} सस्ता'],
   'watch.up': ['↑ {amount} since you started', 'Shuru se {amount} mehenga', 'शुरू से {amount} महँगा'],
+  'watch.failed': ['No site answered — check your internet and try again.', 'Kisi site ne jawab nahi diya — internet check karke dobara try karo.', 'किसी साइट ने जवाब नहीं दिया — इंटरनेट जाँचकर फिर से कोशिश करें।'],
   'watch.checkAll': ['Check all', 'Sab check karo', 'सब जाँचें'],
   'watch.checkingAll': ['Checking {done}/{total}…', 'Check {done}/{total}…', 'जाँच {done}/{total}…'],
   'watch.title': ['Watchlist', 'Watchlist', 'वॉचलिस्ट'],

@@ -58,6 +58,7 @@ function WatchCard({ it, onCheck, onRemove, onOpen, onTarget }: Omit<Props, 'ite
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [val, setVal] = useState(it.target ? String(it.target) : '');
   const points = chartPoints(it.history);
   const change = priceChange(it.history);
@@ -131,7 +132,10 @@ function WatchCard({ it, onCheck, onRemove, onOpen, onTarget }: Omit<Props, 'ite
           disabled={busy}
           onClick={async () => {
             setBusy(true);
-            await onCheck(it).finally(() => setBusy(false));
+            setFailed(false);
+            await onCheck(it)
+              .catch(() => setFailed(true))
+              .finally(() => setBusy(false));
           }}
         >
           {busy ? t('watch.checking') : t('watch.check')}
@@ -140,6 +144,7 @@ function WatchCard({ it, onCheck, onRemove, onOpen, onTarget }: Omit<Props, 'ite
           {t('watch.remove')}
         </button>
       </div>
+      {failed && <div className="error small">{t('watch.failed')}</div>}
     </div>
   );
 }

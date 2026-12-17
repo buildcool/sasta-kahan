@@ -2,7 +2,7 @@ import { runSearch, type SearchInput } from './core/engine.ts';
 import { makeReference } from './core/matcher.ts';
 import type { SiteResult, Wallet } from './core/types.ts';
 import { alertText } from './core/alerts.ts';
-import { applyCheck, isStale, lowestExact, mergeItems, type WatchItem } from './core/watchLogic.ts';
+import { anyAnswer, applyCheck, isStale, lowestExact, mergeItems, type WatchItem } from './core/watchLogic.ts';
 import { notify } from './native.ts';
 import { loadWatch, saveWatch } from './storage.ts';
 import type { Lang } from './strings.ts';
@@ -37,6 +37,7 @@ export async function checkItem(item: WatchItem, wallet: Wallet, lang: Lang, ctx
     onUpdate: () => {},
     ...ctx,
   });
+  if (!anyAnswer(results)) throw new Error('no-answer'); // keep the item due, so it's checked again soon
   const { item: next, alert } = applyCheck(item, lowestExact(results));
   const items = mergeItems(await loadWatch(), [next]);
   await saveWatch(items);
@@ -55,7 +56,11 @@ export function checkStale(wallet: Wallet, lang: Lang, ctx: CheckContext = {}): 
     try {
       let items = await loadWatch();
       for (const it of items.filter((x) => isStale(x, RECHECK_MS)).slice(0, 5)) {
-        items = await checkItem(it, wallet, lang, ctx);
+        try {
+          items = await checkItem(it, wallet, lang, ctx);
+        } catch {
+          break; // no site answered: offline or blocked — try again next time the app opens
+        }
       }
       return items;
     } finally {

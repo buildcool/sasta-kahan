@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { offerApplies } from '../core/effectivePrice.ts';
 import { totalPrice } from '../core/search.ts';
 import type { ScoredListing, SiteResult, Wallet } from '../core/types.ts';
@@ -39,7 +39,15 @@ export function Results({ results, query, wallet, version, membershipName, onCom
   const costliest = peers.length > 1 ? Math.max(...peers.map((r) => totalPrice(r.best!))) : undefined;
   const hasWallet = wallet.cards.length + wallet.apps.length + wallet.memberships.length > 0;
 
-  let shown = found.filter((r) => (!onlySame || r.best!.match === 'exact') && (!hideOos || r.best!.inStock !== false) && (!onlyQuick || r.site.quick));
+  const loading = results.filter((r) => r.status === 'loading').length;
+  // While sites are still answering, cards keep their place and newcomers join at the bottom: re-sorting on every
+  // answer moved the card under the user's finger. One sort when the last site answers (the Cheapest box is live).
+  const order = useRef<string[]>([]);
+  const ids = found.map((r) => r.site.id);
+  order.current = loading > 0 ? [...order.current.filter((id) => ids.includes(id)), ...ids.filter((id) => !order.current.includes(id))] : ids;
+  const steady = loading > 0 ? [...found].sort((a, b) => order.current.indexOf(a.site.id) - order.current.indexOf(b.site.id)) : found;
+
+  let shown = steady.filter((r) => (!onlySame || r.best!.match === 'exact') && (!hideOos || r.best!.inStock !== false) && (!onlyQuick || r.site.quick));
   if (sortBy === 'list') shown = [...shown].sort((a, b) => a.best!.price - b.best!.price);
   // Per 100 g / 100 ml etc.: only comparable within one unit, so the most common unit leads and the rest follow.
   const units = found.map((r) => r.best!.unitPrice?.per).filter((u): u is string => !!u);
@@ -54,7 +62,6 @@ export function Results({ results, query, wallet, version, membershipName, onCom
 
   const nomatch = results.filter((r) => r.status === 'nomatch');
   const rest = results.filter((r) => r.status !== 'ok' && r.status !== 'nomatch');
-  const loading = results.filter((r) => r.status === 'loading').length;
   const needLocation = rest.filter((r) => r.error === 'needs-location').map((r) => r.site.name);
 
   return (
