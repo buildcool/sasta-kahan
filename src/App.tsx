@@ -111,8 +111,10 @@ export default function App() {
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
   const abort = useRef<AbortController>(undefined);
   // Listeners registered once read the latest state through refs.
-  const live = useRef({ wallet, lang, settings, tab, current, location, locOpen });
-  live.current = { wallet, lang, settings, tab, current, location, locOpen };
+  const live = useRef({ wallet, lang, settings, tab, current, location, locOpen, results });
+  live.current = { wallet, lang, settings, tab, current, location, locOpen, results };
+  // Earlier comparisons, for Back (after "Find exactly this everywhere", Back returns to the list you came from).
+  const history = useRef<{ current: Current; results: SiteResult[] }[]>([]);
   const config = getConfig();
 
   useEffect(() => {
@@ -158,6 +160,12 @@ export default function App() {
     const ctrl = new AbortController();
     abort.current = ctrl;
     const tr = (k: Key, v?: Vars) => translate(live.current.lang, k, v);
+    const prev = live.current.current;
+    // A different product than the one on screen (not Refresh or a new location for the same one).
+    const same = prev && prev.query === text && (prev.ref?.text ?? '') === (ref?.text ?? prev.ref?.text ?? '');
+    if (prev && !prev.pending && !same && live.current.results.some((r) => r.status !== 'loading')) {
+      history.current = [...history.current, { current: prev, results: live.current.results }].slice(-5);
+    }
     setTab('search');
     if (navigator.onLine === false) {
       setError(tr('err.offline'));
@@ -215,8 +223,10 @@ export default function App() {
       else if (tb !== 'search') setTab('search');
       else if (cur) {
         abort.current?.abort();
-        setCurrent(undefined);
-        setResults([]);
+        const back = history.current.pop();
+        setCurrent(back?.current);
+        setResults(back?.results ?? []);
+        setInput(back && back.current.ref?.mode !== 'product' ? back.current.query : '');
         setError(undefined);
         setBusy(false);
       } else CapApp.minimizeApp();
