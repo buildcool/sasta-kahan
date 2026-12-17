@@ -1,3 +1,31 @@
+## What's new: glitch fixes
+
+**Screens and navigation**
+- The top bar no longer hides under the phone's status bar, and the status bar icons stay readable in light and dark mode.
+- The Back button closes the location sheet first, then takes you to your previous comparison instead of leaving the app.
+- Filters and sorting reset for each new search.
+- Cards no longer jump around while prices are still loading; the final sort happens when all sites have answered.
+- While the last few sites are slow, the app says which ones it is still waiting for.
+- The location sheet closes on its own once you pick a place or add a pincode.
+- The category row and tab labels fit on small phones and with large text.
+- One "set your location" box instead of the same note repeated on every quick-delivery site.
+
+**Prices**
+- "Prices at a glance" now always agrees with the Cheapest card (it uses the price with delivery).
+- Junk listings such as ₹1 placeholders and filter links are dropped, and product names with stray `&amp;` codes or extra spaces are cleaned up.
+- Unrealistic discounts (over 90% off) are no longer shown.
+- When you share a product link from a shopping app, that shop's own price is kept in the comparison.
+- Shared summaries mark out-of-stock items.
+
+**Watchlist and background checks**
+- When you're offline or every site fails, a check no longer counts as "no price"; "Check now" tells you it couldn't check.
+- Watchlist re-checks wait until you've finished searching, so your own searches stay fast.
+- A single busy page no longer pauses a shop for 5 minutes.
+- Pictures that fail to load no longer leave an empty gap.
+
+**Also**
+- Android no longer shows a "SastaKahan pasted from your clipboard" message every time you open the app; it only reads new copied links.
+
 ## What's new in 1.3: a new look and more accurate matches
 
 **A cleaner, faster-feeling app**
