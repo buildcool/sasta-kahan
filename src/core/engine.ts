@@ -87,10 +87,11 @@ function oneAtATime<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-// A site that blocked us gets a rest (5 min, then 20, then 60) instead of more requests,
+// A site that keeps blocking us gets a rest (5 min, then 20, then 60) instead of more requests,
 // which would only get the phone's IP blocked for longer.
 const BACKOFF_KEY = 'sk.backoff';
-const BACKOFF_MIN = [5, 20, 60];
+// One busy page is forgiven (sites hiccup); the second in a row pauses the site, then longer each time.
+const BACKOFF_MIN = [0, 5, 20, 60];
 type Backoff = Record<string, { until: number; strikes: number }>;
 
 function loadBackoff(): Backoff {
