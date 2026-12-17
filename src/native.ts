@@ -1,6 +1,6 @@
 import { App } from '@capacitor/app';
 import { Clipboard } from '@capacitor/clipboard';
-import { Capacitor, CapacitorCookies, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import { Capacitor, CapacitorCookies, SystemBarType, SystemBars, SystemBarsStyle, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
@@ -170,4 +170,25 @@ export async function ensureNotificationPermission(): Promise<void> {
   if (!native) return;
   const perm = await LocalNotifications.checkPermissions();
   if (perm.display !== 'granted') await LocalNotifications.requestPermissions();
+}
+
+/**
+ * Status and navigation bar icons to suit what's under them. Drawn edge to edge (the page reports a top inset),
+ * the status bar sits on the green header (light icons) and the navigation bar on the tab bar (icons by theme).
+ * Otherwise Android pads the page and the phone's own theme picks.
+ */
+export async function setSystemBars(dark: boolean): Promise<void> {
+  if (!native) return;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;height:var(--sat)';
+  document.body.appendChild(probe);
+  const edgeToEdge = probe.getBoundingClientRect().height > 0;
+  probe.remove();
+  try {
+    if (!edgeToEdge) return await SystemBars.setStyle({ style: SystemBarsStyle.Default });
+    await SystemBars.setStyle({ style: SystemBarsStyle.Dark, bar: SystemBarType.StatusBar });
+    await SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light, bar: SystemBarType.NavigationBar });
+  } catch {
+    // older shell: leave the bars as they are
+  }
 }

@@ -57,6 +57,7 @@ function WatchCard({ it, onCheck, onRemove, onOpen, onTarget }: Omit<Props, 'ite
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const [val, setVal] = useState(it.target ? String(it.target) : '');
   const points = chartPoints(it.history);
   const change = priceChange(it.history);
@@ -73,7 +74,7 @@ function WatchCard({ it, onCheck, onRemove, onOpen, onTarget }: Omit<Props, 'ite
   return (
     <div className="card watch">
       <button className="watch-head" onClick={() => onOpen(it)}>
-        {it.image ? <img className="watch-img" src={it.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} /> : null}
+        {it.image && !imgFailed && <img className="watch-img" src={it.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImgFailed(true)} />}
         <span className="watch-title">{it.title}</span>
       </button>
       <div className="watch-row">

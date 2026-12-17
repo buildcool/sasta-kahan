@@ -21,6 +21,7 @@ import {
   readClipboard,
   readPage,
   scanBarcode,
+  setSystemBars,
   shareText,
 } from './native.ts';
 import {
@@ -110,12 +111,23 @@ export default function App() {
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
   const abort = useRef<AbortController>(undefined);
   // Listeners registered once read the latest state through refs.
-  const live = useRef({ wallet, lang, settings, tab, current, location });
-  live.current = { wallet, lang, settings, tab, current, location };
+  const live = useRef({ wallet, lang, settings, tab, current, location, locOpen });
+  live.current = { wallet, lang, settings, tab, current, location, locOpen };
   const config = getConfig();
 
   useEffect(() => {
-    document.documentElement.dataset.theme = settings.theme ?? 'system';
+    const theme = settings.theme ?? 'system';
+    document.documentElement.dataset.theme = theme;
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const apply = () => setSystemBars(theme === 'dark' || (theme === 'system' && !!media?.matches));
+    apply();
+    // Insets arrive a moment after start; the phone's theme can change while the app is open.
+    const timer = setTimeout(apply, 800);
+    media?.addEventListener?.('change', apply);
+    return () => {
+      clearTimeout(timer);
+      media?.removeEventListener?.('change', apply);
+    };
   }, [settings.theme]);
 
   // A new tab starts at its top, not where the last one was scrolled to.
@@ -197,8 +209,9 @@ export default function App() {
     };
     // Android Back: close the tab / the comparison first, and only then leave the app.
     const onBack = () => {
-      const { tab: tb, current: cur } = live.current;
-      if (tb !== 'search') setTab('search');
+      const { tab: tb, current: cur, locOpen: sheet } = live.current;
+      if (sheet) setLocOpen(false);
+      else if (tb !== 'search') setTab('search');
       else if (cur) {
         abort.current?.abort();
         setCurrent(undefined);
@@ -514,6 +527,7 @@ export default function App() {
 
               {error && <div className="error">{error}</div>}
               <Results
+                key={current ? `${current.query}|${current.ref?.text ?? ''}` : ''}
                 results={results}
                 query={current?.label ?? ''}
                 wallet={wallet}

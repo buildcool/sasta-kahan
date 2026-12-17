@@ -6,7 +6,12 @@ import { rupees } from '../core/money.ts';
 
 export { rupees };
 
-export const discountPct = (price: number, mrp?: number) => (mrp && mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0);
+/** % off the MRP. Above 90% the MRP is almost always wrong (a shop's placeholder or another item's), so none is shown. */
+export function discountPct(price: number, mrp?: number): number {
+  if (!mrp || mrp <= price) return 0;
+  const pct = Math.round(((mrp - price) / mrp) * 100);
+  return pct > 90 ? 0 : pct;
+}
 
 export const appName = (id: string) => PAY_APPS.find((a) => a.id === id)?.name ?? id.charAt(0).toUpperCase() + id.slice(1);
 

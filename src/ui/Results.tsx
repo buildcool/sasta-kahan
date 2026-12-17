@@ -403,13 +403,13 @@ function Thumb({ src, letter }: { src?: string; letter: string }) {
 /** Every buyable price as a bar, cheapest first: the whole comparison at a glance. */
 function Glance({ found, winner }: { found: SiteResult[]; winner?: SiteResult }) {
   const t = useT();
-  if (!winner) return null;
-  // Same product only when the cheapest is the same product; otherwise everything that isn't a different item.
-  const exactOnly = winner.best!.match === 'exact';
+  // Only the same product: bars for other sizes or look-alikes would compare different things.
+  if (!winner || winner.best!.match !== 'exact') return null;
+  // What you pay in the end, fees included — the same order the Cheapest card uses.
   const rows = found
-    .filter((r) => r.best!.inStock !== false && !r.outlier && (!exactOnly || r.best!.match === 'exact'))
-    .map((r) => ({ r, price: finalPrice(r) }))
-    .sort((a, b) => a.price - b.price)
+    .filter((r) => r.best!.inStock !== false && !r.outlier && r.best!.match === 'exact')
+    .map((r) => ({ r, price: totalPrice(r.best!) }))
+    .sort((a, b) => a.price - b.price || (a.r === winner ? -1 : b.r === winner ? 1 : 0))
     .slice(0, 8);
   if (rows.length < 2) return null;
   const max = rows.at(-1)!.price;

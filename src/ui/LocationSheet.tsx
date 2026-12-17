@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { isPincode, placeLabel, type UserLocation } from '../core/location.ts';
 import { findPlaces, placeFromGps } from '../geo.ts';
 import { useT } from '../i18n.ts';
@@ -17,6 +17,12 @@ export function LocationSheet({ value, onSave, onClose }: Props) {
   const [busy, setBusy] = useState<'gps' | 'find'>();
   const [places, setPlaces] = useState<UserLocation[]>();
   const [msg, setMsg] = useState<string>();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const useGps = async () => {
     setBusy('gps');

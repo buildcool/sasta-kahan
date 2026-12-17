@@ -122,3 +122,12 @@ describe('watchlist price change', () => {
   it('needs two prices', () => expect(priceChange([pt(500, 2)])).toBeUndefined());
   it('ignores the older after-card prices once there are site prices', () => expect(priceChange([pt(300), pt(500, 2), pt(520, 2)])?.diff).toBe(20));
 });
+
+describe('discount badge', () => {
+  it('shows real discounts and hides impossible ones', async () => {
+    const { discountPct } = await import('../src/ui/format.ts');
+    expect(discountPct(217, 395)).toBe(45);
+    expect(discountPct(108, 18100)).toBe(0);
+    expect(discountPct(300, 250)).toBe(0);
+  });
+});

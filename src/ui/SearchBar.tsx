@@ -114,9 +114,8 @@ export function SearchBar({ value, onChange, onSubmit, onScan, suggestions, rece
           </ul>
         )}
       </div>
-      <button type="submit" disabled={!value.trim()}>
-        {t('search.go')}
-      </button>
+      {/* Hidden while empty: a greyed-out button only takes room from the box (Enter searches too). */}
+      {value.trim() && <button type="submit">{t('search.go')}</button>}
     </form>
   );
 }
