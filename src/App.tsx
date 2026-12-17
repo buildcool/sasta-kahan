@@ -333,6 +333,7 @@ export default function App() {
   const checkedAt = checked.length ? Math.min(...checked) : undefined;
   const membershipName = (id: string) => config.memberships.find((m) => m.id === id)?.name ?? id;
   const doneSites = results.filter((r) => r.status !== 'loading').length;
+  const waiting = results.filter((r) => r.status === 'loading').map((r) => r.site.name);
   const drops = watch
     .map((it) => ({ it, ch: priceChange(it.history) }))
     .filter((x) => x.ch && x.ch.diff < 0)
@@ -506,6 +507,9 @@ export default function App() {
                       <span className="progress-text">{t('current.progress', { done: doneSites, total: results.length })}</span>
                     </div>
                   )}
+                  {busy && waiting.length > 0 && waiting.length <= 3 && doneSites > 0 && (
+                    <div className="muted small">{t('current.waiting', { sites: waiting.join(', ') })}</div>
+                  )}
                   {results.some((r) => r.best) && (
                     <div className="current-actions">
                       <button className={`pill ${isWatched ? 'done' : 'primary'}`} onClick={watchCurrent} disabled={isWatched}>
@@ -592,7 +596,7 @@ export default function App() {
                 <Icon size={22} />
                 {n > 0 && <span className="tab-badge">{n > 99 ? '99+' : n}</span>}
               </span>
-              {label}
+              <span className="tab-label">{label}</span>
             </button>
           ))}
         </nav>

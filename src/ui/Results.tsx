@@ -146,8 +146,8 @@ export function Results({ results, query, wallet, version, membershipName, onCom
       )}
 
       {loading === 0 && found.length === 0 && results.length > 0 && (
-        <div className="empty">
-          <div className="empty-title">{t('res.noneTitle')}</div>
+        <div className="no-results">
+          <div className="no-results-title">{t('res.noneTitle')}</div>
           <div className="muted small">{t('res.noneHint')}</div>
         </div>
       )}

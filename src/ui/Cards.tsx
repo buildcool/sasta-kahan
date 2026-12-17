@@ -39,7 +39,7 @@ export function Cards({ wallet, memberships, offersUpdated, onChange }: Props) {
     <div className="page">
       <h2>{t('cards.title')}</h2>
       <p className="muted">{t('cards.intro')}</p>
-      <div className={`wallet-summary ${added.length ? '' : 'empty'}`}>
+      <div className={`wallet-summary ${added.length ? '' : 'none'}`}>
         <b>{added.length ? t('cards.added', { n: added.length }) : t('cards.none')}</b>
         {added.length > 0 && <span className="muted small block">{added.join(' · ')}</span>}
       </div>

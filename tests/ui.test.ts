@@ -56,7 +56,7 @@ describe.each(['en', 'hinglish', 'hi'] as Lang[])('screens render (%s)', (lang) 
     expect(render(lang, h(Results, { ...props, results: loading }))).toContain('skel');
     const none = results.map((r): SiteResult => ({ ...r, status: 'nomatch', best: undefined }));
     const html = render(lang, h(Results, { ...props, results: none }));
-    expect(html).toContain('class="empty"');
+    expect(html).toContain('class="no-results"');
     expect(html).not.toContain('glance');
     expect(html).not.toMatch(/\bres\.[a-z]+/);
   });

@@ -37,6 +37,7 @@ const S = {
   'cat.home': ['Home', 'Ghar', 'घर'],
   'cat.fashion': ['Fashion', 'Fashion', 'फ़ैशन'],
   'current.progress': ['Checked {done} of {total} sites', '{total} me se {done} sites check hui', '{total} में से {done} साइट्स जाँची गईं'],
+  'current.waiting': ['Still waiting for {sites}…', '{sites} ka intezaar…', '{sites} का इंतज़ार…'],
   'a11y.top': ['Back to top', 'Upar jao', 'ऊपर जाएँ'],
   'loc.set': ['Set delivery location to compare Blinkit, Zepto, Instamart…', 'Delivery location set karo — Blinkit, Zepto, Instamart bhi compare honge', 'डिलीवरी लोकेशन चुनें — Blinkit, Zepto, Instamart भी तुलना में'],
   'loc.deliverTo': ['Delivering to {place} · change', 'Delivery: {place} · badlo', 'डिलीवरी: {place} · बदलें'],

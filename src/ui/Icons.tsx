@@ -117,3 +117,9 @@ export const IconClipboard = (p: P) => (
     <path d="M9 4.5V3.5h6v1M9 10h6M9 14h4" />
   </Svg>
 );
+
+export const IconArrowRight = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Svg>
+);

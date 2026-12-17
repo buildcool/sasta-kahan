@@ -350,7 +350,9 @@ main { max-width: 640px; margin: 0 auto; padding: 0 16px; }
   padding: 8px 2px 10px;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   font-size: 12px; color: var(--muted);
+  white-space: nowrap;
 }
+.tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .tabs .tab-icon { position: relative; display: grid; place-items: center; width: 56px; height: 30px; border-radius: 999px; transition: background 0.2s; }
 .tabs button.on { color: var(--brand); font-weight: 700; }
 .tabs button.on .tab-icon { background: var(--brand-soft); }
@@ -411,11 +413,13 @@ main { max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .chips.scroll { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
 .chips.scroll::-webkit-scrollbar { display: none; }
 .chips.scroll .chip { flex: none; }
-.cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.cats { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+.cats::-webkit-scrollbar { display: none; }
 .cat {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
-  padding: 8px 2px; font-size: 11px; font-weight: 600; color: var(--muted);
+  padding: 8px 4px; font-size: 11px; font-weight: 600; color: var(--muted);
+  flex: 1 0 58px; white-space: nowrap;
 }
 .cat-icon { font-size: 20px; line-height: 1.1; }
 .cat.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
@@ -482,8 +486,8 @@ main { max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .skel-line.w60 { width: 60%; }
 .skel-line.tall { height: 20px; margin-top: 10px; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-.empty { text-align: center; padding: 24px 12px; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); margin: 8px 0; }
-.empty-title { font-weight: 700; margin-bottom: 4px; }
+.no-results { text-align: center; padding: 24px 12px; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); margin: 8px 0; }
+.no-results-title { font-weight: 700; margin-bottom: 4px; }
 
 /* Back to top */
 .to-top {
@@ -500,7 +504,7 @@ main { max-width: 640px; margin: 0 auto; padding: 0 16px; }
 
 /* My Cards */
 .wallet-summary { padding: 10px 12px; border-radius: 12px; background: var(--brand-soft); margin: 10px 0 4px; }
-.wallet-summary.empty { background: var(--warn-soft); color: var(--warn); }
+.wallet-summary.none { background: var(--warn-soft); color: var(--warn); }
 .bank-search {
   width: 100%; margin: 6px 0; font: inherit; padding: 9px 12px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--surface); color: var(--text);
@@ -528,3 +532,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* A solid strip behind the status bar, so scrolled content and the sticky search box never sit under its icons. */
 .app::before { content: ''; position: fixed; inset: 0 0 auto; height: var(--sat); background: var(--header); z-index: 30; pointer-events: none; }
+
+/* Compare button: an arrow on narrow screens or with large text, so the search box keeps its room */
+.searchbar > button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+@media (max-width: 380px) {
+  .searchbar > button { padding: 0 14px; }
+  .searchbar > button .go-label { display: none; }
+}

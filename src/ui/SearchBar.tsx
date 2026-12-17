@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { fetchText } from '../core/fetcher.ts';
 import { useT } from '../i18n.ts';
 import type { Recent } from '../storage.ts';
-import { IconClock, IconScan, IconSearch, IconX } from './Icons.tsx';
+import { IconArrowRight, IconClock, IconScan, IconSearch, IconX } from './Icons.tsx';
 
 interface Props {
   value: string;
@@ -115,7 +115,12 @@ export function SearchBar({ value, onChange, onSubmit, onScan, suggestions, rece
         )}
       </div>
       {/* Hidden while empty: a greyed-out button only takes room from the box (Enter searches too). */}
-      {value.trim() && <button type="submit">{t('search.go')}</button>}
+      {value.trim() && (
+        <button type="submit" aria-label={t('search.go')}>
+          <span className="go-label">{t('search.go')}</span>
+          <IconArrowRight size={20} />
+        </button>
+      )}
     </form>
   );
 }
