@@ -179,16 +179,19 @@ export function Results({ results, query, wallet, version, membershipName, onCom
               </button>
             </div>
           )}
-          {rest.map((r) => (
-            <a key={r.site.id} className={`manual-row status-${r.status}`} href={r.manualUrl} target="_blank" rel="noreferrer">
-              <span className="site-dot" data-site={r.site.id}>
-                {r.site.name[0]}
-              </span>
-              <span className="manual-name">{r.site.name}</span>
-              <span className="manual-status">{statusText(r, t)}</span>
-              <span className="manual-go">{t('res.open')}</span>
-            </a>
-          ))}
+          {rest
+            // The box above already names the sites waiting for a location; one row each only repeated it.
+            .filter((r) => !(r.error === 'needs-location' && onSetLocation))
+            .map((r) => (
+              <a key={r.site.id} className={`manual-row status-${r.status}`} href={r.manualUrl} target="_blank" rel="noreferrer">
+                <span className="site-dot" data-site={r.site.id}>
+                  {r.site.name[0]}
+                </span>
+                <span className="manual-name">{r.site.name}</span>
+                <span className="manual-status">{statusText(r, t)}</span>
+                <span className="manual-go">{t('res.open')}</span>
+              </a>
+            ))}
         </div>
       )}
 
