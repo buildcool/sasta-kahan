@@ -51,11 +51,13 @@ export async function checkItem(item: WatchItem, wallet: Wallet, lang: Lang, ctx
 let running: Promise<WatchItem[]> | undefined;
 
 /** Called when the app opens / resumes: refresh stale items one by one, one run at a time. */
-export function checkStale(wallet: Wallet, lang: Lang, ctx: CheckContext = {}): Promise<WatchItem[]> {
+export function checkStale(wallet: Wallet, lang: Lang, ctx: CheckContext = {}, idle: () => Promise<void> = async () => {}): Promise<WatchItem[]> {
   running ??= (async () => {
     try {
       let items = await loadWatch();
       for (const it of items.filter((x) => isStale(x, RECHECK_MS)).slice(0, 5)) {
+        // Never alongside the user's own search: both would compete for the same sites (and get paused).
+        await idle();
         try {
           items = await checkItem(it, wallet, lang, ctx);
         } catch {

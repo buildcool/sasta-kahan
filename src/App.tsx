@@ -111,8 +111,8 @@ export default function App() {
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
   const abort = useRef<AbortController>(undefined);
   // Listeners registered once read the latest state through refs.
-  const live = useRef({ wallet, lang, settings, tab, current, location, locOpen, results });
-  live.current = { wallet, lang, settings, tab, current, location, locOpen, results };
+  const live = useRef({ wallet, lang, settings, tab, current, location, locOpen, results, busy });
+  live.current = { wallet, lang, settings, tab, current, location, locOpen, results, busy };
   // Earlier comparisons, for Back (after "Find exactly this everywhere", Back returns to the list you came from).
   const history = useRef<{ current: Current; results: SiteResult[] }[]>([]);
   const config = getConfig();
@@ -210,7 +210,12 @@ export default function App() {
   const runRecent = (r: Recent) => search(r.query, r.refTitle ? makeReference(r.refTitle, 'product') : undefined, r.label);
 
   useEffect(() => {
-    const recheck = (w: Wallet, l: Lang, loc?: UserLocation) => checkStale(expandWallet(w), l, watchContext(loc)).then(setWatch).catch(() => undefined);
+    // Watchlist re-checks wait a few seconds after opening, and for any search the user starts to finish.
+    const idle = async () => {
+      await new Promise((r) => setTimeout(r, 8000));
+      while (live.current.busy) await new Promise((r) => setTimeout(r, 1500));
+    };
+    const recheck = (w: Wallet, l: Lang, loc?: UserLocation) => checkStale(expandWallet(w), l, watchContext(loc), idle).then(setWatch).catch(() => undefined);
     const lookAtClipboard = async (s: Settings) => {
       if (!s.clipboard) return;
       const link = (await readClipboard())?.match(SHOP_LINK)?.[0];
