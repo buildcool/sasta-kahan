@@ -413,13 +413,13 @@ main { max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .chips.scroll { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
 .chips.scroll::-webkit-scrollbar { display: none; }
 .chips.scroll .chip { flex: none; }
-.cats { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+.cats { display: flex; gap: 5px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
 .cats::-webkit-scrollbar { display: none; }
 .cat {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
-  padding: 8px 4px; font-size: 11px; font-weight: 600; color: var(--muted);
-  flex: 1 0 58px; white-space: nowrap;
+  padding: 8px 2px; font-size: 11px; font-weight: 600; color: var(--muted);
+  flex: 1 0 50px; white-space: nowrap;
 }
 .cat-icon { font-size: 20px; line-height: 1.1; }
 .cat.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }

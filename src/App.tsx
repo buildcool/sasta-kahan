@@ -242,9 +242,10 @@ export default function App() {
       search(text);
     }).then((c) => (cleanup = c));
     const resume = CapApp.addListener('resume', () => {
-      const { wallet: w, lang: l, settings: s, location: loc } = live.current;
+      const { wallet: w, lang: l, location: loc } = live.current;
       recheck(w, l, loc);
-      lookAtClipboard(s);
+      // Android lets an app read the clipboard only once its window has focus, a moment after 'resume'.
+      setTimeout(() => lookAtClipboard(live.current.settings), 500);
     }).catch(() => undefined);
     const back = CapApp.addListener('backButton', onBack).catch(() => undefined);
     return () => {

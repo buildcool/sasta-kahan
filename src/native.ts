@@ -40,6 +40,7 @@ interface ToolsPlugin {
   readPage(o: PageRequest): Promise<PageResult>;
   geocode(o: { query: string; max?: number }): Promise<{ results: NativePlace[] }>;
   reverseGeocode(o: { lat: number; lng: number }): Promise<{ results: NativePlace[] }>;
+  clipInfo(): Promise<{ hasText: boolean; timestamp?: number }>;
 }
 const Tools = registerPlugin<ToolsPlugin>('Tools');
 
@@ -89,10 +90,22 @@ export async function scanBarcode(): Promise<string | undefined> {
 }
 
 /** Text on the clipboard, if reading it is possible (only while the app is in front). */
+const CLIP_KEY = 'sk.clipStamp';
+
+/**
+ * The clipboard's text, only when something new was copied since the last look. Each read shows Android 12+'s
+ * "pasted from your clipboard" message, so an unchanged clipboard isn't read again (older app shells: always read).
+ */
 export async function readClipboard(): Promise<string | undefined> {
   if (!native) return undefined;
   try {
+    const info = await Tools.clipInfo().catch(() => undefined);
+    if (info && !info.hasText) return undefined;
+    const stamp = info?.timestamp ? String(info.timestamp) : undefined;
+    if (stamp && stamp === localStorage.getItem(CLIP_KEY)) return undefined;
     const { value } = await Clipboard.read();
+    // Remember only a read that worked: before the app has focus Android returns nothing, and that clip is still new.
+    if (value && stamp) localStorage.setItem(CLIP_KEY, stamp);
     return value || undefined;
   } catch {
     return undefined;
