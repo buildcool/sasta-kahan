@@ -181,6 +181,7 @@ export default function App() {
         query: resolved.query,
         ref: resolved.ref,
         wallet: expandWallet(live.current.wallet),
+        source: 'source' in resolved ? resolved.source : undefined,
         onUpdate: (r) => !ctrl.signal.aborted && setResults(r),
         signal: ctrl.signal,
         fresh,

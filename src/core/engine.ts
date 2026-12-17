@@ -2,7 +2,7 @@ import { getConfig } from './config.ts';
 import { fetchText } from './fetcher.ts';
 import { decodeEntities, metaContent } from './html.ts';
 import { locationKey, locationVars, type UserLocation } from './location.ts';
-import { condenseTitle, fallbackQuery, makeReference, type Reference } from './matcher.ts';
+import { condenseTitle, fallbackQuery, makeReference, scoreListings, type Reference } from './matcher.ts';
 import { dedupeOffers } from './offers.ts';
 import { buildRequest, manualUrl, type Vars } from './parse.ts';
 import {
@@ -12,6 +12,7 @@ import {
   flagOutliers,
   pageRequest,
   priceFor,
+  productFacts,
   readPageResult,
   readProductPage,
   readSearch,
@@ -27,7 +28,7 @@ import {
   type SiteCheck,
 } from './search.ts';
 import { cleanSharedText, cleanStoreTitle, isProductTitle } from './share.ts';
-import type { Offer, SiteConfig, SiteResult, Wallet } from './types.ts';
+import type { Offer, ScoredListing, SiteConfig, SiteResult, Wallet } from './types.ts';
 
 export { sortResults } from './search.ts';
 
@@ -47,6 +48,26 @@ export interface SearchInput {
   net?: Omit<Net, 'fetch'>;
   /** The user turned the hidden browser off (More → Check Zepto & Instamart). */
   browserOff?: boolean;
+  /** The product page the user shared: its own shop shows it even when that shop's search can't. */
+  source?: SharedProduct;
+}
+
+/** The product a shared link points to, as its own page shows it. */
+export interface SharedProduct {
+  url: string;
+  title: string;
+  price?: number;
+  inStock?: boolean;
+  image?: string;
+}
+
+/** "www.amazon.in", "m.amazon.in", "amzn.in"… → the shop's domain, to tell which site a link is from. */
+const shopDomain = (url: string) => (url.match(/^https?:\/\/([^/?#]+)/i)?.[1] ?? '').toLowerCase().split('.').slice(-2).join('.');
+
+/** The shared product as that site's listing: the page is the product itself, so it is the same product. */
+function sharedListing(site: SiteConfig, source: SharedProduct, ref: Reference): ScoredListing {
+  const [scored] = scoreListings(ref, [{ site: site.id, title: source.title, price: source.price!, url: source.url, inStock: source.inStock, image: source.image }]);
+  return { ...scored, match: 'exact' };
 }
 
 const CACHE_MS = 10 * 60 * 1000;
@@ -224,6 +245,16 @@ export async function runSearch(input: SearchInput): Promise<SiteResult[]> {
     }),
     ...manualOnly.map((site): SiteResult => ({ site, status: 'manual', listings: [], manualUrl: manualUrl(site, query) })),
   ];
+  // A shared link's own shop: show the product's price from its page right away (the search may be blocked).
+  const source = input.source?.price ? input.source : undefined;
+  const sourceSite = source && toFetch.find((s) => shopDomain(s.search) === shopDomain(source.url));
+  const own = sourceSite && source ? sharedListing(sourceSite, source, ref) : undefined;
+  const ownStatic = sourceSite ? config.offers.filter((o) => o.site === sourceSite.id) : [];
+  const live = results.filter((r) => r.status === 'loading').map((r) => r.site);
+  if (sourceSite && own) {
+    const i = results.findIndex((r) => r.site.id === sourceSite.id);
+    results[i] = { ...results[i], status: 'ok', listings: [own], best: priceFor(own, ownStatic, wallet, sourceSite), checkedAt: Date.now() };
+  }
   const emit = () => !signal?.aborted && onUpdate(sortResults(flagOutliers([...results])));
   emit();
 
@@ -234,7 +265,6 @@ export async function runSearch(input: SearchInput): Promise<SiteResult[]> {
   };
 
   let pages = 0;
-  const live = results.filter((r) => r.status === 'loading').map((r) => r.site);
   await Promise.all(
     live.map(async (site) => {
       try {
@@ -243,6 +273,11 @@ export async function runSearch(input: SearchInput): Promise<SiteResult[]> {
         if (check.status === 'blocked') noteBlocked(site.id);
         else noteOk(site.id);
         const staticOffers = config.offers.filter((o) => o.site === site.id);
+        if (site === sourceSite && own && check.best?.match !== 'exact') {
+          // The search didn't find the shared product: keep it, with whatever else the search found.
+          update(site, { status: 'ok', listings: [own, ...check.listings.filter((l) => l.url !== own.url)], checkedAt: at });
+          return;
+        }
         const best = check.best && priceFor(check.best, staticOffers, wallet, site);
         update(site, { status: check.status, listings: check.listings, best, error: check.error ?? check.reason, checkedAt: at });
 
@@ -255,7 +290,8 @@ export async function runSearch(input: SearchInput): Promise<SiteResult[]> {
         const offers = dedupeOffers([...page.offers, ...staticOffers]);
         update(site, { best: priceFor(refineWithPage(check.best, ref, page.facts), offers, wallet, site), offers });
       } catch (e) {
-        if (!signal?.aborted) update(site, { status: 'error', error: e instanceof Error ? e.message : String(e) });
+        if (signal?.aborted || (site === sourceSite && own)) return; // the shared product's own price stays
+        update(site, { status: 'error', error: e instanceof Error ? e.message : String(e) });
       }
     }),
   );
@@ -282,8 +318,8 @@ export function extractUrl(text: string): string | undefined {
   return text.match(URL_RE)?.[0];
 }
 
-/** Product title from a shared link: page's og:title / JSON-LD / <title>, cleaned of store suffixes. */
-export async function titleFromUrl(url: string): Promise<string | undefined> {
+/** What a shared link's page says: the product's title (og:title / JSON-LD / <title>, store suffixes removed), price and stock. */
+export async function readSharedPage(url: string): Promise<SharedProduct | undefined> {
   const res = await fetchText({ url, method: 'GET', headers: {} });
   if (res.status !== 200) return undefined;
   const html = res.body;
@@ -294,18 +330,29 @@ export async function titleFromUrl(url: string): Promise<string | undefined> {
     pick(/<span[^>]+id=["']productTitle["'][^>]*>\s*([^<]+)/i) ??
     pick(/<title[^>]*>([^<]+)/i);
   const title = raw && cleanStoreTitle(decodeEntities(raw));
-  return isProductTitle(title) ? title : undefined;
+  if (!isProductTitle(title)) return undefined;
+  // The page's own address (a short amzn.in link redirects to it), and what it says about price and stock.
+  const canonical = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*>/i)?.[0].match(/\bhref=["']([^"']+)/i)?.[1];
+  const own = [metaContent(html, 'og:url'), canonical].find((u) => u && /^https:\/\//.test(u) && shopDomain(u) !== 'amzn.in');
+  const facts = productFacts(html);
+  const image = metaContent(html, 'og:image');
+  return { url: decodeEntities(own ?? url), title: title!, price: facts.price, inStock: facts.inStock, image: image?.startsWith('https://') ? image : undefined };
 }
 
+/** Product title from a shared link: page's og:title / JSON-LD / <title>, cleaned of store suffixes. */
+export async function titleFromUrl(url: string): Promise<string | undefined> {
+  return (await readSharedPage(url))?.title;
+}
 
 /** Turn whatever the user gave us (words, link, shared text) into a search. */
-export async function resolveInput(text: string): Promise<{ query: string; ref: Reference; from: 'text' | 'link' }> {
+export async function resolveInput(text: string): Promise<{ query: string; ref: Reference; from: 'text' | 'link'; source?: SharedProduct }> {
   const url = extractUrl(text);
   if (!url) return { query: text.trim(), ref: makeReference(text.trim(), 'query'), from: 'text' };
   // The product page's own title is the most reliable (it has the brand; share messages often don't).
   // The share message is the fallback when the page can't be read.
   const shared = cleanSharedText(text);
-  const title = (await titleFromUrl(url).catch(() => undefined)) ?? (shared.length > 10 ? shared : undefined);
+  const page = await readSharedPage(url).catch(() => undefined);
+  const title = page?.title ?? (shared.length > 10 ? shared : undefined);
   if (!title) throw new Error('no-title');
-  return { query: condenseTitle(title), ref: makeReference(title, 'product'), from: 'link' };
+  return { query: condenseTitle(title), ref: makeReference(title, 'product'), from: 'link', source: page };
 }
