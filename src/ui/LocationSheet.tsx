@@ -28,8 +28,10 @@ export function LocationSheet({ value, onSave, onClose }: Props) {
     setBusy('gps');
     setMsg(undefined);
     try {
-      onSave(await placeFromGps());
+      const loc = await placeFromGps();
+      onSave(loc);
       setPlaces(undefined);
+      if (loc.pincode) onClose(); // done; without a pincode the sheet stays to ask for it
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
       setMsg(m === 'denied' ? t('loc.denied') : t('loc.gpsFailed', { msg: m }));
@@ -42,6 +44,7 @@ export function LocationSheet({ value, onSave, onClose }: Props) {
     onSave(p);
     setPlaces(undefined);
     setText('');
+    if (p.pincode) onClose();
   };
 
   const find = async (e: FormEvent) => {
@@ -61,6 +64,7 @@ export function LocationSheet({ value, onSave, onClose }: Props) {
     if (!value || !isPincode(pin)) return;
     onSave({ ...value, pincode: pin.trim(), label: placeLabel({ ...value, pincode: pin.trim() }) });
     setPin('');
+    onClose();
   };
 
   return (
