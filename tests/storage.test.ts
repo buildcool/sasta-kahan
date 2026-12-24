@@ -68,6 +68,17 @@ describe('saved data is never lost', () => {
     expect(disk.get('watch.broken')).toBe('[{"id":"a"');
   });
 
+  it('one odd entry is left out; the rest is kept', async () => {
+    disk.set('watch', JSON.stringify([null, 5, { id: 'x' }, { ...item('a'), history: undefined }, { ...item('b'), history: [{ t: 1, price: 'x' }, { t: 1, price: 9, site: 'Amazon' }] }]));
+    disk.set('recent', JSON.stringify([null, 7, 'old words', { query: 'ok' }]));
+    disk.set('wallet', JSON.stringify({ cards: 'no', apps: ['cred', 4], newUser: 1 }));
+    disk.set('settings', JSON.stringify({ lang: 'xx', logins: 'amazon', theme: 'dark' }));
+    expect((await storage.loadWatch()).map((x) => [x.id, x.history.length])).toEqual([['a', 0], ['b', 1]]);
+    expect(await storage.loadRecent()).toEqual([{ query: 'old words', label: 'old words' }, { query: 'ok', label: 'ok' }]);
+    expect(await storage.loadWallet()).toEqual({ cards: [], apps: ['cred'], memberships: [], newUser: false });
+    expect(await storage.loadSettings()).toMatchObject({ lang: undefined, logins: [], theme: 'dark', background: true });
+  });
+
   it('a full phone is reported, and the old data stays', async () => {
     disk.set('wallet', JSON.stringify({ cards: [{ bank: 'hdfc', type: 'credit' }] }));
     const told = vi.fn();

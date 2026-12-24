@@ -68,12 +68,14 @@ async function set(key: string, value: unknown): Promise<void> {
 
 const queues = new Map<string, Promise<unknown>>();
 /** Read, change and save, one change at a time: two at once would each save over the other's. */
-function edit<T>(key: string, fallback: T, change: (now: T) => T): Promise<T> {
+function edit<T>(key: string, as: (saved: unknown) => T, change: (now: T) => T): Promise<T> {
   const run = async () => {
-    const now = await get(key, fallback).catch((e: unknown) => {
-      saveFailed();
-      throw e;
-    });
+    const now = as(
+      await get<unknown>(key, undefined).catch((e: unknown) => {
+        saveFailed();
+        throw e;
+      }),
+    );
     const next = change(now);
     if (next !== now) await set(key, next);
     return next;
@@ -83,11 +85,46 @@ function edit<T>(key: string, fallback: T, change: (now: T) => T): Promise<T> {
   return done;
 }
 
+// Saved data can come from an older version, a hand-edited backup or a save cut off halfway. One odd entry must not
+// stop the app from opening, so everything is checked on the way in: what makes sense is kept, the rest is left out.
+type Loose = Record<string, unknown>;
+const isObject = (x: unknown): x is Loose => typeof x === 'object' && x !== null && !Array.isArray(x);
+const objects = (x: unknown): Loose[] => (Array.isArray(x) ? x.filter(isObject) : []);
+const texts = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : []);
+const isText = (x: unknown): x is string => typeof x === 'string' && x.trim() !== '';
+const isNumber = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+
+const asCards = (x: unknown): UserCard[] => objects(x).filter((c) => isText(c.bank) && (c.type === 'credit' || c.type === 'debit')) as unknown as UserCard[];
+const asWallet = (w: Loose): Wallet => ({ ...EMPTY_WALLET, ...w, cards: asCards(w.cards), apps: texts(w.apps), memberships: texts(w.memberships), newUser: w.newUser === true });
+
+export function asWatch(x: unknown): WatchItem[] {
+  return objects(x)
+    .filter((i) => isText(i.id) && (isText(i.query) || isText(i.refTitle)))
+    .map((i) => {
+      const query = isText(i.query) ? i.query : (i.refTitle as string);
+      return {
+        ...i,
+        query,
+        title: isText(i.title) ? i.title : query,
+        history: objects(i.history).filter((p) => isNumber(p.t) && isNumber(p.price)) as unknown as PricePoint[],
+        lastChecked: isNumber(i.lastChecked) ? i.lastChecked : 0,
+        target: isNumber(i.target) ? i.target : undefined,
+      } as WatchItem;
+    });
+}
+
+/** Before 1.1 only the words were saved. */
+const asRecents = (x: unknown): Recent[] =>
+  (Array.isArray(x) ? (x as unknown[]) : [])
+    .map((r): unknown => (isText(r) ? { query: r, label: r } : r))
+    .filter((r): r is Loose => isObject(r) && isText(r.query))
+    .map((r) => ({ ...r, label: isText(r.label) ? r.label : r.query }) as Recent);
+
 export async function loadWallet(): Promise<Wallet> {
-  const w = await get<Partial<Wallet> | null>('wallet', null);
-  if (w) return { ...EMPTY_WALLET, ...w };
+  const w = await get<unknown>('wallet', null);
+  if (isObject(w)) return asWallet(w);
   // Before 1.1 only cards were saved.
-  return { ...EMPTY_WALLET, cards: await get<UserCard[]>('cards', []) };
+  return { ...EMPTY_WALLET, cards: asCards(await get<unknown>('cards', [])) };
 }
 export const saveWallet = (w: Wallet) => set('wallet', w);
 
@@ -107,10 +144,8 @@ export interface Recent {
 
 export const recentKey = (r: Pick<Recent, 'query' | 'refTitle'>) => (r.refTitle ?? r.query).toLowerCase();
 
-// Before 1.1 only the words were saved.
-const asRecents = (list: (Recent | string)[]): Recent[] => list.map((r) => (typeof r === 'string' ? { query: r, label: r } : r));
-export const loadRecent = async (): Promise<Recent[]> => asRecents(await get<(Recent | string)[]>('recent', []));
-const editRecent = (change: (list: Recent[]) => Recent[]) => edit<Recent[]>('recent', [], (list) => change(asRecents(list)));
+export const loadRecent = async (): Promise<Recent[]> => asRecents(await get<unknown>('recent', []));
+const editRecent = (change: (list: Recent[]) => Recent[]) => edit('recent', asRecents, change);
 
 /** Put a search at the top of the list, keeping the picture and price it had. */
 export const addRecent = (r: Recent): Promise<Recent[]> =>
@@ -151,7 +186,13 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = { background: true, clipboard: true, suggestions: true, quickBrowser: true };
 
-export const loadSettings = async (): Promise<Settings> => ({ ...DEFAULT_SETTINGS, ...(await get<Partial<Settings>>('settings', {})) });
+function asSettings(x: unknown): Settings {
+  const s = { ...DEFAULT_SETTINGS, ...(isObject(x) ? x : {}) } as Settings;
+  if (s.lang && !['en', 'hinglish', 'hi'].includes(s.lang)) s.lang = undefined;
+  if (s.logins) s.logins = texts(s.logins);
+  return s;
+}
+export const loadSettings = async (): Promise<Settings> => asSettings(await get<unknown>('settings', {}));
 export async function saveSettings(s: Settings): Promise<void> {
   saveLook(s);
   await set('settings', s);
@@ -186,9 +227,9 @@ export async function saveLocation(loc: UserLocation | undefined): Promise<void>
   else await Preferences.remove({ key: 'location' });
 }
 
-export const loadWatch = () => get<WatchItem[]>('watch', []);
+export const loadWatch = async (): Promise<WatchItem[]> => asWatch(await get<unknown>('watch', []));
 /** Change the saved watchlist; returns the new one. */
-export const editWatch = (change: (items: WatchItem[]) => WatchItem[]): Promise<WatchItem[]> => edit<WatchItem[]>('watch', [], change);
+export const editWatch = (change: (items: WatchItem[]) => WatchItem[]): Promise<WatchItem[]> => edit('watch', asWatch, change);
 
 export const updateWatchItem = (id: string, patch: Partial<WatchItem>): Promise<WatchItem[]> => editWatch((items) => items.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
@@ -211,13 +252,13 @@ export async function importBackup(text: string): Promise<number> {
     settings?: Partial<Settings>;
   };
   if (data.app !== 'sastakahan' || !Array.isArray(data.watch)) throw new Error('bad-backup');
-  const { watch } = data;
+  const watch = asWatch(data.watch);
   await editWatch((current) => {
     const ids = new Set(current.map((x) => x.id));
-    return [...current, ...watch.filter((x) => x && typeof x.id === 'string' && !ids.has(x.id))];
+    return [...current, ...watch.filter((x) => !ids.has(x.id))];
   });
-  if (data.wallet) await saveWallet({ ...EMPTY_WALLET, ...data.wallet });
-  if (Array.isArray(data.recent)) await set('recent', data.recent);
-  if (data.settings) await saveSettings({ ...(await loadSettings()), ...data.settings });
-  return data.watch.length;
+  if (isObject(data.wallet)) await saveWallet(asWallet(data.wallet));
+  if (Array.isArray(data.recent)) await restoreRecent(asRecents(data.recent));
+  if (isObject(data.settings)) await saveSettings(asSettings({ ...(await loadSettings()), ...data.settings }));
+  return watch.length;
 }
