@@ -5,7 +5,7 @@ import { useT } from '../../i18n.ts';
 import { recentKey, type Recent } from '../../storage.ts';
 import type { priceDrops } from '../../state/watching.ts';
 import type { Update } from '../../update.ts';
-import { ago, rupees } from '../format.ts';
+import { ago, rupees, shortUrl } from '../format.ts';
 import { ART } from '../parts/art.ts';
 import { Offline, Rich } from '../parts/controls.tsx';
 import { useNow } from '../parts/hooks.ts';
@@ -106,7 +106,7 @@ export function Home(p: HomeProps) {
                 <Icon name="clipboard-text" size={24} />
                 <span className="txt">
                   <b>{t('home.clip')}</b>
-                  <span className="clip1">{p.clip.replace(/^https?:\/\/(www\.)?/, '')}</span>
+                  <span className="clip1">{shortUrl(p.clip)}</span>
                 </span>
                 <button className="btn sm" onClick={p.onClip}>
                   {t('find.go')}

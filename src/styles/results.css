@@ -111,6 +111,9 @@
   display: inline-flex;
   flex: none;
 }
+.stack:empty {
+  display: none;
+}
 .stack .logo {
   box-shadow: 0 0 0 2px var(--well);
 }

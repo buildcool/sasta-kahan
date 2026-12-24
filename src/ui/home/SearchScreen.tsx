@@ -4,6 +4,7 @@ import { fetchText } from '../../core/fetcher.ts';
 import { withLimit } from '../../core/limit.ts';
 import { useT } from '../../i18n.ts';
 import { recentKey, type Recent } from '../../storage.ts';
+import { shortUrl } from '../format.ts';
 import { Icon } from '../parts/Icon.tsx';
 import { useLayer } from '../parts/layers.ts';
 import { Thumb } from '../parts/Thumb.tsx';
@@ -134,7 +135,7 @@ export function SearchScreen({ start, recent, suggestions, canScan, onSubmit, on
               <Icon name="link" size={22} />
               <span className="txt">
                 <span className="ttl">{t('find.link')}</span>
-                <span className="sub clip1">{extractUrl(q)!.replace(/^https?:\/\/(www\.)?/, '')}</span>
+                <span className="sub clip1">{shortUrl(extractUrl(q)!)}</span>
               </span>
               <Icon name="caret-right-bold" size={16} className="go" />
             </button>

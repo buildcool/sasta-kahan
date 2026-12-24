@@ -212,7 +212,9 @@ function Shell() {
   const shops = config.sites;
   const placeShops = shops.filter((s) => s.location);
   const noCards = !walletSize(wallet);
-  const covered = pages.length > 0 || finding !== undefined;
+  // A page whose product or comparison is gone draws nothing; it must not keep the tabs locked behind it.
+  const shown = pages.filter((p) => (p.kind === 'watch' ? items.some((x) => x.id === p.id) : p.kind !== 'compare' || !!current));
+  const covered = shown.length > 0 || finding !== undefined;
   const badges: Record<Tab, number> = { home: 0, watch: tab === 'watch' ? 0 : newDrops(items, settings.watchSeen), cards: 0, settings: 0 };
 
   const tabScreen = (id: Tab, children: ReactNode) => (
@@ -303,8 +305,8 @@ function Shell() {
         ))}
       </nav>
 
-      {pages.map((page, i) => {
-        const top = i === pages.length - 1 && finding === undefined;
+      {shown.map((page, i) => {
+        const top = i === shown.length - 1 && finding === undefined;
         const close = () => closePage(page.key);
         if (page.kind === 'cards')
           return (

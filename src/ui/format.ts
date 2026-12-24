@@ -131,3 +131,6 @@ export function summaryText(query: string, results: SiteResult[], t: T): string 
   });
   return `🛒 ${query}\n\n${lines.join('\n')}\n\nSastaKahan`;
 }
+
+/** A link as people read it: "flipkart.com/some-product…". */
+export const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');

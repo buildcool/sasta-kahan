@@ -3,7 +3,7 @@ import type { ScoredListing, SiteResult, Wallet } from '../../core/types.ts';
 import { useT } from '../../i18n.ts';
 import { openInApp } from '../../native.ts';
 import type { Comparison } from '../../state/compare.ts';
-import { ago, rupees, statusText } from '../format.ts';
+import { ago, rupees, shortUrl, statusText } from '../format.ts';
 import { Empty, Item, Segmented } from '../parts/controls.tsx';
 import { useFlip, useNow, useVisible } from '../parts/hooks.ts';
 import { Icon } from '../parts/Icon.tsx';
@@ -57,7 +57,7 @@ export function Results(p: ResultsProps) {
         </button>
         <button className="pill" onClick={() => p.onSearch(typed)} aria-label={t('cmp.change')}>
           <Icon name="magnifying-glass" size={18} />
-          <span className="clip1">{c.label || t('cmp.reading')}</span>
+          <span className="clip1">{c.label || (c.phase === 'reading' ? t(c.reading === 'barcode' ? 'cmp.readingCode' : 'cmp.reading') : shortUrl(c.text))}</span>
         </button>
         {found && (
           <>
@@ -86,7 +86,7 @@ function Reading({ c, onStop }: { c: Comparison; onStop: () => void }) {
         <Thumb size={132} src={c.image} />
         <span className="spin big" />
         <h2>{t(c.reading === 'barcode' ? 'cmp.readingCode' : 'cmp.reading')}</h2>
-        <p className="muted clip1">{(c.detail ?? c.text).replace(/^https?:\/\/(www\.)?/, '')}</p>
+        <p className="muted clip1">{shortUrl(c.detail ?? c.text)}</p>
         <button className="btn soft" onClick={onStop}>
           {t('do.cancel')}
         </button>
@@ -456,10 +456,10 @@ function SoldOut({ watched, onWatch }: { watched: boolean; onWatch: () => void }
 function NothingFound({ c, view, onSearch, onRetry }: { c: Comparison; view: ResultsView; onSearch: (start: string) => void; onRetry: (ids: string[]) => void }) {
   const t = useT();
   const failed = view.failed.map((r) => r.site.id);
-  // Nobody answered: that says nothing about the product.
-  if (failed.length && !view.none.length) {
+  // Few or no answers: that says nothing about the product.
+  if (failed.length > view.none.length) {
     return (
-      <Empty art="satellite" title={t('none.failed')} text={t('none.failedText')}>
+      <Empty art={c.stopped ? 'hourglass' : 'satellite'} title={t(c.stopped ? 'none.stopped' : 'none.failed')} text={t(c.stopped ? 'none.stoppedText' : 'none.failedText')}>
         <button className="btn" onClick={() => onRetry(failed)}>
           {t('do.retry')}
         </button>
@@ -467,7 +467,7 @@ function NothingFound({ c, view, onSearch, onRetry }: { c: Comparison; view: Res
     );
   }
   return (
-    <Empty art="magnifier" title={t('none.title')} text={t('none.text')}>
+    <Empty art="magnifier" title={failed.length ? t('cmp.none', { n: view.none.length }) : t('none.title')} text={t('none.text')}>
       <button className="btn" onClick={() => onSearch(c.ref?.mode === 'product' ? c.query : c.label)}>
         {t('cmp.change')}
       </button>

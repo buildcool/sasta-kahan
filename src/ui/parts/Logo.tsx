@@ -50,7 +50,7 @@ export function LogoStack({ shops, max = 4, size = 30 }: { shops: { id: string; 
 }
 
 /** Shops side by side, all in full. */
-export function Logos({ shops, size = 36 }: { shops: { id: string; name: string }[]; size?: number }) {
+export function Logos({ shops, size = 34 }: { shops: { id: string; name: string }[]; size?: number }) {
   return (
     <div className="logos wrap" role="img" aria-label={shops.map((s) => s.name).join(', ')}>
       {shops.map((s) => (

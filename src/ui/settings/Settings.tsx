@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import MIT_TEXT from '../../assets/licences/MIT.txt?raw';
+import OFL_TEXT from '../../assets/fonts/OFL.txt?raw';
 import type { UserLocation } from '../../core/location.ts';
 import type { SiteConfig } from '../../core/types.ts';
 import { LANGS, defaultLang, useT, type Key } from '../../i18n.ts';
@@ -323,8 +325,8 @@ function ShopList({ shops }: { shops: SiteConfig[] }) {
   );
 }
 
-/** What we use from others, and under which licence. The licence texts are in the app's files (assets/licences). */
-function Credits() {
+/** What we use from others, under which licence, and the licence texts themselves (both licences ask for that). */
+export function Credits() {
   const t = useT();
   return (
     <div className="credits">
@@ -336,7 +338,8 @@ function Credits() {
           ['Anek (Ek Type)', 'SIL Open Font License 1.1', 'https://github.com/EkType/Anek'],
           ['Phosphor Icons', 'MIT', 'https://phosphoricons.com'],
           ['Fluent Emoji (Microsoft)', 'MIT', 'https://github.com/microsoft/fluentui-emoji'],
-          ['React, Capacitor', 'MIT', 'https://capacitorjs.com'],
+          ['React', 'MIT', 'https://react.dev'],
+          ['Capacitor', 'MIT', 'https://capacitorjs.com'],
         ].map(([name, licence, url]) => (
           <li key={name}>
             <a href={url} target="_blank" rel="noreferrer">
@@ -346,6 +349,11 @@ function Credits() {
           </li>
         ))}
       </ul>
+      <details>
+        <summary>{t('credits.texts')}</summary>
+        <pre className="licence">{MIT_TEXT}</pre>
+        <pre className="licence">{OFL_TEXT}</pre>
+      </details>
     </div>
   );
 }

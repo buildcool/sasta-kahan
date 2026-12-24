@@ -38,6 +38,11 @@
   text-decoration-color: var(--ink-3);
   text-underline-offset: 3px;
 }
+.credits summary {
+  padding: 12px 4px;
+  font-weight: 650;
+  cursor: pointer;
+}
 /* The licence texts themselves, as the licences ask. */
 .licence {
   max-height: 260px;
