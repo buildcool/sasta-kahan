@@ -7,7 +7,7 @@ import type { priceDrops } from '../../state/watching.ts';
 import type { Update } from '../../update.ts';
 import { ago, rupees } from '../format.ts';
 import { ART } from '../parts/art.ts';
-import { Rich } from '../parts/controls.tsx';
+import { Offline, Rich } from '../parts/controls.tsx';
 import { useNow } from '../parts/hooks.ts';
 import { Icon, type IconName } from '../parts/Icon.tsx';
 import { Logo } from '../parts/Logo.tsx';
@@ -19,6 +19,7 @@ import { CATEGORIES, FRONT_SHOPS, type CategoryId } from './categories.ts';
 export interface HomeProps {
   /** Saved data has been read; until then only the top is drawn, so nothing appears and vanishes. */
   ready: boolean;
+  online: boolean;
   shops: SiteConfig[];
   place?: UserLocation;
   recent: Recent[];
@@ -88,6 +89,7 @@ export function Home(p: HomeProps) {
 
         {p.ready && (
           <div className="body">
+            {!p.online && <Offline />}
             {p.update && (
               <button className="card-note" onClick={p.onUpdate}>
                 <Icon name="download-simple-bold" size={22} />

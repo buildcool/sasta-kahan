@@ -126,7 +126,7 @@ export function summaryText(query: string, results: SiteResult[], t: T): string 
     const e = b.effective;
     const eff = e && e.mine < b.price ? ` (${rupees(e.mine)}${e.mineOffer ? ` · ${payWith(e.mineOffer, t)}` : e.coupon ? ' · coupon' : ''})` : '';
     const note = b.match === 'exact' ? '' : ` [${t(b.match === 'size' ? 'match.size' : 'match.similar')}: ${b.title.slice(0, 60)}]`;
-    const oos = b.inStock === false ? ` — ${t('badge.oos')}` : '';
+    const oos = b.inStock === false ? ` — ${t('shop.oos')}` : '';
     return `• ${r.site.name}: ${rupees(b.price)}${eff}${oos}${note}\n  ${b.url}`;
   });
   return `🛒 ${query}\n\n${lines.join('\n')}\n\nSastaKahan`;

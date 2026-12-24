@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '../../i18n.ts';
 import { ART, type ArtName } from './art.ts';
 import { Icon, type IconName } from './Icon.tsx';
 
@@ -84,6 +85,17 @@ export function Empty({ art, title, text, children }: { art: ArtName; title: str
       {text && <p>{text}</p>}
       {children}
     </div>
+  );
+}
+
+/** Shown on top of a tab while the phone has no internet. */
+export function Offline() {
+  const t = useT();
+  return (
+    <p className="notice warn offline" role="status">
+      <Icon name="wifi-slash" size={20} />
+      <span className="txt">{t('fail.offlineShort')}</span>
+    </p>
   );
 }
 

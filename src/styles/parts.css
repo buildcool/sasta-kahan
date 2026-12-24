@@ -631,9 +631,12 @@ a.item:active {
   padding: 12px 20px calc(var(--sab) + 14px);
   box-shadow: 0 -1px 0 var(--line);
 }
-.sheet-foot + *,
 .sheet.has-foot .sheet-body {
   padding-bottom: 20px;
+}
+.sheet:focus-visible,
+.page:focus-visible {
+  outline: none;
 }
 @keyframes sheet-in {
   from {
@@ -689,6 +692,25 @@ a.item:active {
     opacity: 0;
     transform: translateY(16px);
   }
+}
+
+/* Above whatever is at the bottom: the tab bar, the buy bar, or nothing. */
+:root {
+  --snack: 76px;
+}
+:root[data-keyboard],
+:root:has(.app > .page) {
+  --snack: 12px;
+}
+:root:has(.buybar) {
+  --snack: 84px;
+}
+/* With the keyboard up the tab bar would sit right on top of it. */
+:root[data-keyboard] .tabs {
+  display: none;
+}
+:root[data-keyboard] .tabbed > .scroll {
+  padding-bottom: 20px;
 }
 
 /* ---------- Waiting ---------- */
@@ -749,6 +771,12 @@ a.item:active {
   margin-top: 10px;
 }
 
+.crash {
+  display: grid;
+  place-content: center;
+  height: 100%;
+}
+
 /* A line that needs attention: what happened, and one thing to do about it. */
 .notice {
   display: flex;
@@ -771,6 +799,9 @@ a.item:active {
 .notice.bad {
   background: var(--bad-bg);
   color: var(--bad);
+}
+.offline {
+  margin-bottom: 14px;
 }
 .section {
   margin-top: 30px;

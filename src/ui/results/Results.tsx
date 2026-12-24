@@ -14,7 +14,7 @@ import { BestPrice, BestPriceSkeleton } from './BestPrice.tsx';
 import { CompareChart } from './CompareChart.tsx';
 import { ShopRow } from './ShopRow.tsx';
 import { OptionRow, ShopSheet } from './ShopSheet.tsx';
-import { closest, commonUnit, groupRows, pays, viewOf, type Filters, type ResultsView, type SortBy } from './view.ts';
+import { closest, commonUnit, groupRows, pays, viewOf, type Filters, type ResultsView, type SortBy } from '../../state/view.ts';
 
 export interface ResultsProps {
   c: Comparison;

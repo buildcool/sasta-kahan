@@ -3,7 +3,7 @@ import { useT } from '../../i18n.ts';
 import { compact, discountPct, offerLogo, payWith, rupees } from '../format.ts';
 import { Icon } from '../parts/Icon.tsx';
 import { Logo, hasLogo } from '../parts/Logo.tsx';
-import { billOf } from './view.ts';
+import { billOf } from '../../state/view.ts';
 
 interface Props {
   r: SiteResult;

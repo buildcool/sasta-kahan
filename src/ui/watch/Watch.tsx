@@ -2,7 +2,7 @@ import { chartPoints, priceChange, type WatchItem } from '../../core/watchLogic.
 import { useT } from '../../i18n.ts';
 import type { WatchState } from '../../state/watching.ts';
 import { ago, rupees } from '../format.ts';
-import { Empty } from '../parts/controls.tsx';
+import { Empty, Offline } from '../parts/controls.tsx';
 import { useNow } from '../parts/hooks.ts';
 import { Icon } from '../parts/Icon.tsx';
 import { Logo, siteIdOf } from '../parts/Logo.tsx';
@@ -11,6 +11,7 @@ import { Spark } from './HistoryChart.tsx';
 
 export interface WatchProps extends WatchState {
   background: boolean;
+  online: boolean;
   onOpen: (id: string) => void;
   onCheckAll: () => void;
   onStopAll: () => void;
@@ -18,7 +19,7 @@ export interface WatchProps extends WatchState {
   onBackground: () => void;
 }
 
-export function Watch({ items, checking, failed, all, background, onOpen, onCheckAll, onStopAll, onSearch, onBackground }: WatchProps) {
+export function Watch({ items, checking, failed, all, background, online, onOpen, onCheckAll, onStopAll, onSearch, onBackground }: WatchProps) {
   const t = useT();
   const now = useNow();
   return (
@@ -47,6 +48,7 @@ export function Watch({ items, checking, failed, all, background, onOpen, onChec
         </div>
       )}
       <div className="body">
+        {!online && <Offline />}
         {items && !items.length && (
           <Empty art="bell" title={t('watch.empty')} text={t('watch.emptyText')}>
             <button className="btn" onClick={onSearch}>

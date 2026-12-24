@@ -3,7 +3,7 @@ import { useT } from '../../i18n.ts';
 import { compact, payWith, rupees } from '../format.ts';
 import { Icon } from '../parts/Icon.tsx';
 import { Logo } from '../parts/Logo.tsx';
-import { billOf } from './view.ts';
+import { billOf } from '../../state/view.ts';
 
 /** One shop in the list: logo, name, what matters about it, and the price you pay in the end. Tap for everything else. */
 export function ShopRow({ r, cheapest, onOpen }: { r: SiteResult; cheapest?: number; onOpen: () => void }) {

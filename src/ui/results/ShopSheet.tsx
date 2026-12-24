@@ -9,7 +9,7 @@ import { Icon } from '../parts/Icon.tsx';
 import { Logo, hasLogo } from '../parts/Logo.tsx';
 import { Sheet } from '../parts/Sheet.tsx';
 import { Thumb } from '../parts/Thumb.tsx';
-import { billOf, otherOptions } from './view.ts';
+import { billOf, otherOptions } from '../../state/view.ts';
 
 interface Props {
   r: SiteResult;

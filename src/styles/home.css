@@ -1,0 +1,425 @@
+/* ---------- Home ---------- */
+.hero {
+  /* The extra --sat at the bottom is the part the sticky search bar overlaps. */
+  padding: calc(var(--sat) + 8px) var(--gap) calc(var(--sat) + 8px);
+  background: var(--deep);
+  color: var(--on-deep);
+}
+.hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+}
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.place {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.13);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.place::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.place:active {
+  background: rgba(255, 255, 255, 0.24);
+}
+.place > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hero h1 {
+  margin-top: 24px;
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.hero p {
+  margin-top: 6px;
+  color: var(--on-deep-2);
+  text-wrap: pretty;
+}
+/* Stays at the top while the page scrolls, so a new search is always one tap away. */
+.hero-search {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  margin-top: calc(var(--sat) * -1);
+  padding: calc(var(--sat) + 8px) var(--gap) 10px;
+  background: var(--deep);
+}
+.hero-input {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 18px 0 0 18px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+.hero-input:last-child {
+  border-radius: 18px;
+}
+.hero-input svg {
+  color: var(--ink);
+}
+.hero-scan {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  border-radius: 0 18px 18px 0;
+  background: var(--card);
+  box-shadow: inset 1px 0 0 var(--line);
+}
+.hero-input:active,
+.hero-scan:active {
+  background: var(--well-2);
+}
+.hero-shops {
+  display: flex;
+  gap: 10px;
+  padding: 6px var(--gap) 40px;
+  overflow: auto hidden;
+  background: var(--deep);
+  scrollbar-width: none;
+}
+.hero-shops::-webkit-scrollbar,
+.drops::-webkit-scrollbar,
+.deck::-webkit-scrollbar {
+  display: none;
+}
+.home > .body {
+  position: relative;
+  min-height: 60%;
+  margin-top: -22px;
+  padding-top: 20px;
+  border-radius: 22px 22px 0 0;
+  background: var(--bg);
+}
+.home > .body > .section:first-child {
+  margin-top: 4px;
+}
+
+.card-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 12px 12px 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--well);
+}
+.card-note > .icon-btn {
+  margin: 0 -8px 0 -8px;
+}
+.card-note .txt {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.card-note .txt b {
+  display: block;
+}
+.card-note .txt > span {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+
+.setup {
+  margin-bottom: 26px;
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--save-bg);
+}
+.setup-head {
+  display: flex;
+  align-items: center;
+  padding: 2px 0 4px 12px;
+}
+.setup-head h2 {
+  flex: 1;
+  font-size: var(--t-lg);
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--card);
+}
+.step + .step {
+  margin-top: 6px;
+}
+.step:active {
+  background: var(--well);
+}
+.step-icon,
+.how-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--well);
+}
+.step .txt {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.step .txt b {
+  display: block;
+}
+.step .txt > span:not(.logos) {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+.step .logos {
+  margin-top: 8px;
+}
+.step.done b {
+  color: var(--ink-2);
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-3);
+}
+.step.done .step-icon {
+  background: var(--save-bg);
+  color: var(--save);
+}
+
+.drops {
+  display: flex;
+  gap: 10px;
+  margin: 0 calc(var(--gap) * -1);
+  padding: 0 var(--gap);
+  overflow: auto hidden;
+  scroll-padding: 0 var(--gap);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.drop {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  width: min(258px, 80%);
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  scroll-snap-align: start;
+}
+.drop:active {
+  background: var(--well);
+}
+.drop .txt {
+  min-width: 0;
+}
+.drop .clip2 {
+  font-size: var(--t-sm);
+  line-height: 1.3;
+}
+.drop-price {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+.drop-price b {
+  font-size: var(--t-lg);
+}
+
+.recent-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 20%;
+  background: var(--well);
+  color: var(--ink-2);
+}
+.item .recent-price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.recent-price b {
+  color: var(--ink);
+}
+
+.cats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+.cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.cat img {
+  width: 100%;
+  height: auto;
+  max-width: 104px;
+  aspect-ratio: 1;
+  padding: 15%;
+  border-radius: 20px;
+  background: var(--well);
+  object-fit: contain;
+  transition: transform 0.18s var(--ease);
+}
+.cat:active img {
+  transform: scale(0.94);
+}
+.cat span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.how-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 0;
+  line-height: 1.4;
+}
+.logos.wrap {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Search screen ---------- */
+.find {
+  z-index: 30;
+  animation: find-in 0.18s ease-out;
+}
+@keyframes find-in {
+  from {
+    opacity: 0;
+  }
+}
+.find-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: calc(var(--sat) + 8px) 12px 8px 4px;
+}
+.find-top .field {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+}
+.find-top .field input {
+  height: 50px;
+}
+.field-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 48px;
+  margin-right: -10px;
+  color: var(--ink-3);
+}
+.find-go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 50px;
+  border-radius: var(--r-md);
+  background: var(--btn);
+  color: var(--on-btn);
+  transition: opacity 0.15s;
+}
+.find-go:active {
+  background: var(--btn-press);
+}
+.find-go:disabled {
+  opacity: 0.35;
+}
+.find-row {
+  min-height: 56px;
+  padding: 8px 4px;
+}
+.find-row::before {
+  display: none;
+}
+.find-word {
+  display: flex;
+  align-items: center;
+}
+.find-word .find-row {
+  flex: 1;
+  min-width: 0;
+}
+.find-word .icon-btn {
+  margin-right: -10px;
+  color: var(--ink-3);
+}
+.icon-btn.fill svg {
+  transform: rotate(-90deg);
+}
+.find-ways {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+.find-ways button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  background: var(--well);
+  font-size: var(--t-sm);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.find-ways button:active {
+  background: var(--well-2);
+}

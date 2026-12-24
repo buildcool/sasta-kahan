@@ -1,5 +1,5 @@
-import { totalPrice } from '../../core/search.ts';
-import type { EffectivePrice, ScoredListing, SiteResult } from '../../core/types.ts';
+import { totalPrice } from '../core/search.ts';
+import type { EffectivePrice, ScoredListing, SiteResult } from '../core/types.ts';
 
 // What the results page shows, worked out from the raw rows. Pure, so it can be tested.
 

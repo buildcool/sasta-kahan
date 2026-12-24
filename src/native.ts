@@ -102,14 +102,15 @@ const CLIP_KEY = 'sk.clipStamp';
 /**
  * The clipboard's text, only when something new was copied since the last look. Each read shows Android 12+'s
  * "pasted from your clipboard" message, so an unchanged clipboard isn't read again (older app shells: always read).
+ * With `asked` (the user tapped Paste) it is always read.
  */
-export async function readClipboard(): Promise<string | undefined> {
-  if (!native) return undefined;
+export async function readClipboard(asked = false): Promise<string | undefined> {
   try {
+    if (!native) return asked ? await navigator.clipboard.readText() : undefined;
     const info = await Tools.clipInfo().catch(() => undefined);
     if (info && !info.hasText) return undefined;
     const stamp = info?.timestamp ? String(info.timestamp) : undefined;
-    if (stamp && stamp === localStorage.getItem(CLIP_KEY)) return undefined;
+    if (!asked && stamp && stamp === localStorage.getItem(CLIP_KEY)) return undefined;
     const { value } = await Clipboard.read();
     // Remember only a read that worked: before the app has focus Android returns nothing, and that clip is still new.
     if (value && stamp) localStorage.setItem(CLIP_KEY, stamp);

@@ -6,7 +6,7 @@ import { Icon } from '../parts/Icon.tsx';
 import { Logo } from '../parts/Logo.tsx';
 import { useWidth } from '../parts/hooks.ts';
 import { columnPath, labelWidth, niceTicks, shortRupees } from '../parts/scale.ts';
-import { pays } from './view.ts';
+import { pays } from '../../state/view.ts';
 
 const H = 176;
 const TOP = 10;

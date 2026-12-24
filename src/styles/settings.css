@@ -1,0 +1,81 @@
+/* ---------- Settings ---------- */
+.theme .seg {
+  flex: none;
+}
+.theme .seg button {
+  min-width: 46px;
+}
+.sign {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 30px 0 8px;
+  color: var(--ink-3);
+  font-weight: 650;
+}
+.login-risk {
+  margin-bottom: 12px;
+}
+.restore {
+  margin-top: 10px;
+}
+.restore + .notice {
+  margin-top: 10px;
+}
+.credits {
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+.credits p + p {
+  margin-top: 8px;
+}
+.credits li {
+  padding: 5px 4px;
+}
+.credits a {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  text-underline-offset: 3px;
+}
+/* The licence texts themselves, as the licences ask. */
+.licence {
+  max-height: 260px;
+  margin: 10px 0 0;
+  padding: 12px;
+  overflow: auto;
+  border-radius: var(--r-sm);
+  background: var(--well);
+  font: 0.6875rem/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Delivery place ---------- */
+.place-picker > * + * {
+  margin-top: 14px;
+}
+.place-picker .stack .logo {
+  box-shadow: 0 0 0 2px var(--card);
+}
+.place-pin {
+  padding: 0 16px 14px;
+}
+.place-pin .field {
+  margin-top: 8px;
+  padding-right: 7px;
+}
+.place-find {
+  display: flex;
+  gap: 8px;
+}
+.place-find .field {
+  flex: 1;
+  min-width: 0;
+}
+.place-find .find-go {
+  height: 52px;
+}
+.place-picker .fine {
+  margin-top: 14px;
+}
