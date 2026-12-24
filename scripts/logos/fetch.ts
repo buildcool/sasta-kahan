@@ -11,6 +11,8 @@ interface Brand {
   play?: string | string[];
   /** Not sure of the app's Play address: look it up by this name, and keep the first two for picking by eye. */
   search?: string;
+  /** Its icons are too small: also take the logo picture shown on this page. */
+  logo?: string;
 }
 const out = process.argv[2] ?? 'logos-out';
 const list = JSON.parse(readFileSync(new URL('./brands.json', import.meta.url), 'utf8')) as Record<'shops' | 'banks' | 'pay', Record<string, Brand>>;
@@ -50,6 +52,21 @@ async function webIcons(page: string): Promise<{ url: string; size: number; from
   }
   if (!found.length) for (const p of ['/apple-touch-icon.png', '/favicon.ico']) found.push({ url: new URL(p, base).href, size: 1, from: 'guess' });
   return found.filter((x, i, a) => a.findIndex((y) => y.url === x.url) === i).sort((a, b) => b.size - a.size);
+}
+
+/** The first pictures on a page that call themselves its logo, in their full size where the shop system allows it. */
+async function pageLogos(page: string): Promise<string[]> {
+  const { url: base, body } = await get(page, 'text/html');
+  const urls: string[] = [];
+  for (const [tag] of body.toString('utf8').matchAll(/<img\b[^>]*>/gi)) {
+    if (!/logo/i.test(tag)) continue;
+    const src = attr(tag, 'src') ?? attr(tag, 'data-src') ?? attr(tag, 'srcset')?.split(/[\s,]+/)[0];
+    if (!src || src.startsWith('data:')) continue;
+    const u = new URL(text(src), base);
+    if (/\/cdn\/shop\//.test(u.pathname)) for (const k of ['width', 'height', 'crop']) u.searchParams.delete(k);
+    urls.push(u.href);
+  }
+  return [...new Set(urls)].slice(0, 4);
 }
 
 async function playSearch(name: string): Promise<string[]> {
@@ -123,6 +140,21 @@ async function one(kind: string, id: string, b: Brand): Promise<string[]> {
       break;
     } catch (e) {
       log.push(`${kind}-${id}-play\tplay\tfailed ${(e as Error).message}\t${id2}`);
+    }
+  }
+  if (b.logo) {
+    try {
+      for (const [i, url] of (await pageLogos(b.logo)).entries()) {
+        try {
+          const { body } = await get(url, 'image/*');
+          const name = `${kind}-${id}-l${i}`;
+          log.push(`${name}\tlogo\t${save(name, body)}\t${url.slice(0, 160)}`);
+        } catch (e) {
+          log.push(`${kind}-${id}-l${i}\tlogo\tfailed ${(e as Error).message}\t${url.slice(0, 160)}`);
+        }
+      }
+    } catch (e) {
+      log.push(`${kind}-${id}\tlogo\tfailed ${(e as Error).message}\t${b.logo}`);
     }
   }
   if (b.search) {
