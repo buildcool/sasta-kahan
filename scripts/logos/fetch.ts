@@ -1,7 +1,7 @@
 // Downloads each brand's official icon (its own web icon first, its Play listing icon second) for the
 // app's shop, bank and UPI logos. Runs on GitHub (.github/workflows/logos.yml), where these sites open.
 // Every candidate is kept, so the best one can be picked by eye before it goes into src/assets/logos.
-// Usage: node scripts/logos/fetch.ts <out-dir>
+// Usage: node scripts/logos/fetch.ts <out-dir> [shops|banks|pay]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
@@ -9,9 +9,12 @@ interface Brand {
   name: string;
   web?: string[];
   play?: string | string[];
+  /** Not sure of the app's Play address: look it up by this name, and keep the first two for picking by eye. */
+  search?: string;
 }
 const out = process.argv[2] ?? 'logos-out';
 const list = JSON.parse(readFileSync(new URL('./brands.json', import.meta.url), 'utf8')) as Record<'shops' | 'banks' | 'pay', Record<string, Brand>>;
+const only = process.argv[3];
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
 mkdirSync(out, { recursive: true });
 
@@ -49,6 +52,11 @@ async function webIcons(page: string): Promise<{ url: string; size: number; from
   return found.filter((x, i, a) => a.findIndex((y) => y.url === x.url) === i).sort((a, b) => b.size - a.size);
 }
 
+async function playSearch(name: string): Promise<string[]> {
+  const { body } = await get(`https://play.google.com/store/search?q=${encodeURIComponent(name)}&c=apps&hl=en_IN&gl=IN`, 'text/html');
+  return [...new Set([...body.toString('utf8').matchAll(/\/store\/apps\/details\?id=([\w.]+)/g)].map((m) => m[1]))].slice(0, 2);
+}
+
 async function playIcon(id: string) {
   const { body } = await get(`https://play.google.com/store/apps/details?id=${id}&hl=en_IN&gl=IN`, 'text/html');
   const html = body.toString('utf8');
@@ -67,7 +75,7 @@ function kindOf(b: Buffer): string {
   return '';
 }
 
-/** Save as a 192 px PNG; says how big the original was. */
+/** Save as a 192 px picture; says how big the original was. */
 function save(name: string, body: Buffer): string {
   const kind = kindOf(body);
   if (!kind) return `not a picture: ${JSON.stringify(body.subarray(0, 40).toString('latin1'))}`;
@@ -77,7 +85,7 @@ function save(name: string, body: Buffer): string {
     const dims = execFileSync('identify', ['-format', '%wx%h\n', `${kind}:${raw}`], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim().split('\n');
     const areas = dims.map((d) => d.split('x').map(Number)).map(([w, h]) => w * h);
     const best = areas.indexOf(Math.max(...areas)); // an .ico holds several sizes
-    execFileSync('convert', ['-background', 'none', ...(kind === 'svg' ? ['-density', '600'] : []), `${kind}:${raw}[${best}]`, '-resize', '192x192', '-gravity', 'center', '-extent', '192x192', '-strip', `png32:${out}/${name}.png`], { stdio: 'pipe' });
+    execFileSync('convert', ['-background', 'none', ...(kind === 'svg' ? ['-density', '600'] : []), `${kind}:${raw}[${best}]`, '-resize', '192x192', '-gravity', 'center', '-extent', '192x192', '-strip', '-define', 'webp:lossless=true', `webp:${out}/${name}.webp`], { stdio: 'pipe' });
     return `${dims[best]} ${kind}`;
   } catch (e) {
     return `unreadable ${kind} (${String((e as { stderr?: Buffer }).stderr ?? e).split('\n')[0].slice(0, 120)})`;
@@ -117,10 +125,23 @@ async function one(kind: string, id: string, b: Brand): Promise<string[]> {
       log.push(`${kind}-${id}-play\tplay\tfailed ${(e as Error).message}\t${id2}`);
     }
   }
+  if (b.search) {
+    const ids = await playSearch(b.search).catch(() => []);
+    for (const [i, id2] of ids.entries()) {
+      try {
+        const p = await playIcon(id2);
+        const { body } = await get(p.url.replace(/=[^/]*$/, '') + '=w384', 'image/*');
+        const name = `${kind}-${id}-s${i}`;
+        log.push(`${name}\tsearch\t${save(name, body)}\t${id2} "${p.title}"`);
+      } catch (e) {
+        log.push(`${kind}-${id}-s${i}\tsearch\tfailed ${(e as Error).message}\t${id2}`);
+      }
+    }
+  }
   return log;
 }
 
-const jobs = (['shops', 'banks', 'pay'] as const).flatMap((kind) => Object.entries(list[kind]).map(([id, b]) => ({ kind, id, b })));
+const jobs = (['shops', 'banks', 'pay'] as const).filter((k) => !only || k === only).flatMap((kind) => Object.entries(list[kind]).map(([id, b]) => ({ kind, id, b })));
 const lines: string[] = [];
 let next = 0;
 await Promise.all(
