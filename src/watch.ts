@@ -1,7 +1,7 @@
 import { runSearch, type SearchInput } from './core/engine.ts';
 import { makeReference } from './core/matcher.ts';
 import type { SiteResult, Wallet } from './core/types.ts';
-import { alertText } from './core/alerts.ts';
+import { alertId, alertText } from './core/alerts.ts';
 import { anyAnswer, applyCheck, isStale, lowestExact, mergeItems, type WatchItem } from './core/watchLogic.ts';
 import { notify } from './native.ts';
 import { loadWatch, saveWatch } from './storage.ts';
@@ -25,6 +25,15 @@ export async function removeFromWatch(id: string): Promise<WatchItem[]> {
   return items;
 }
 
+/** Undo a removal: the item comes back where it was, with its price history. */
+export async function putBack(item: WatchItem, index: number): Promise<WatchItem[]> {
+  const items = await loadWatch();
+  if (items.some((x) => x.id === item.id)) return items;
+  items.splice(Math.min(index, items.length), 0, item);
+  await saveWatch(items);
+  return items;
+}
+
 /** Delivery location and native helpers, so quick-commerce prices count too. */
 export type CheckContext = Pick<SearchInput, 'location' | 'net'>;
 
@@ -43,7 +52,7 @@ export async function checkItem(item: WatchItem, wallet: Wallet, lang: Lang, ctx
   await saveWatch(items);
   if (alert) {
     const { title, body } = alertText(alert, next, lang);
-    await notify(title, body);
+    await notify(title, body, alertId(next.id));
   }
   return items;
 }

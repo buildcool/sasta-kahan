@@ -1,0 +1,36 @@
+import { type CSSProperties } from 'react';
+import { getConfig } from '../../core/config.ts';
+import { Icon } from './Icon.tsx';
+
+// Bundled (scripts/logos), so they show at once and offline.
+const FILES = import.meta.glob<string>('../../assets/logos/*.webp', { eager: true, query: '?url', import: 'default' });
+const LOGOS: Record<string, string> = Object.fromEntries(Object.entries(FILES).map(([path, url]) => [path.replace(/^.*\/|\.webp$/g, ''), url]));
+
+/** Services that share a parent's logo; the lightning badge marks their minutes-delivery arm. */
+const SAME: Record<string, { logo: string; bolt?: boolean }> = {
+  amazonnow: { logo: 'amazon', bolt: true },
+  fkminutes: { logo: 'flipkart', bolt: true },
+  amazonpay: { logo: 'amazon' },
+  neupass: { logo: 'tataneu' },
+};
+
+export const hasLogo = (id: string) => (SAME[id]?.logo ?? id) in LOGOS;
+
+/** A shop's, bank's or payment app's logo; its first letter when we have none. The name is next to it, so it's decorative unless `label` is set. */
+export function Logo({ id, name = id, size = 44, label = false, style }: { id: string; name?: string; size?: number; label?: boolean; style?: CSSProperties }) {
+  const same = SAME[id];
+  const src = LOGOS[same?.logo ?? id];
+  return (
+    <span className="logo" style={{ '--s': `${size}px`, ...style } as CSSProperties} role={label ? 'img' : undefined} aria-label={label ? name : undefined} aria-hidden={label ? undefined : true}>
+      {src ? <img src={src} alt="" /> : (name.trim()[0] ?? '?').toUpperCase()}
+      {same?.bolt && (
+        <span className="bolt">
+          <Icon name="lightning-fill" />
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Older price history stores the shop's name, not its id. */
+export const siteIdOf = (name: string) => getConfig().sites.find((s) => s.name === name)?.id ?? name.toLowerCase().replace(/\W+/g, '');

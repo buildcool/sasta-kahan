@@ -4,7 +4,7 @@
 // CapacitorKV / CapacitorNotifications. CapacitorKV is configured to read the same
 // storage as the app (capacitor.config.ts: label "CapacitorStorage").
 import { parseHTML } from 'linkedom';
-import { alertText } from '../core/alerts.ts';
+import { alertId, alertText } from '../core/alerts.ts';
 import { CONFIG_KEY, chooseConfig, type AppConfig, type CachedConfig } from '../core/configData.ts';
 import { EMPTY_WALLET, expandWallet } from '../core/effectivePrice.ts';
 import { asLocation, type UserLocation } from '../core/location.ts';
@@ -100,7 +100,8 @@ export async function checkWatchlist(now = Date.now()): Promise<number> {
     CapacitorKV.set('watch', JSON.stringify(mergeItems(kvGet<WatchItem[]>('watch', []), [next])));
     if (alert) {
       const { title, body } = alertText(alert, next, lang);
-      CapacitorNotifications.schedule([{ id: Math.floor(Math.random() * 2_000_000_000), title, body, smallIcon: 'ic_stat_icon', autoCancel: true }]);
+      // Without an actionTypeId the plugin doesn't tell the app about the tap.
+      CapacitorNotifications.schedule([{ id: alertId(next.id), actionTypeId: 'watch', title, body, smallIcon: 'ic_stat_icon', autoCancel: true }]);
     }
   }
   return due.length;

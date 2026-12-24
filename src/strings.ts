@@ -39,6 +39,7 @@ const S = {
   'current.progress': ['Checked {done} of {total} sites', '{total} me se {done} sites check hui', '{total} में से {done} साइट्स जाँची गईं'],
   'current.waiting': ['Still waiting for {sites}…', '{sites} ka intezaar…', '{sites} का इंतज़ार…'],
   'a11y.top': ['Back to top', 'Upar jao', 'ऊपर जाएँ'],
+  'a11y.close': ['Close', 'Band karo', 'बंद करें'],
   'loc.set': ['Set delivery location to compare Blinkit, Zepto, Instamart…', 'Delivery location set karo — Blinkit, Zepto, Instamart bhi compare honge', 'डिलीवरी लोकेशन चुनें — Blinkit, Zepto, Instamart भी तुलना में'],
   'loc.deliverTo': ['Delivering to {place} · change', 'Delivery: {place} · badlo', 'डिलीवरी: {place} · बदलें'],
   'loc.title': ['Delivery location', 'Delivery location', 'डिलीवरी लोकेशन'],

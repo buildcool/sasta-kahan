@@ -1,6 +1,7 @@
 import { getConfig } from './config.ts';
 import { fetchText } from './fetcher.ts';
 import { decodeEntities, metaContent } from './html.ts';
+import { Deadline, withLimit } from './limit.ts';
 import { locationKey, locationVars, type UserLocation } from './location.ts';
 import { condenseTitle, fallbackQuery, makeReference, scoreListings, type Reference } from './matcher.ts';
 import { dedupeOffers } from './offers.ts';
@@ -30,7 +31,7 @@ import {
 import { cleanSharedText, cleanStoreTitle, isProductTitle } from './share.ts';
 import type { Offer, ScoredListing, SiteConfig, SiteResult, Wallet } from './types.ts';
 
-export { sortResults } from './search.ts';
+export { flagOutliers, sortResults } from './search.ts';
 
 export interface SearchInput {
   /** What to search on each site. */
@@ -71,6 +72,14 @@ function sharedListing(site: SiteConfig, source: SharedProduct, ref: Reference):
 }
 
 const CACHE_MS = 10 * 60 * 1000;
+/** One shop's whole check: setup, search, second search, retry. Slower than this and the user has moved on. */
+export const SITE_LIMIT_MS = 20_000;
+/** A page in the hidden browser is a real page load, so it gets more. Waiting for its turn doesn't count. */
+export const PAGE_LIMIT_MS = 30_000;
+/** The product page only adds bank offers to a price that is already on screen. */
+const OFFERS_LIMIT_MS = 10_000;
+/** Reading the product from a shared link. */
+const LINK_LIMIT_MS = 15_000;
 /** Product pages opened per search (for bank offers and pack size); keeps us gentle on the sites. */
 const MAX_PRODUCT_PAGES = 6;
 const searchCache = new Map<string, { at: number; res: FetchResult }>();
@@ -155,6 +164,7 @@ interface SiteOpts {
   loc?: UserLocation;
   net: Net;
   signal?: AbortSignal;
+  deadline: Deadline;
 }
 
 async function searchSite(site: SiteConfig, query: string, ref: Reference, opts: SiteOpts): Promise<{ check: SiteCheck; at: number }> {
@@ -201,7 +211,13 @@ async function viaBrowser(site: SiteConfig, query: string, ref: Reference, vars:
   const key = `page ${req.url} ${req.run?.url ?? ''} ${locationKey(opts.loc)}`;
   const hit = browserCache.get(key);
   if (!opts.fresh && hit && Date.now() - hit.at < CACHE_MS) return { check: readPageResult(site, hit.res, ref), at: hit.at };
-  const res = await oneAtATime(() => (opts.signal?.aborted ? Promise.resolve<PageResult>({ captures: [], reason: 'aborted' }) : opts.net.readPage!(req)));
+  opts.deadline.pause();
+  const res = await oneAtATime(() => {
+    if (opts.signal?.aborted) return Promise.resolve<PageResult>({ captures: [], reason: 'aborted' });
+    opts.deadline.resume(PAGE_LIMIT_MS);
+    // The line behind this page moves on even if the page never reports back.
+    return withLimit(opts.net.readPage!(req), PAGE_LIMIT_MS);
+  });
   const check = readPageResult(site, res, ref);
   const at = Date.now();
   if (check.status !== 'blocked' && check.status !== 'error') browserCache.set(key, { at, res });
@@ -223,18 +239,79 @@ async function productPage(site: SiteConfig, url: string, fresh?: boolean) {
   }
 }
 
+/** What every shop's check in one comparison shares. */
+interface Run {
+  input: Omit<SearchInput, 'onUpdate'>;
+  ref: Reference;
+  net: Net;
+  /** Product pages opened so far. */
+  pages: number;
+  /** The shop a shared link came from, with the product as its own page shows it. */
+  own?: { site: SiteConfig; listing: ScoredListing };
+}
+
+function newRun(input: Omit<SearchInput, 'onUpdate'>): Run {
+  const ref = input.ref ?? makeReference(input.query, 'query');
+  const source = input.source?.price ? input.source : undefined;
+  const site = source && sitesFor(ref).fetch.find((s) => shopDomain(s.search) === shopDomain(source.url));
+  return { input, ref, net: { fetch: fetchText, ...input.net }, pages: 0, own: site && source ? { site, listing: sharedListing(site, source, ref) } : undefined };
+}
+
+const staticOffers = (site: SiteConfig) => getConfig().offers.filter((o) => o.site === site.id);
+
+/** Why a check failed, as a code the screens can put into words. */
+function failure(e: unknown): string {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+  const msg = e instanceof Error ? e.message : String(e);
+  return /time(?:d )?-?out|abort/i.test(msg) ? 'timeout' : msg;
+}
+
+/** Check one shop, reporting every change to its row. Always ends: with an answer or with a reason. */
+async function checkOne(site: SiteConfig, run: Run, update: (patch: Partial<SiteResult>) => void): Promise<void> {
+  const { query, wallet, signal, fresh, location: loc } = run.input;
+  const { ref, net } = run;
+  const own = run.own?.site === site ? run.own.listing : undefined;
+  const fixed = staticOffers(site);
+  let best: ScoredListing | undefined;
+  try {
+    const deadline = new Deadline(SITE_LIMIT_MS);
+    const { check, at } = await deadline.race(searchSite(site, query, ref, { fresh, loc, net, signal, deadline }));
+    if (signal?.aborted) return;
+    if (check.status === 'blocked') noteBlocked(site.id);
+    else noteOk(site.id);
+    if (own && check.best?.match !== 'exact') {
+      // The search didn't find the shared product: keep it, with whatever else the search found.
+      update({ status: 'ok', listings: [own, ...check.listings.filter((l) => l.url !== own.url)], checkedAt: at });
+      return;
+    }
+    best = check.best;
+    update({ status: check.status, listings: check.listings, best: best && priceFor(best, fixed, wallet, site), error: check.error ?? check.reason, checkedAt: at });
+  } catch (e) {
+    if (signal?.aborted || own) return; // the shared product's own price stays
+    update({ status: 'error', error: failure(e) });
+    return;
+  }
+
+  // Second step (background): product page → bank offers, and the pack size when the title didn't show it.
+  // Quick-commerce results already show the pack size, and their pages are app-only.
+  if (!best || site.productOffers === false || site.quick || best.match === 'size' || run.pages >= MAX_PRODUCT_PAGES) return;
+  run.pages++;
+  const page = await withLimit(productPage(site, best.url, fresh), OFFERS_LIMIT_MS).catch(() => undefined);
+  if (signal?.aborted || !page) return;
+  const offers = dedupeOffers([...page.offers, ...fixed]);
+  update({ best: priceFor(refineWithPage(best, ref, page.facts), offers, wallet, site), offers });
+}
+
 /** Run one comparison. Results stream in through onUpdate as each site answers. */
 export async function runSearch(input: SearchInput): Promise<SiteResult[]> {
   const { query, wallet, onUpdate, signal, fresh, location: loc } = input;
-  const ref = input.ref ?? makeReference(query, 'query');
-  const { fetch: toFetch, manualOnly } = sitesFor(ref);
-  const config = getConfig();
-  const net: Net = { fetch: fetchText, ...input.net };
+  const run = newRun(input);
+  const { fetch: toFetch, manualOnly } = sitesFor(run.ref);
 
   const results: SiteResult[] = [
     ...toFetch.map((site): SiteResult => {
       // Quick-commerce sites need a delivery location; some only open in the app's hidden browser.
-      const can = canCheck(site, net, loc);
+      const can = canCheck(site, run.net, loc);
       if (can !== 'yes') {
         const error = can === 'app-only' && input.browserOff && site.browser ? 'browser-off' : can;
         return { site, status: 'manual', listings: [], error, manualUrl: manualUrl(site, query) };
@@ -246,57 +323,36 @@ export async function runSearch(input: SearchInput): Promise<SiteResult[]> {
     }),
     ...manualOnly.map((site): SiteResult => ({ site, status: 'manual', listings: [], manualUrl: manualUrl(site, query) })),
   ];
-  // A shared link's own shop: show the product's price from its page right away (the search may be blocked).
-  const source = input.source?.price ? input.source : undefined;
-  const sourceSite = source && toFetch.find((s) => shopDomain(s.search) === shopDomain(source.url));
-  const own = sourceSite && source ? sharedListing(sourceSite, source, ref) : undefined;
-  const ownStatic = sourceSite ? config.offers.filter((o) => o.site === sourceSite.id) : [];
   const live = results.filter((r) => r.status === 'loading').map((r) => r.site);
-  if (sourceSite && own) {
-    const i = results.findIndex((r) => r.site.id === sourceSite.id);
-    results[i] = { ...results[i], status: 'ok', listings: [own], best: priceFor(own, ownStatic, wallet, sourceSite), checkedAt: Date.now() };
+  // A shared link's own shop: show the product's price from its page right away (the search may be blocked).
+  if (run.own) {
+    const { site, listing } = run.own;
+    const i = results.findIndex((r) => r.site.id === site.id);
+    results[i] = { ...results[i], status: 'ok', listings: [listing], best: priceFor(listing, staticOffers(site), wallet, site), checkedAt: Date.now() };
   }
   const emit = () => !signal?.aborted && onUpdate(sortResults(flagOutliers([...results])));
   emit();
 
-  const update = (site: SiteConfig, patch: Partial<SiteResult>) => {
-    const i = results.findIndex((r) => r.site.id === site.id);
-    results[i] = { ...results[i], ...patch };
-    emit();
-  };
-
-  let pages = 0;
   await Promise.all(
-    live.map(async (site) => {
-      try {
-        const { check, at } = await searchSite(site, query, ref, { fresh, loc, net, signal });
-        if (signal?.aborted) return;
-        if (check.status === 'blocked') noteBlocked(site.id);
-        else noteOk(site.id);
-        const staticOffers = config.offers.filter((o) => o.site === site.id);
-        if (site === sourceSite && own && check.best?.match !== 'exact') {
-          // The search didn't find the shared product: keep it, with whatever else the search found.
-          update(site, { status: 'ok', listings: [own, ...check.listings.filter((l) => l.url !== own.url)], checkedAt: at });
-          return;
-        }
-        const best = check.best && priceFor(check.best, staticOffers, wallet, site);
-        update(site, { status: check.status, listings: check.listings, best, error: check.error ?? check.reason, checkedAt: at });
-
-        // Second step (background): product page → bank offers, and the pack size when the title didn't show it.
-        // Quick-commerce results already show the pack size, and their pages are app-only.
-        if (!check.best || site.productOffers === false || site.quick || check.best.match === 'size' || pages >= MAX_PRODUCT_PAGES) return;
-        pages++;
-        const page = await productPage(site, check.best.url, fresh);
-        if (signal?.aborted || !page) return;
-        const offers = dedupeOffers([...page.offers, ...staticOffers]);
-        update(site, { best: priceFor(refineWithPage(check.best, ref, page.facts), offers, wallet, site), offers });
-      } catch (e) {
-        if (signal?.aborted || (site === sourceSite && own)) return; // the shared product's own price stays
-        update(site, { status: 'error', error: e instanceof Error ? e.message : String(e) });
-      }
-    }),
+    live.map((site) =>
+      checkOne(site, run, (patch) => {
+        const i = results.findIndex((r) => r.site.id === site.id);
+        results[i] = { ...results[i], ...patch };
+        emit();
+      }),
+    ),
   );
   return sortResults(flagOutliers(results));
+}
+
+/** Check one shop again (its "Try again" button), past the cache and any cool-down. */
+export async function recheckSite(input: Omit<SearchInput, 'onUpdate'>, row: SiteResult, onUpdate: (row: SiteResult) => void): Promise<void> {
+  let now: SiteResult = { site: row.site, status: 'loading', listings: [], manualUrl: row.manualUrl };
+  onUpdate(now);
+  await checkOne(row.site, newRun({ ...input, fresh: true }), (patch) => {
+    now = { ...now, ...patch };
+    onUpdate(now);
+  });
 }
 
 /** Recompute effective prices after the user changes their cards / apps (no network). */
@@ -352,7 +408,7 @@ export async function resolveInput(text: string): Promise<{ query: string; ref: 
   // The product page's own title is the most reliable (it has the brand; share messages often don't).
   // The share message is the fallback when the page can't be read.
   const shared = cleanSharedText(text);
-  const page = await readSharedPage(url).catch(() => undefined);
+  const page = await withLimit(readSharedPage(url), LINK_LIMIT_MS).catch(() => undefined);
   const title = page?.title ?? (shared.length > 10 ? shared : undefined);
   if (!title) throw new Error('no-title');
   return { query: condenseTitle(title), ref: makeReference(title, 'product'), from: 'link', source: page };

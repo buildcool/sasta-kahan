@@ -37,16 +37,43 @@ export interface Recent {
   label: string;
   /** Full product title for "same product" matching. */
   refTitle?: string;
+  /** What the last comparison found, so the list shows a picture and a price instead of only words. */
+  image?: string;
+  price?: number;
+  /** Shop id of that price. */
+  site?: string;
+  at?: number;
 }
+
+export const recentKey = (r: Pick<Recent, 'query' | 'refTitle'>) => (r.refTitle ?? r.query).toLowerCase();
 
 export async function loadRecent(): Promise<Recent[]> {
   const list = await get<(Recent | string)[]>('recent', []);
   return list.map((r) => (typeof r === 'string' ? { query: r, label: r } : r));
 }
 
+/** Put a search at the top of the list, keeping the picture and price it had. */
 export async function addRecent(r: Recent): Promise<Recent[]> {
-  const same = (x: Recent) => (x.refTitle ?? x.query).toLowerCase() === (r.refTitle ?? r.query).toLowerCase();
-  const list = [r, ...(await loadRecent()).filter((x) => !same(x))].slice(0, 12);
+  const old = await loadRecent();
+  const before = old.find((x) => recentKey(x) === recentKey(r));
+  const list = [{ ...before, ...r }, ...old.filter((x) => x !== before)].slice(0, 12);
+  await set('recent', list);
+  return list;
+}
+
+/** Save what a comparison found with its search (if it is still in the list). */
+export async function updateRecent(key: string, found: Pick<Recent, 'image' | 'price' | 'site' | 'at'>): Promise<Recent[]> {
+  const list = (await loadRecent()).map((x) => (recentKey(x) === key ? { ...x, ...found } : x));
+  await set('recent', list);
+  return list;
+}
+
+export async function removeRecent(key: string): Promise<Recent[]> {
+  const list = (await loadRecent()).filter((x) => recentKey(x) !== key);
+  await set('recent', list);
+  return list;
+}
+export async function restoreRecent(list: Recent[]): Promise<Recent[]> {
   await set('recent', list);
   return list;
 }
@@ -74,12 +101,38 @@ export interface Settings {
   theme?: 'system' | 'light' | 'dark';
   /** The getting-started card on the home screen was closed. */
   introDone?: boolean;
+  /** When the watchlist was last looked at: newer price drops get a badge. */
+  watchSeen?: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = { background: true, clipboard: true, suggestions: true, quickBrowser: true };
 
 export const loadSettings = async (): Promise<Settings> => ({ ...DEFAULT_SETTINGS, ...(await get<Partial<Settings>>('settings', {})) });
-export const saveSettings = (s: Settings) => set('settings', s);
+export async function saveSettings(s: Settings): Promise<void> {
+  saveLook(s);
+  await set('settings', s);
+}
+
+// Language and theme again in localStorage, which can be read before the first frame (index.html):
+// Preferences answers later, and the app would open in English on white for a moment.
+const LOOK_KEY = 'sk.look';
+export type Look = Pick<Settings, 'lang' | 'theme' | 'introDone'>;
+
+export function saveLook({ lang, theme, introDone }: Look): void {
+  try {
+    localStorage.setItem(LOOK_KEY, JSON.stringify({ lang, theme, introDone }));
+  } catch {
+    // storage full or blocked: only the first frame is affected
+  }
+}
+
+export function loadLook(): Look {
+  try {
+    return (JSON.parse(localStorage.getItem(LOOK_KEY) ?? '{}') as Look) ?? {};
+  } catch {
+    return {};
+  }
+}
 
 /** Delivery location for quick-commerce prices. Not part of backups: it's quick to set again. */
 export const loadLocation = async (): Promise<UserLocation | undefined> => asLocation(await get<unknown>('location', null));

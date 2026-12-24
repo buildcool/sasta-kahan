@@ -1,6 +1,6 @@
 import { App as CapApp } from '@capacitor/app';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { nameForBarcode, nameFromAmazon } from './core/barcode.ts';
+import { nameForBarcode } from './core/barcode.ts';
 import { getConfig, refreshConfig } from './core/config.ts';
 import { EMPTY_WALLET, expandWallet } from './core/effectivePrice.ts';
 import { extractUrl, repriceForWallet, resolveInput, runSearch } from './core/engine.ts';
@@ -121,7 +121,7 @@ export default function App() {
     const theme = settings.theme ?? 'system';
     document.documentElement.dataset.theme = theme;
     const media = window.matchMedia?.('(prefers-color-scheme: dark)');
-    const apply = () => setSystemBars(theme === 'dark' || (theme === 'system' && !!media?.matches));
+    const apply = () => setSystemBars({ topDark: true, bottomDark: theme === 'dark' || (theme === 'system' && !!media?.matches) });
     apply();
     // Insets arrive a moment after start; the phone's theme can change while the app is open.
     const timer = setTimeout(apply, 800);
@@ -318,7 +318,7 @@ export default function App() {
       setBusy(true);
       setCurrent({ query: '', label: t('scan.lookup', { code }), pending: true });
       const amazon = config.sites.find((s) => s.id === 'amazon')!;
-      const name = (await nameForBarcode(code)) ?? (await nameFromAmazon(code, (body) => parseResponse(amazon, body).listings));
+      const name = await nameForBarcode(code, (body) => parseResponse(amazon, body).listings);
       if (ctrl.signal.aborted) return; // Back, or another search meanwhile
       if (!name) {
         setBusy(false);
