@@ -32,5 +32,22 @@ export function Logo({ id, name = id, size = 44, label = false, style }: { id: s
   );
 }
 
+/** A few logos overlapping, and "+5" for the rest. */
+export function LogoStack({ shops, max = 4, size = 30 }: { shops: { id: string; name: string }[]; max?: number; size?: number }) {
+  const shown = shops.length > max ? shops.slice(0, max - 1) : shops;
+  return (
+    <span className="stack" aria-hidden="true">
+      {shown.map((s) => (
+        <Logo key={s.id} id={s.id} name={s.name} size={size} />
+      ))}
+      {shops.length > shown.length && (
+        <span className="logo more" style={{ '--s': `${size}px` } as CSSProperties}>
+          +{shops.length - shown.length}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** Older price history stores the shop's name, not its id. */
 export const siteIdOf = (name: string) => getConfig().sites.find((s) => s.name === name)?.id ?? name.toLowerCase().replace(/\W+/g, '');

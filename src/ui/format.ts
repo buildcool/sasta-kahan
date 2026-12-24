@@ -44,25 +44,38 @@ export function offerNotes(o: Offer, t: T, membershipName: (id: string) => strin
   return notes;
 }
 
+/** The logo that stands for an offer, if we have one: the bank's, the payment app's, RuPay's. */
+export const offerLogo = (o: Offer): string | undefined => (o.bank === 'wallet' ? o.app : o.bank === 'upi' || o.bank === 'coupon' ? undefined : o.bank);
+
+/** 1204 → "1.2k", 250000 → "2.5 lakh". */
+export function compact(n: number, t: T): string {
+  const short = (x: number) => String(x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
+  if (n >= 100_000) return t('num.lakh', { n: short(n / 100_000) });
+  return n >= 1000 ? `${short(n / 1000)}k` : String(n);
+}
+
 export const shortDate = (d: string | number) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: typeof d === 'string' ? 'numeric' : undefined });
 
-export function ago(ts: number, t: T): string {
-  const min = Math.floor((Date.now() - ts) / 60000);
+export function ago(ts: number, t: T, now = Date.now()): string {
+  const min = Math.floor((now - ts) / 60000);
   if (min < 1) return t('ago.now');
   if (min < 60) return t('ago.min', { n: min });
   const h = Math.floor(min / 60);
   return h < 24 ? t('ago.hour', { n: h }) : t('ago.day', { n: Math.floor(h / 24) });
 }
 
+/** Why a shop has no price here, in words. */
 export function statusText(r: SiteResult, t: T): string {
-  if (r.status === 'blocked' && r.error?.startsWith('paused:')) {
-    return t('status.paused', { n: Math.max(1, Math.ceil((Number(r.error.slice(7)) - Date.now()) / 60000)) });
-  }
-  if (r.status === 'blocked' && r.error === 'empty-page') return t('status.emptyPage');
-  if (r.status === 'manual' && r.error === 'needs-location') return t('status.needsLocation');
-  if (r.status === 'manual' && r.error === 'app-only') return t('status.appOnly');
-  if (r.status === 'manual' && r.error === 'browser-off') return t('status.browserOff');
-  if (r.status === 'empty' && r.error === 'no-delivery') return t('status.noDelivery');
+  const e = r.error ?? '';
+  if (e.startsWith('paused:')) return t('status.paused', { n: Math.max(1, Math.ceil((Number(e.slice(7)) - Date.now()) / 60000)) });
+  if (e === 'offline') return t('status.offline');
+  if (e === 'timeout') return t('status.timeout');
+  if (e === 'stopped') return t('status.stopped');
+  if (e === 'empty-page') return t('status.emptyPage');
+  if (e === 'needs-location') return t('status.needsLocation');
+  if (e === 'app-only') return t('status.appOnly');
+  if (e === 'browser-off') return t('status.browserOff');
+  if (e === 'no-delivery') return t('status.noDelivery');
   if (r.status === 'nomatch') return t('status.nomatch', { n: r.listings.length });
   if (r.status === 'ok') return '';
   return t(`status.${r.status}`);
@@ -116,5 +129,5 @@ export function summaryText(query: string, results: SiteResult[], t: T): string 
     const oos = b.inStock === false ? ` — ${t('badge.oos')}` : '';
     return `• ${r.site.name}: ${rupees(b.price)}${eff}${oos}${note}\n  ${b.url}`;
   });
-  return `🛒 "${query}"\n\n${lines.join('\n')}\n\nSastaKahan`;
+  return `🛒 ${query}\n\n${lines.join('\n')}\n\nSastaKahan`;
 }

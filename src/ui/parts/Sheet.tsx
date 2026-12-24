@@ -6,6 +6,8 @@ import { useLayer } from './layers.ts';
 
 interface Props {
   title: ReactNode;
+  /** The title in words, when `title` is more than text. */
+  label?: string;
   sub?: ReactNode;
   onClose: () => void;
   children: ReactNode | ((close: () => void) => ReactNode);
@@ -14,7 +16,7 @@ interface Props {
 }
 
 /** A panel from the bottom. Closes with Back, the ✕, a tap outside, or by dragging it down. */
-export function Sheet({ title, sub, onClose, children, foot }: Props) {
+export function Sheet({ title, label, sub, onClose, children, foot }: Props) {
   const t = useT();
   const [closing, setClosing] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -64,7 +66,7 @@ export function Sheet({ title, sub, onClose, children, foot }: Props) {
 
   return createPortal(
     <div className={`scrim ${closing ? 'closing' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
-      <div ref={box} className={`sheet ${foot ? 'has-foot' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} tabIndex={-1}>
+      <div ref={box} className={`sheet ${foot ? 'has-foot' : ''}`} role="dialog" aria-modal="true" aria-label={label ?? (typeof title === 'string' ? title : undefined)} tabIndex={-1}>
         <div className="sheet-head" onPointerDown={down} onPointerMove={track} onPointerUp={up} onPointerCancel={up}>
           <h2>{title}</h2>
           {sub && <p>{sub}</p>}
