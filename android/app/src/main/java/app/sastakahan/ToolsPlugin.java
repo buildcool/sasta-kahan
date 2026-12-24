@@ -36,6 +36,9 @@ import java.util.Locale;
 @CapacitorPlugin(name = "Tools")
 public class ToolsPlugin extends Plugin {
 
+    /** The hidden page open right now, if any (the app opens one at a time). UI thread only. */
+    private PageReader reader;
+
     /** Open a product link in the shop's app, where the user is logged in and sees their own coupons. */
     @PluginMethod
     public void openInApp(PluginCall call) {
@@ -110,6 +113,7 @@ public class ToolsPlugin extends Plugin {
         Intent intent = new Intent(getContext(), LoginActivity.class);
         intent.putExtra("url", url);
         intent.putExtra("title", call.getString("title", ""));
+        intent.putExtra("done", call.getString("done", "Done"));
         intent.putExtra("userAgent", call.getString("userAgent"));
         startActivityForResult(call, intent, "loginClosed");
     }
@@ -171,11 +175,22 @@ public class ToolsPlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             try {
                 ViewGroup parent = (ViewGroup) getBridge().getWebView().getParent();
-                new PageReader(getActivity(), parent, call).start();
+                reader = new PageReader(getActivity(), parent, call);
+                reader.start();
             } catch (RuntimeException e) {
                 // e.g. no WebView on this phone: the site just shows "check yourself"
                 call.reject(String.valueOf(e.getMessage()), "UNAVAILABLE");
             }
+        });
+    }
+
+    /** Stop the page being read (the user stopped the search or started another one). */
+    @PluginMethod
+    public void stopPage(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (reader != null) reader.stop();
+            reader = null;
+            call.resolve();
         });
     }
 
