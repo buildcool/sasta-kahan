@@ -124,13 +124,19 @@ A marigold price tag is our own mark; buttons are dark ink so they always stand 
 Each step ends with: all tests pass → screenshots checked (small and large phone, light and dark, English and Hindi) → commit → push → box ticked here.
 
 - [x] **0. Plan and safety net**: this file; the walk-through tests I used to find the glitches move into the repo.
-- [ ] **1. Look and parts**: logo, app icon, splash; colours, font, icons; shop/bank/UPI logos; sheet, switch, undo message, error screen.
-- [ ] **2. Home and search**
-- [ ] **3. Results, shop sheet, comparison chart**
-- [ ] **4. Watchlist and touchable price history**
-- [ ] **5. My cards and settings**
-- [ ] **6. Time-outs, retry, stop, offline, keyboard** (G2–G17)
-- [ ] **7. Full test round**: 320 to 600 px wide, light/dark, 3 languages, large text, slow and failing shops; fix what it finds
+- [x] **1. Look and parts**: logo, app icon, splash; colours, font, icons; shop/bank/UPI logos; sheet, switch, undo message, error screen.
+- [x] **2. Home and search**
+- [x] **3. Results, shop sheet, comparison chart**
+- [x] **4. Watchlist and touchable price history**
+- [x] **5. My cards and settings**
+- [x] **6. Time-outs, retry, stop, offline, keyboard** (G2–G17)
+- [x] **7. Full test round**: 320 to 600 px wide, light/dark, 3 languages, large text, slow and failing shops; fix what it finds
+  - Done on 2026-12-24 with the built app: 30 walk-throughs (6 combinations of size, language, theme and text size) with no
+    cut-off text, small buttons, broken pictures or contrast problems; all 17 glitches acted out and gone; about 7,000 random
+    taps on the built app (8,500 more on the development one) without a crash or a dead end; 828 tests.
+  - The round also found and fixed: saved data could be overwritten after a failed read; one odd saved entry stopped the app
+    from opening; tapping a saved card deleted it; "No shop has this" when most shops simply hadn't answered.
+  - How to repeat it: `scripts/ui/walk.cjs`, `glitches.cjs`, `monkey.cjs` (see README).
 - [ ] **8. Test APK** built on GitHub from this branch, for a check on a real phone
 - [ ] **9. Release** (needs your OK)
 

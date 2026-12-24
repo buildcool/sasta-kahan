@@ -5,6 +5,16 @@ import { Empty } from './controls.tsx';
 
 const REPO = import.meta.env.VITE_CONFIG_REPO as string | undefined;
 
+/** Keeps a screen as it is while nobody can see it, and catches it up when they can: hidden tabs cost nothing during a search. */
+export class Still extends Component<{ when: boolean; children: ReactNode }> {
+  shouldComponentUpdate(next: { when: boolean }) {
+    return !next.when;
+  }
+  render() {
+    return this.props.children;
+  }
+}
+
 /** A problem in one screen shows this instead of a blank app. Nothing saved is touched. */
 export class ErrorBoundary extends Component<{ children: ReactNode; onReset?: () => void }, { error?: Error }> {
   state: { error?: Error } = {};

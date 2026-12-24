@@ -15,7 +15,7 @@ import { walletSize } from './ui/cards/wallet.ts';
 import { summaryText } from './ui/format.ts';
 import { Home } from './ui/home/Home.tsx';
 import { SearchScreen } from './ui/home/SearchScreen.tsx';
-import { ErrorBoundary } from './ui/parts/Crash.tsx';
+import { ErrorBoundary, Still } from './ui/parts/Crash.tsx';
 import { useKeyboardFlag, useMode, useOnline } from './ui/parts/hooks.ts';
 import { Icon, type IconName } from './ui/parts/Icon.tsx';
 import { closeTop, useLayer } from './ui/parts/layers.ts';
@@ -223,7 +223,9 @@ function Shell() {
 
   const tabScreen = (id: Tab, children: ReactNode) => (
     <div key={id} className={`screen tabbed ${tab === id ? '' : 'off'}`} inert={tab !== id || covered}>
-      <ErrorBoundary>{children}</ErrorBoundary>
+      <ErrorBoundary>
+        <Still when={tab !== id || covered}>{children}</Still>
+      </ErrorBoundary>
     </div>
   );
 

@@ -54,7 +54,11 @@ export function compact(n: number, t: T): string {
   return n >= 1000 ? `${short(n / 1000)}k` : String(n);
 }
 
-export const shortDate = (d: string | number) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: typeof d === 'string' ? 'numeric' : undefined });
+// Made once: toLocaleDateString builds a new formatter for every date, which is slow in a list.
+const DAY = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' });
+const DAY_YEAR = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+/** "24 Dec" for a moment, "24 Dec 2026" for a date written as text. */
+export const shortDate = (d: string | number) => (typeof d === 'string' ? DAY_YEAR : DAY).format(new Date(d));
 
 export function ago(ts: number, t: T, now = Date.now()): string {
   const min = Math.floor((now - ts) / 60000);

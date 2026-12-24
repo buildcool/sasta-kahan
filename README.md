@@ -1,4 +1,4 @@
-# SastaKahan 🛒
+# SastaKahan
 
 Search a product once (or tap **Share → SastaKahan** in the Amazon/Flipkart app). The app checks the price on every shopping site and shows where it's cheapest, including the price **after your own bank card offers**.
 
@@ -12,7 +12,7 @@ Search a product once (or tap **Share → SastaKahan** in the Amazon/Flipkart ap
 | **Brand stores** | boAt, Noise, The Derma Co, Mamaearth: asked only when your search starts with the brand |
 | **Medicines & health** | PharmEasy, Netmeds, plus the big stores and quick-delivery apps for vitamins, protein, OTC medicines. Dose counts: Dolo 650 is not Dolo 500, a strip of 15 is not a strip of 30 |
 | **Quick delivery (live, needs your location)** | Blinkit, Zepto, Swiggy Instamart, BigBasket (BB Now), Flipkart Minutes, plus JioMart and DMart Ready. Prices and stock are for the store that delivers to you, with the delivery time (⚡ 10 min) |
-| **Sites (Check manually link)** | Vijay Sales, Purplle, Smytten, Amazon Now (it lives inside the Amazon app): you get a ready-made search link |
+| **Check these yourself (a link)** | Vijay Sales, Purplle, Smytten, Amazon Now (it lives inside the Amazon app): you get a ready-made search link |
 | **Smart site choice** | Only asks sites that sell that kind of thing (sunscreen → beauty sites, earbuds → electronics, cooker → home) |
 | **Same-product matching** | Brand, model number, size and variant must match. Accessories ("case for iPhone 15"), other versions ("15 Plus", "Salt Lite") and listings that don't show their size are never called *Same product*. Tap **Why this match?** to see what matched |
 | **Honest results** | A price far below every other site is flagged, out-of-stock items never win, and "found products but not this one" is shown separately from "not sold here" and "site blocked the check" |
@@ -26,7 +26,9 @@ Search a product once (or tap **Share → SastaKahan** in the Amazon/Flipkart ap
 | **Share, scan, paste** | Share a product from any shopping app, scan a barcode in a shop, or copy a link and open the app. Amazon search suggestions while typing |
 | **Open in app** | Opens the product in the shop's own app, where you're logged in and see your personal coupons |
 | **Site logins (beta)** | Optionally log in to a shop inside the app so checks see your member prices. Off by default; your login stays on the phone |
-| **Languages** | English, Hinglish, हिंदी |
+| **Graphs you can touch** | All shops side by side, and the price history of every watched product: slide a finger to read each price, date and shop |
+| **Time-outs** | Every wait ends: one shop 20 s, the whole search 75 s. Stop keeps the prices found so far, a failed shop has its own **Try again**, and refreshing keeps the old prices on screen |
+| **Languages** | English, Hinglish, हिंदी, light and dark |
 | **Backup** | Export your cards and watchlist as text, restore on a new phone |
 | **Updates** | The app tells you when a new APK is out on GitHub Releases |
 | **Privacy** | No account, no ads, no trackers, no affiliate links, no server. Everything stays on your phone |
@@ -39,7 +41,8 @@ config/offers.json      Standing card rewards (Amazon Pay ICICI, Flipkart Axis, 
 src/core/               All the logic: fetch → parse → match → offers → effective price → watchlist rules
 src/runner/             Background price checker (Capacitor Background Runner, no WebView)
 src/geo.ts              Pincode / area / GPS → delivery location
-src/ui/, src/App.tsx    Screens (React); text in src/strings.ts (English / Hinglish / Hindi)
+src/state/              What the screens show: the comparison, watchlist checks, saved data
+src/ui/, src/App.tsx    Screens (React); text in src/strings.ts (English / Hinglish / Hindi); styles in src/styles/
 android/                Capacitor Android app (+ ShareInPlugin, ToolsPlugin, LoginActivity, PageReader)
 tests/                  Saved real pages from each site + unit tests
 scripts/live-check.ts   Live check of every site from your phone
@@ -51,11 +54,15 @@ scripts/health-check.ts Daily check on GitHub Actions; opens an issue when a sit
 ```sh
 pkg install nodejs-lts git gh
 npm install
-npm test                      # 200 tests, saved real pages
+npm test                      # 800+ tests, saved real pages
 npm run test:runner           # background checker in QuickJS (pkg install quickjs-ng)
 npm run live -- "boat airdopes 141"   # real check of all sites, prints a table
 npm run live -- "amul taaza toned milk 500 ml" --pin=560034 --lat=12.9352 --lng=77.6245   # + quick-delivery sites
 npm run dev                   # open http://localhost:5173 in Chrome on the same phone
+# With `npm run dev -- --port 5173` running (needs Playwright):
+node scripts/ui/walk.cjs shots main en light 360   # a picture of every screen + checks (groups: main first fail more detail)
+node scripts/ui/glitches.cjs  # acts out every glitch from docs/UI-PLAN.md
+node scripts/ui/monkey.cjs 60 # taps around at random and reports crashes and dead ends
 ```
 
 ## Get the APK (no laptop needed)
@@ -73,7 +80,7 @@ Back up `~/.sastakahan/`. If you lose it, the next APK won't install as an updat
 
 ## When a site breaks
 
-Sites change their pages sometimes. A broken site doesn't break the app; it just shows **Check manually**.
+Sites change their pages sometimes. A broken site doesn't break the app; it just shows "Couldn't load" with **Try again**.
 
 1. Run `npm run live -- "<a product>"` and find the site showing `empty` or `error`.
 2. Run `npm run live -- "<product>" --save` to save the new page into `tests/fixtures/`.

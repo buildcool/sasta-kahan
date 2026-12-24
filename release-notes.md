@@ -1,4 +1,35 @@
-## What's new: glitch fixes
+## What's new in 2.0: a completely new look
+
+**New design, every screen**
+- New logo, app icon and start screen. Real logos for every shop, bank and UPI app, so you see at a glance who is who.
+- **The answer first:** the cheapest price, where it is, how it was worked out (coupon, your card offer, delivery) and one **Buy** button. Below it, every shop as one short row.
+- Tap a shop for the full bill, all its offers and other pack sizes.
+- Home shows price drops, your recent products with picture and last price, and categories with pictures.
+- Works in English, Hinglish and Hindi, light and dark, on small phones and with large text.
+
+**Graphs you can touch**
+- Slide your finger over a graph to read each price, shop and date.
+- Compare all shops side by side with their logos. Price history for 1 week, 1 month, 3 months or all.
+- One-tap price alerts: 5%, 10% or 20% cheaper, or your own price.
+
+**No more waiting forever**
+- Every shop has a time limit and the whole search always ends. A shop that didn't answer has its own **Try again**.
+- **Stop** keeps the prices found so far. **Refresh** keeps the old prices on screen until the new ones are in.
+- No internet? The app says so and continues by itself when you're back online.
+
+**Your data is safer**
+- Removed something by mistake? **Undo** brings it back, with its price history.
+- Saved cards, watchlist and searches can't be overwritten when the phone's storage has a hiccup.
+- If something ever breaks you get a "Restart the app" screen, not a blank page.
+
+**Also fixed**
+- You stay where you were in the list when you come back to it, and Back always goes one step back.
+- The keyboard closes after a search and no longer pushes the tab bar up.
+- "Check all" in the watchlist goes on when you open another tab.
+- Tapping a price alert opens that product.
+- No white or English flash at the start when you use dark mode or Hindi.
+
+## Glitch fixes since 1.3
 
 **Screens and navigation**
 - The top bar no longer hides under the phone's status bar, and the status bar icons stay readable in light and dark mode.

@@ -88,6 +88,13 @@ const browserCache = new Map<string, { at: number; res: PageResult }>();
 const setupCache = new Map<string, { at: number; result: SetupResult }>();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+let readers: Promise<unknown> = Promise.resolve();
+/**
+ * Wait here before reading a shop's page. That takes up to 0.3 s on a cheap phone, and answers tend to arrive together:
+ * one at a time, with a moment in between for the screen to draw and for taps (Stop!) to be heard.
+ */
+const turnToRead = () => (readers = readers.then(() => sleep(4)));
+
 let browserChain: Promise<unknown> = Promise.resolve();
 /** Hidden-browser pages are heavy: open one at a time. */
 function oneAtATime<T>(fn: () => Promise<T>): Promise<T> {
@@ -189,13 +196,18 @@ async function searchSiteOnce(site: SiteConfig, query: string, ref: Reference, o
   // Quick-commerce sites send the location in headers/cookies, so it's part of the key.
   const key = `${req.method} ${req.url} ${req.body ?? ''} ${locationKey(loc)}`;
   const hit = searchCache.get(key);
-  if (!fresh && hit && Date.now() - hit.at < CACHE_MS) return { check: readSearch(site, hit.res, ref), at: hit.at };
+  if (!fresh && hit && Date.now() - hit.at < CACHE_MS) {
+    await turnToRead();
+    return { check: readSearch(site, hit.res, ref), at: hit.at };
+  }
   let res = await fetchWithDc(net, req, vars, build);
+  await turnToRead();
   let check = readSearch(site, res, ref);
   if (check.reason === 'empty-page') {
     // A busy-moment empty page: one calm retry usually gets the real results.
     await sleep(1500);
     res = await fetchWithDc(net, build(vars), vars, build);
+    await turnToRead();
     check = readSearch(site, res, ref);
   }
   if (check.status === 'blocked' && site.browser?.fallback && net.readPage) return viaBrowser(site, query, ref, vars, opts);
@@ -231,6 +243,7 @@ async function productPage(site: SiteConfig, url: string, fresh?: boolean) {
     const res = await fetchText({ url, method: 'GET', headers: {} });
     if (res.status === 403 || res.status === 429) noteBlocked(site.id);
     if (res.status !== 200) return undefined;
+    await turnToRead();
     const page = { at: Date.now(), ...readProductPage(res.body, site.id) };
     pageCache.set(url, page);
     return page;

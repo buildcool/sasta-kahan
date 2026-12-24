@@ -29,7 +29,7 @@ export async function checkForUpdate(build: number, force = false): Promise<Upda
     const rel = JSON.parse(res.body) as { tag_name?: string; assets?: { name: string; browser_download_url: string }[] };
     const tag = rel.tag_name ?? '';
     const apk = rel.assets?.find((a) => a.name.endsWith('.apk'));
-    // Tags are v1.<minor>.<CI run number>; the run number is also the APK's versionCode.
+    // Tags are v<major>.<minor>.<CI run number>; the run number is also the APK's versionCode.
     latest = { version: tag.replace(/^v/, ''), build: Number(tag.split('.').at(-1)) || 0, url: apk?.browser_download_url ?? `https://github.com/${REPO}/releases/latest` };
     localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), latest }));
   }
