@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 interface Brand {
   name: string;
   web?: string[];
-  play?: string;
+  play?: string | string[];
 }
 const out = process.argv[2] ?? 'logos-out';
 const list = JSON.parse(readFileSync(new URL('./brands.json', import.meta.url), 'utf8')) as Record<'shops' | 'banks' | 'pay', Record<string, Brand>>;
@@ -56,19 +56,31 @@ async function playIcon(id: string) {
   return { url: meta('og:image'), title: meta('og:title') };
 }
 
+/** The picture's type from its first bytes: servers often send the wrong one, and ImageMagick goes by file name. */
+function kindOf(b: Buffer): string {
+  if (b.subarray(0, 4).toString('hex') === '89504e47') return 'png';
+  if (b[0] === 0xff && b[1] === 0xd8) return 'jpg';
+  if (b.subarray(0, 4).toString('latin1') === 'GIF8') return 'gif';
+  if (b.subarray(8, 12).toString('latin1') === 'WEBP') return 'webp';
+  if (b.subarray(0, 4).toString('hex') === '00000100') return 'ico';
+  if (/<svg[\s>]/.test(b.subarray(0, 2000).toString('utf8'))) return 'svg';
+  return '';
+}
+
 /** Save as a 192 px PNG; says how big the original was. */
 function save(name: string, body: Buffer): string {
-  const raw = `${out}/${name}.raw`;
+  const kind = kindOf(body);
+  if (!kind) return `not a picture: ${JSON.stringify(body.subarray(0, 40).toString('latin1'))}`;
+  const raw = `${out}/${name}-original.${kind}`;
   writeFileSync(raw, body);
   try {
-    const svg = /^\s*(<\?xml|<svg|<!--)/.test(body.subarray(0, 200).toString('utf8'));
-    const dims = execFileSync('identify', ['-format', '%wx%h\n', svg ? `svg:${raw}` : raw], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim().split('\n');
+    const dims = execFileSync('identify', ['-format', '%wx%h\n', `${kind}:${raw}`], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim().split('\n');
     const areas = dims.map((d) => d.split('x').map(Number)).map(([w, h]) => w * h);
     const best = areas.indexOf(Math.max(...areas)); // an .ico holds several sizes
-    execFileSync('convert', ['-background', 'none', ...(svg ? ['-density', '600'] : []), `${svg ? 'svg:' : ''}${raw}[${best}]`, '-resize', '192x192', '-gravity', 'center', '-extent', '192x192', '-strip', `png32:${out}/${name}.png`], { stdio: 'pipe' });
-    return `${dims[best]}${svg ? ' svg' : ''}`;
+    execFileSync('convert', ['-background', 'none', ...(kind === 'svg' ? ['-density', '600'] : []), `${kind}:${raw}[${best}]`, '-resize', '192x192', '-gravity', 'center', '-extent', '192x192', '-strip', `png32:${out}/${name}.png`], { stdio: 'pipe' });
+    return `${dims[best]} ${kind}`;
   } catch (e) {
-    return `unreadable (${String((e as Error).message).split('\n')[0].slice(0, 80)})`;
+    return `unreadable ${kind} (${String((e as { stderr?: Buffer }).stderr ?? e).split('\n')[0].slice(0, 120)})`;
   } finally {
     rmSync(raw, { force: true });
   }
@@ -94,14 +106,15 @@ async function one(kind: string, id: string, b: Brand): Promise<string[]> {
       log.push(`${kind}-${id}\tpage\tfailed ${(e as Error).message}\t${page}`);
     }
   }
-  if (b.play) {
+  for (const id2 of [b.play ?? []].flat()) {
     try {
-      const p = await playIcon(b.play);
+      const p = await playIcon(id2);
       const { body } = await get(p.url.replace(/=[^/]*$/, '') + '=w384', 'image/*');
       const name = `${kind}-${id}-play`;
-      log.push(`${name}\tplay\t${save(name, body)}\t${b.play} "${p.title}"`);
+      log.push(`${name}\tplay\t${save(name, body)}\t${id2} "${p.title}"`);
+      break;
     } catch (e) {
-      log.push(`${kind}-${id}-play\tplay\tfailed ${(e as Error).message}\t${b.play}`);
+      log.push(`${kind}-${id}-play\tplay\tfailed ${(e as Error).message}\t${id2}`);
     }
   }
   return log;
