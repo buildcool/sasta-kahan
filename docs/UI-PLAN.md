@@ -137,7 +137,8 @@ Each step ends with: all tests pass → screenshots checked (small and large pho
   - The round also found and fixed: saved data could be overwritten after a failed read; one odd saved entry stopped the app
     from opening; tapping a saved card deleted it; "No shop has this" when most shops simply hadn't answered.
   - How to repeat it: `scripts/ui/walk.cjs`, `glitches.cjs`, `monkey.cjs` (see README).
-- [ ] **8. Test APK** built on GitHub from this branch, for a check on a real phone
+- [x] **8. Test APK** built on GitHub from this branch (2.0.9, same signing key as the released app). Still to do by a person:
+  try it on a real phone: start screen, shop login, stopping Zepto/Instamart, tapping an alert, barcode scan.
 - [ ] **9. Release** (needs your OK)
 
 ### Later (not part of this round)

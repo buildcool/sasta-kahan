@@ -229,6 +229,8 @@ describe('texts', () => {
     expect(translate('en', 'cmp.failed', { n: 3 })).toBe('Couldn’t check 3 shops');
     expect(translate('en', 'ago.day', { n: 1 })).toBe('1 day ago');
     expect(translate('hi', 'cmp.failed', { n: 1 })).not.toContain('{');
+    expect(translate('hinglish', 'cmp.none', { n: 1 })).toBe('1 shop pe nahi mila');
+    expect(translate('hinglish', 'cmp.none', { n: 3 })).toBe('3 shops pe nahi mila');
   });
 });
 
