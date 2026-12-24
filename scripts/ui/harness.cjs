@@ -43,6 +43,8 @@ async function open({ width = 390, height = 844, theme = 'light', lang = 'en', d
     if (!f) return r.fulfill({ status: 404, body: 'nope' }).catch(() => {});
     r.fulfill({ status: 200, body: fs.readFileSync(FX + f, 'utf8'), contentType: f.endsWith('json') ? 'application/json' : 'text/html' }).catch(() => {});
   });
+  // In the app these files are on the phone, so they must also be there when the test cuts the internet.
+  await p.route(/localhost:5173\/src\/assets\/.*\.webp$/, (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: fs.readFileSync(require('path').join(__dirname, '../..', new URL(r.request().url()).pathname)) }));
   await p.route(/jsdelivr|api\.github\.com|nominatim|openstreetmap/, (r) => r.fulfill({ status: 404, body: '' }));
   await p.route((u) => !u.href.startsWith('http://localhost') && /\.(jpg|jpeg|png|webp|avif)|images|media|rukminim|assets/i.test(u.href), (r) =>
     images ? r.fulfill({ status: 200, contentType: 'image/svg+xml', body: productSvg(hash(r.request().url())) }) : r.abort());

@@ -19,6 +19,7 @@ import { ErrorBoundary } from './ui/parts/Crash.tsx';
 import { useKeyboardFlag, useMode, useOnline } from './ui/parts/hooks.ts';
 import { Icon, type IconName } from './ui/parts/Icon.tsx';
 import { closeTop, useLayer } from './ui/parts/layers.ts';
+import { onSaveFailed } from './storage.ts';
 import { SnackHost, useSnack } from './ui/parts/snack.tsx';
 import { Results } from './ui/results/Results.tsx';
 import { PlaceSheet } from './ui/settings/PlaceSheet.tsx';
@@ -97,6 +98,8 @@ function Shell() {
   useEffect(() => {
     if (online) compare.backOnline();
   }, [online]);
+
+  useEffect(() => onSaveFailed(() => snack(live.current.t('save.failed'))), [snack]);
 
   useEffect(() => {
     const lookAtClipboard = async () => {
@@ -192,14 +195,15 @@ function Shell() {
   const watchCurrent = async () => {
     if (!current?.ref || !watchId) return;
     if (isWatched) return openWatched(watchId);
-    await watching.add({ query: current.query, refTitle: current.ref.mode === 'product' ? current.ref.text : undefined, title: current.label, image: pictureOf(current) }, current.results);
+    const added = await watching.add({ query: current.query, refTitle: current.ref.mode === 'product' ? current.ref.text : undefined, title: current.label, image: pictureOf(current) }, current.results);
+    if (!added) return;
     snack(t('watch.added'), { label: t('watch.addedDo'), run: () => openWatched(watchId) });
     void ensureNotificationPermission();
   };
   const removeWatched = async (id: string, key: number) => {
     closePage(key);
     const putBack = await watching.remove(id);
-    snack(t('watch.removed'), putBack && { label: t('do.undo'), run: putBack });
+    if (putBack) snack(t('watch.removed'), { label: t('do.undo'), run: putBack });
   };
   const share = async () => {
     if (!current) return;
@@ -268,7 +272,7 @@ function Shell() {
           onBackground={() => saved.change({ background: true })}
         />,
       )}
-      {tabScreen('cards', <MyCards wallet={wallet} memberships={config.memberships} offersUpdated={config.offersUpdated} onChange={setWallet} />)}
+      {tabScreen('cards', ready && <MyCards wallet={wallet} memberships={config.memberships} offersUpdated={config.offersUpdated} onChange={setWallet} />)}
       {tabScreen(
         'settings',
         <Settings

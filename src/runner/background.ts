@@ -97,7 +97,9 @@ export async function checkWatchlist(now = Date.now()): Promise<number> {
     if (!anyAnswer(results)) break; // offline or every site blocked: leave the items due for the next run
     const { item: next, alert } = applyCheck(item, lowestExact(results), Date.now());
     // Save after every item: the OS can stop background work at any moment.
-    CapacitorKV.set('watch', JSON.stringify(mergeItems(kvGet<WatchItem[]>('watch', []), [next])));
+    // An empty list here means it could not be read (or the user cleared it just now): saving would wipe it.
+    const stored = kvGet<WatchItem[]>('watch', []);
+    if (stored.length) CapacitorKV.set('watch', JSON.stringify(mergeItems(stored, [next])));
     if (alert) {
       const { title, body } = alertText(alert, next, lang);
       // Without an actionTypeId the plugin doesn't tell the app about the tap.

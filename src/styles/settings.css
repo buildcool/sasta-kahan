@@ -31,9 +31,12 @@
   margin-top: 8px;
 }
 .credits li {
-  padding: 5px 4px;
+  padding: 0 4px;
 }
 .credits a {
+  display: inline-block;
+  min-width: 44px;
+  padding: 11px 0;
   text-decoration: underline;
   text-decoration-color: var(--ink-3);
   text-underline-offset: 3px;

@@ -431,6 +431,7 @@ const S = {
   'credits.used': ['Made with', 'Inse bana hai', 'इनसे बना है'],
   'credits.texts': ['Licence texts', 'Licence ka text', 'लाइसेंस का टेक्स्ट'],
 
+  'save.failed': ['Couldn’t save. Is your phone’s storage full?', 'Save nahi hua. Phone ki storage full hai kya?', 'सेव नहीं हुआ। क्या फ़ोन की स्टोरेज भर गई है?'],
   'crash.title': ['Something broke', 'Kuch toot gaya', 'कुछ गड़बड़ हो गई'],
   'crash.text': ['Sorry about that. Your cards and watchlist are safe.', 'Sorry. Aapke cards aur watchlist safe hain.', 'माफ़ कीजिए। आपके कार्ड और वॉचलिस्ट सुरक्षित हैं।'],
   'crash.reload': ['Restart the app', 'App dobara chalao', 'ऐप फिर से चलाएँ'],

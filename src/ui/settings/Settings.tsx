@@ -309,7 +309,7 @@ function ShopList({ shops }: { shops: SiteConfig[] }) {
       {groups
         .filter((g) => g.list.length)
         .map((g) => (
-          <div key={g.title}>
+          <div key={g.title} tabIndex={0}>
             <h3 className="group-title">{g.title}</h3>
             <div className="wait-grid still">
               {g.list.map((s) => (

@@ -55,8 +55,9 @@ export function Results(p: ResultsProps) {
         <button className="icon-btn" aria-label={t('a11y.back')} onClick={p.onBack}>
           <Icon name="arrow-left" />
         </button>
-        <button className="pill" onClick={() => p.onSearch(typed)} aria-label={t('cmp.change')}>
+        <button className="pill" onClick={() => p.onSearch(typed)}>
           <Icon name="magnifying-glass" size={18} />
+          <span className="sr">{t('cmp.change')}:</span>
           <span className="clip1">{c.label || (c.phase === 'reading' ? t(c.reading === 'barcode' ? 'cmp.readingCode' : 'cmp.reading') : shortUrl(c.text))}</span>
         </button>
         {found && (
@@ -202,7 +203,7 @@ function Found({ c, view, wallet, version, membershipName, onStop, onRefresh, on
 
           <div ref={best}>
             {winner ? (
-              <BestPrice r={winner} soFar={searching} saves={view.saves} suggestCards={noCards} onBuy={() => buy(winner)} onOpen={() => setOpen(winner.site.id)} onCards={onCards} />
+              <BestPrice r={winner} soFar={searching || !!c.stopped} saves={view.saves} suggestCards={noCards} onBuy={() => buy(winner)} onOpen={() => setOpen(winner.site.id)} onCards={onCards} />
             ) : view.found.length > 0 ? (
               !searching && <SoldOut watched={watched} onWatch={onWatch} />
             ) : searching ? (

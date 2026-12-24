@@ -212,7 +212,7 @@
 .textbtn::after {
   content: '';
   position: absolute;
-  inset: -6px 0;
+  inset: -6px -10px;
 }
 .icon-btn {
   display: grid;
@@ -231,6 +231,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  justify-content: flex-end;
+  min-width: 36px;
   min-height: 36px;
   color: var(--ink);
   font-size: var(--t-sm);

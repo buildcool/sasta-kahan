@@ -4,35 +4,23 @@ import type { SiteResult, Wallet } from './core/types.ts';
 import { alertId, alertText } from './core/alerts.ts';
 import { anyAnswer, applyCheck, isStale, lowestExact, mergeItems, type WatchItem } from './core/watchLogic.ts';
 import { notify } from './native.ts';
-import { loadWatch, saveWatch } from './storage.ts';
+import { editWatch, loadWatch } from './storage.ts';
 import type { Lang } from './strings.ts';
 
 /** Same as the background checker's interval: no point re-checking more often on app open. */
 export const RECHECK_MS = 4 * 60 * 60 * 1000;
 
 export async function addToWatch(item: Omit<WatchItem, 'id' | 'history' | 'lastChecked'>, results: SiteResult[]): Promise<WatchItem[]> {
-  const items = await loadWatch();
   const id = (item.refTitle ?? item.query).toLowerCase();
-  if (items.some((x) => x.id === id)) return items;
-  items.unshift(applyCheck({ ...item, id, history: [], lastChecked: 0 }, lowestExact(results)).item);
-  await saveWatch(items);
-  return items;
+  const added = applyCheck({ ...item, id, history: [], lastChecked: 0 }, lowestExact(results)).item;
+  return editWatch((items) => (items.some((x) => x.id === id) ? items : [added, ...items]));
 }
 
-export async function removeFromWatch(id: string): Promise<WatchItem[]> {
-  const items = (await loadWatch()).filter((x) => x.id !== id);
-  await saveWatch(items);
-  return items;
-}
+export const removeFromWatch = (id: string): Promise<WatchItem[]> => editWatch((items) => items.filter((x) => x.id !== id));
 
 /** Undo a removal: the item comes back where it was, with its price history. */
-export async function putBack(item: WatchItem, index: number): Promise<WatchItem[]> {
-  const items = await loadWatch();
-  if (items.some((x) => x.id === item.id)) return items;
-  items.splice(Math.min(index, items.length), 0, item);
-  await saveWatch(items);
-  return items;
-}
+export const putBack = (item: WatchItem, index: number): Promise<WatchItem[]> =>
+  editWatch((items) => (items.some((x) => x.id === item.id) ? items : [...items.slice(0, index), item, ...items.slice(index)]));
 
 /** Delivery location and native helpers, so quick-commerce prices count too. */
 export type CheckContext = Pick<SearchInput, 'location' | 'net'>;
@@ -48,8 +36,7 @@ export async function checkItem(item: WatchItem, wallet: Wallet, lang: Lang, ctx
   });
   if (!anyAnswer(results)) throw new Error('no-answer'); // keep the item due, so it's checked again soon
   const { item: next, alert } = applyCheck(item, lowestExact(results));
-  const items = mergeItems(await loadWatch(), [next]);
-  await saveWatch(items);
+  const items = await editWatch((stored) => mergeItems(stored, [next]));
   if (alert) {
     const { title, body } = alertText(alert, next, lang);
     await notify(title, body, alertId(next.id));

@@ -81,7 +81,7 @@ export function Home(p: HomeProps) {
             </button>
           )}
         </div>
-        <div className="hero-shops" role="img" aria-label={t('home.shops', { shops: front.map((s) => s.name).join(', ') })}>
+        <div className="hero-shops" role="img" tabIndex={0} aria-label={t('home.shops', { shops: front.map((s) => s.name).join(', ') })}>
           {front.map((s) => (
             <Logo key={s.id} id={s.id} name={s.name} size={38} />
           ))}

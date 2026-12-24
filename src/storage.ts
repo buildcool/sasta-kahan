@@ -1,6 +1,7 @@
 import { Preferences } from '@capacitor/preferences';
 import { EMPTY_WALLET } from './core/effectivePrice.ts';
 import { asLocation, type UserLocation } from './core/location.ts';
+import { withLimit } from './core/limit.ts';
 import type { UserCard, Wallet } from './core/types.ts';
 import type { PricePoint, WatchItem } from './core/watchLogic.ts';
 import type { Lang } from './strings.ts';
@@ -10,17 +11,76 @@ export type { PricePoint, WatchItem };
 // Everything is stored on the phone only — no account, no server.
 // The background price checker reads the same keys ("watch", "settings", "wallet").
 
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function readText(key: string): Promise<string | null> {
+  let error: unknown;
+  for (const wait of [0, 150, 600]) {
+    if (wait) await pause(wait);
+    try {
+      return (await withLimit(Preferences.get({ key }), 4000)).value;
+    } catch (e) {
+      error = e;
+    }
+  }
+  throw error;
+}
+
+/**
+ * What is saved under `key`, or `fallback` when nothing is.
+ * A read that fails throws: taking it for "nothing saved" would let the next save wipe the user's data.
+ */
 async function get<T>(key: string, fallback: T): Promise<T> {
+  const text = await readText(key);
+  if (!text) return fallback;
   try {
-    const { value } = await Preferences.get({ key });
-    return value ? (JSON.parse(value) as T) : fallback;
+    return JSON.parse(text) as T;
   } catch {
+    // Unreadable for good (a save cut off halfway): start fresh, but keep the text.
+    await Preferences.set({ key: `${key}.broken`, value: text }).catch(() => undefined);
     return fallback;
   }
 }
 
+/** Keep trying: for the first read, before which nothing may be saved over it. */
+export async function untilRead<T>(read: () => Promise<T>): Promise<T> {
+  for (let wait = 1000; ; wait = Math.min(wait * 2, 15_000)) {
+    try {
+      return await read();
+    } catch {
+      await pause(wait);
+    }
+  }
+}
+
+let saveFailed = () => {};
+/** Tell the user when something could not be saved (the phone's storage is full). */
+export const onSaveFailed = (cb: () => void) => void (saveFailed = cb);
+
 async function set(key: string, value: unknown): Promise<void> {
-  await Preferences.set({ key, value: JSON.stringify(value) });
+  try {
+    await withLimit(Preferences.set({ key, value: JSON.stringify(value) }), 8000);
+  } catch (e) {
+    saveFailed();
+    throw e;
+  }
+}
+
+const queues = new Map<string, Promise<unknown>>();
+/** Read, change and save, one change at a time: two at once would each save over the other's. */
+function edit<T>(key: string, fallback: T, change: (now: T) => T): Promise<T> {
+  const run = async () => {
+    const now = await get(key, fallback).catch((e: unknown) => {
+      saveFailed();
+      throw e;
+    });
+    const next = change(now);
+    if (next !== now) await set(key, next);
+    return next;
+  };
+  const done = (queues.get(key) ?? Promise.resolve()).then(run, run);
+  queues.set(key, done);
+  return done;
 }
 
 export async function loadWallet(): Promise<Wallet> {
@@ -47,41 +107,25 @@ export interface Recent {
 
 export const recentKey = (r: Pick<Recent, 'query' | 'refTitle'>) => (r.refTitle ?? r.query).toLowerCase();
 
-export async function loadRecent(): Promise<Recent[]> {
-  const list = await get<(Recent | string)[]>('recent', []);
-  return list.map((r) => (typeof r === 'string' ? { query: r, label: r } : r));
-}
+// Before 1.1 only the words were saved.
+const asRecents = (list: (Recent | string)[]): Recent[] => list.map((r) => (typeof r === 'string' ? { query: r, label: r } : r));
+export const loadRecent = async (): Promise<Recent[]> => asRecents(await get<(Recent | string)[]>('recent', []));
+const editRecent = (change: (list: Recent[]) => Recent[]) => edit<Recent[]>('recent', [], (list) => change(asRecents(list)));
 
 /** Put a search at the top of the list, keeping the picture and price it had. */
-export async function addRecent(r: Recent): Promise<Recent[]> {
-  const old = await loadRecent();
-  const before = old.find((x) => recentKey(x) === recentKey(r));
-  const list = [{ ...before, ...r }, ...old.filter((x) => x !== before)].slice(0, 12);
-  await set('recent', list);
-  return list;
-}
+export const addRecent = (r: Recent): Promise<Recent[]> =>
+  editRecent((old) => {
+    const before = old.find((x) => recentKey(x) === recentKey(r));
+    return [{ ...before, ...r }, ...old.filter((x) => x !== before)].slice(0, 12);
+  });
 
 /** Save what a comparison found with its search (if it is still in the list). */
-export async function updateRecent(key: string, found: Pick<Recent, 'image' | 'price' | 'site' | 'at'>): Promise<Recent[]> {
-  const list = (await loadRecent()).map((x) => (recentKey(x) === key ? { ...x, ...found } : x));
-  await set('recent', list);
-  return list;
-}
+export const updateRecent = (key: string, found: Pick<Recent, 'image' | 'price' | 'site' | 'at'>): Promise<Recent[]> =>
+  editRecent((list) => list.map((x) => (recentKey(x) === key ? { ...x, ...found } : x)));
 
-export async function removeRecent(key: string): Promise<Recent[]> {
-  const list = (await loadRecent()).filter((x) => recentKey(x) !== key);
-  await set('recent', list);
-  return list;
-}
-export async function restoreRecent(list: Recent[]): Promise<Recent[]> {
-  await set('recent', list);
-  return list;
-}
-
-export async function clearRecent(): Promise<Recent[]> {
-  await set('recent', []);
-  return [];
-}
+export const removeRecent = (key: string): Promise<Recent[]> => editRecent((list) => list.filter((x) => recentKey(x) !== key));
+export const restoreRecent = (list: Recent[]): Promise<Recent[]> => editRecent(() => list);
+export const clearRecent = (): Promise<Recent[]> => editRecent(() => []);
 
 export interface Settings {
   lang?: Lang;
@@ -143,13 +187,10 @@ export async function saveLocation(loc: UserLocation | undefined): Promise<void>
 }
 
 export const loadWatch = () => get<WatchItem[]>('watch', []);
-export const saveWatch = (items: WatchItem[]) => set('watch', items);
+/** Change the saved watchlist; returns the new one. */
+export const editWatch = (change: (items: WatchItem[]) => WatchItem[]): Promise<WatchItem[]> => edit<WatchItem[]>('watch', [], change);
 
-export async function updateWatchItem(id: string, patch: Partial<WatchItem>): Promise<WatchItem[]> {
-  const items = (await loadWatch()).map((x) => (x.id === id ? { ...x, ...patch } : x));
-  await saveWatch(items);
-  return items;
-}
+export const updateWatchItem = (id: string, patch: Partial<WatchItem>): Promise<WatchItem[]> => editWatch((items) => items.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
 /** Everything worth keeping, as text the user can save anywhere (WhatsApp to self, Drive, notes). */
 export async function exportBackup(): Promise<string> {
@@ -170,9 +211,11 @@ export async function importBackup(text: string): Promise<number> {
     settings?: Partial<Settings>;
   };
   if (data.app !== 'sastakahan' || !Array.isArray(data.watch)) throw new Error('bad-backup');
-  const current = await loadWatch();
-  const ids = new Set(current.map((x) => x.id));
-  await saveWatch([...current, ...data.watch.filter((x) => x && typeof x.id === 'string' && !ids.has(x.id))]);
+  const { watch } = data;
+  await editWatch((current) => {
+    const ids = new Set(current.map((x) => x.id));
+    return [...current, ...watch.filter((x) => x && typeof x.id === 'string' && !ids.has(x.id))];
+  });
   if (data.wallet) await saveWallet({ ...EMPTY_WALLET, ...data.wallet });
   if (Array.isArray(data.recent)) await set('recent', data.recent);
   if (data.settings) await saveSettings({ ...(await loadSettings()), ...data.settings });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Membership } from '../../core/config.ts';
 import { BANKS, COBRANDS, PAY_APPS } from '../../core/offers.ts';
 import type { UserCard, Wallet } from '../../core/types.ts';
@@ -30,6 +30,8 @@ export function MyCards({ wallet, memberships, offersUpdated, onChange, onBack }
   const [find, setFind] = useState('');
   const [allBanks, setAllBanks] = useState(false);
   const [bank, setBank] = useState<string>();
+  const latest = useRef(wallet);
+  useEffect(() => void (latest.current = wallet), [wallet]);
   const q = find.trim().toLowerCase();
   const matching = q ? BANKS.filter((b) => b.name.toLowerCase().includes(q) || b.id.includes(q)) : BANKS;
   const banks = q || allBanks ? matching : matching.slice(0, BANKS_SHOWN);
@@ -38,7 +40,8 @@ export function MyCards({ wallet, memberships, offersUpdated, onChange, onBack }
 
   const remove = (c: UserCard) => {
     onChange(toggleCard(wallet, c));
-    snack(t('cards.removed', { name: cardName(c) }), { label: t('do.undo'), run: () => onChange(wallet) });
+    // Undo puts back this card only: other changes made meanwhile stay.
+    snack(t('cards.removed', { name: cardName(c) }), { label: t('do.undo'), run: () => void (hasCard(latest.current, c) || onChange(toggleCard(latest.current, c))) });
   };
 
   return (
@@ -66,14 +69,16 @@ export function MyCards({ wallet, memberships, offersUpdated, onChange, onBack }
           {wallet.cards.length > 0 ? (
             <div className="deck">
               {wallet.cards.map((c, i) => (
-                <button key={cardKey(c)} className={`bank-card tint-${i % TINTS}`} onClick={() => remove(c)} aria-label={t('cards.remove', { name: cardName(c) })}>
-                  <Logo id={c.card ? cobrandLogo(c.card) : c.bank} name={cardName(c)} size={34} />
-                  <span className="bank-card-x">
+                <div key={cardKey(c)} className="deck-card">
+                  <button className={`bank-card tint-${i % TINTS}`} aria-haspopup="dialog" onClick={() => setBank(c.bank)}>
+                    <Logo id={c.card ? cobrandLogo(c.card) : c.bank} name={cardName(c)} size={34} />
+                    <b className="clip2">{cardName(c)}</b>
+                    <span>{t(c.type === 'credit' ? 'cards.credit' : 'cards.debit')}</span>
+                  </button>
+                  <button className="bank-card-x" onClick={() => remove(c)} aria-label={t('cards.remove', { name: cardName(c) })}>
                     <Icon name="x-bold" size={12} />
-                  </span>
-                  <b className="clip2">{cardName(c)}</b>
-                  <span>{t(c.type === 'credit' ? 'cards.credit' : 'cards.debit')}</span>
-                </button>
+                  </button>
+                </div>
               ))}
             </div>
           ) : (

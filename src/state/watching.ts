@@ -1,7 +1,7 @@
 import { expandWallet } from '../core/effectivePrice.ts';
 import type { SiteResult, Wallet } from '../core/types.ts';
 import { priceChange, type WatchItem } from '../core/watchLogic.ts';
-import { loadWatch, updateWatchItem } from '../storage.ts';
+import { loadWatch, untilRead, updateWatchItem } from '../storage.ts';
 import type { Lang } from '../strings.ts';
 import { addToWatch, checkItem, checkStale, putBack, removeFromWatch, type CheckContext } from '../watch.ts';
 import { Store } from './store.ts';
@@ -38,9 +38,19 @@ export class WatchStore extends Store<WatchState> {
     super({ checking: {}, failed: {} });
   }
 
-  readonly load = async () => this.set({ items: await loadWatch() });
+  readonly load = async () => this.set({ items: await untilRead(loadWatch) });
 
-  readonly add = async (item: Pick<WatchItem, 'query' | 'refTitle' | 'title' | 'image'>, results: SiteResult[]) => this.set({ items: await addToWatch(item, results) });
+  /** Show the changed list; false when the phone couldn't save it (the user has been told). */
+  private keep = async (list: Promise<WatchItem[]>): Promise<boolean> => {
+    try {
+      this.set({ items: await list });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  readonly add = (item: Pick<WatchItem, 'query' | 'refTitle' | 'title' | 'image'>, results: SiteResult[]): Promise<boolean> => this.keep(addToWatch(item, results));
 
   /** Remove an item; the function it returns puts it back. */
   readonly remove = async (id: string): Promise<(() => void) | undefined> => {
@@ -48,11 +58,11 @@ export class WatchStore extends Store<WatchState> {
     const index = items.findIndex((x) => x.id === id);
     if (index < 0) return undefined;
     const item = items[index];
-    this.set({ items: await removeFromWatch(id) });
-    return () => void putBack(item, index).then((back) => this.set({ items: back }));
+    if (!(await this.keep(removeFromWatch(id)))) return undefined;
+    return () => void this.keep(putBack(item, index));
   };
 
-  readonly setTarget = async (id: string, target: number | undefined) => this.set({ items: await updateWatchItem(id, { target }) });
+  readonly setTarget = (id: string, target: number | undefined): Promise<boolean> => this.keep(updateWatchItem(id, { target }));
 
   /** Check one item's price now. False when no shop answered. */
   readonly check = async (id: string): Promise<boolean> => {
