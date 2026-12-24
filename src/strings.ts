@@ -32,7 +32,7 @@ const S = {
 
   // Home
   'home.title': ['Where is it cheapest?', 'Sabse sasta kahan?', 'सबसे सस्ता कहाँ?'],
-  'home.sub': ['One search checks {n} shops, with your card offers.', 'Ek search me {n} shops, aapke card offers ke saath.', 'एक सर्च में {n} दुकानें, आपके कार्ड ऑफ़र के साथ।'],
+  'home.sub': ['One search checks {n} shops, with your card offers.', 'Ek search me {n} shop{s}, aapke card offers ke saath.', 'एक सर्च में {n} दुकानें, आपके कार्ड ऑफ़र के साथ।'],
   'home.search': ['Product name or link', 'Product ka naam ya link', 'प्रोडक्ट का नाम या लिंक'],
   'home.place': ['Set your place', 'Apni jagah chuno', 'अपनी जगह चुनें'],
   'home.placeNow': ['Delivery place: {place}. Change', 'Delivery ki jagah: {place}. Badlo', 'डिलीवरी की जगह: {place}। बदलें'],
@@ -46,7 +46,7 @@ const S = {
   'home.all': ['See all', 'Sab dekho', 'सब देखें'],
   'home.browse': ['Popular products', 'Popular products', 'लोकप्रिय प्रोडक्ट'],
   'home.popular': ['Popular searches', 'Popular searches', 'लोकप्रिय खोजें'],
-  'home.catShops': ['We compare {n} shops', '{n} shops compare hongi', '{n} दुकानों की तुलना होगी'],
+  'home.catShops': ['We compare {n} shops', '{n} shop{s} compare hongi', '{n} दुकानों की तुलना होगी'],
   'cat.phones': ['Phones', 'Phones', 'फ़ोन'],
   'cat.audio': ['Audio', 'Audio', 'ऑडियो'],
   'cat.grocery': ['Grocery', 'Grocery', 'किराना'],
@@ -89,14 +89,14 @@ const S = {
   // Comparison
   'cmp.reading': ['Reading the link', 'Link padh rahe hain', 'लिंक पढ़ रहे हैं'],
   'cmp.readingCode': ['Looking up the barcode', 'Barcode dhoondh rahe hain', 'बारकोड खोज रहे हैं'],
-  'cmp.checking': ['Checking {n} shops', '{n} shops check ho rahi', '{n} दुकानें जाँच रहे हैं'],
+  'cmp.checking': ['Checking {n} shops', '{n} shop{s} check ho rahi', '{n} दुकानें जाँच रहे हैं'],
   'cmp.updating': ['Updating prices', 'Prices update ho rahi hain', 'कीमतें अपडेट हो रही हैं'],
   'cmp.answered': ['{n} answered', '{n} ka jawab aaya', '{n} का जवाब आया'],
   'cmp.waiting': ['Waiting for {shops}', '{shops} ka intezaar', '{shops} का इंतज़ार'],
   'cmp.still': ['Still checking', 'Abhi check ho rahi hain', 'अभी जाँच रहे हैं'],
   'cmp.stop': ['Stop', 'Roko', 'रोकें'],
   'cmp.refresh': ['Refresh', 'Refresh', 'रीफ़्रेश'],
-  'cmp.have': ['{n} of {total} shops have it', '{total} me se {n} shops pe', '{total} में से {n} दुकानों पर'],
+  'cmp.have': ['{n} of {total} shops have it', '{total} me se {n} shop{s} pe', '{total} में से {n} दुकानों पर'],
   'cmp.haveNone': ['Checked {total} shops', '{total} shops check ki', '{total} दुकानें जाँचीं'],
   'cmp.stopped': ['Stopped before every shop answered', 'Sab shops ke jawab se pehle roka', 'सब दुकानों के जवाब से पहले रोका'],
   'cmp.checked': ['Checked {ago}', '{ago} check kiya', '{ago} जाँचा'],
@@ -124,9 +124,9 @@ const S = {
   'cmp.chart': ['Graph', 'Graph', 'ग्राफ़'],
   'cmp.sizes': ['Other pack sizes', 'Dusre pack size', 'दूसरे पैक साइज़'],
   'cmp.similar': ['Similar products', 'Milte-julte products', 'मिलते-जुलते प्रोडक्ट'],
-  'cmp.failed': ['Couldn’t check {n} shop{s}', '{n} shops check nahi hui', '{n} दुकानें नहीं जाँच पाए'],
+  'cmp.failed': ['Couldn’t check {n} shop{s}', '{n} shop{s} check nahi hui', '{n} दुकानें नहीं जाँच पाए'],
   'cmp.retryAll': ['Try all again', 'Sab dobara try karo', 'सब फिर जाँचें'],
-  'cmp.none': ['Not found at {n} shop{s}', '{n} shops pe nahi mila', '{n} दुकानों पर नहीं मिला'],
+  'cmp.none': ['Not found at {n} shop{s}', '{n} shop{s} pe nahi mila', '{n} दुकानों पर नहीं मिला'],
   'cmp.self': ['Check these yourself', 'Inhe khud check karo', 'इन्हें ख़ुद जाँचें'],
   'cmp.fine': [
     'Prices and offers are what each shop shows right now. Bank offers can change at checkout. Delivery fees are an estimate.',
@@ -186,7 +186,7 @@ const S = {
 
   'none.title': ['No shop has this', 'Kisi shop pe nahi mila', 'किसी दुकान पर नहीं मिला'],
   'none.text': ['Try a shorter name, like just the brand and model.', 'Chhota naam try karo, jaise sirf brand aur model.', 'छोटा नाम आज़माएँ, जैसे सिर्फ़ ब्रांड और मॉडल।'],
-  'none.retry': ['Check {n} missed shop{s} again', 'Chhooti {n} shops dobara check karo', 'छूटी {n} दुकानें फिर जाँचें'],
+  'none.retry': ['Check {n} missed shop{s} again', 'Chhooti {n} shop{s} dobara check karo', 'छूटी {n} दुकानें फिर जाँचें'],
   'none.failed': ['Couldn’t reach the shops', 'Shops tak nahi pahunche', 'दुकानों तक नहीं पहुँच पाए'],
   'none.failedText': ['Check your internet and try again.', 'Internet check karke dobara try karo.', 'इंटरनेट जाँचकर फिर कोशिश करें।'],
   'none.stopped': ['Stopped', 'Rok diya', 'रोक दिया'],
@@ -205,7 +205,7 @@ const S = {
 
   // Why a shop has no price
   'status.loading': ['Checking…', 'Check ho raha hai…', 'जाँच रहे हैं…'],
-  'status.nomatch': ['{n} result{s}, not this product', '{n} results, par yeh product nahi', '{n} नतीजे, पर यह प्रोडक्ट नहीं'],
+  'status.nomatch': ['{n} result{s}, not this product', '{n} result{s}, par yeh product nahi', '{n} नतीजे, पर यह प्रोडक्ट नहीं'],
   'status.empty': ['Not sold here', 'Yahan nahi milta', 'यहाँ नहीं मिलता'],
   'status.blocked': ['The shop didn’t let us check', 'Shop ne check nahi karne diya', 'दुकान ने जाँचने नहीं दिया'],
   'status.emptyPage': ['The shop sent an empty page', 'Shop ne khaali page bheja', 'दुकान ने ख़ाली पेज भेजा'],
@@ -259,7 +259,7 @@ const S = {
   'range.all': ['All', 'Sab', 'सब'],
 
   // Watchlist
-  'watch.count': ['Watching {n} product{s}', '{n} products pe nazar', '{n} प्रोडक्ट पर नज़र'],
+  'watch.count': ['Watching {n} product{s}', '{n} product{s} pe nazar', '{n} प्रोडक्ट पर नज़र'],
   'watch.checkAll': ['Check all', 'Sab check karo', 'सब जाँचें'],
   'watch.checkingAll': ['Checking {done} of {total}', '{total} me se {done} check ho raha hai', '{total} में से {done} जाँच रहे हैं'],
   'watch.check': ['Check now', 'Check karo', 'अभी जाँचें'],
@@ -373,7 +373,7 @@ const S = {
   'set.browserText': ['Opens their page out of sight to read prices. Uses a bit more data.', 'Price padhne ke liye inka page peeche kholta hai. Thoda zyada data lagta hai.', 'कीमत पढ़ने के लिए इनका पेज पीछे खोलता है। थोड़ा ज़्यादा डेटा लगता है।'],
   'set.logins': ['Shop logins (beta)', 'Shop login (beta)', 'दुकान लॉगिन (बीटा)'],
   'set.loginsText': ['See your own coupons and member prices', 'Apne coupons aur member prices dekho', 'अपने कूपन और मेंबर कीमतें देखें'],
-  'set.loginsOn': ['Logged in to {n} shop{s}', '{n} shops me login hai', '{n} दुकानों में लॉगिन है'],
+  'set.loginsOn': ['Logged in to {n} shop{s}', '{n} shop{s} me login hai', '{n} दुकानों में लॉगिन है'],
   'set.loginsLong': [
     'Log in here, and price checks also see your own coupons and member prices. The login stays on this phone.',
     'Yahan login karo, to check me aapke coupons aur member prices bhi dikhenge. Login isi phone pe rehta hai.',
