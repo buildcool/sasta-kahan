@@ -14,8 +14,9 @@
 }
 .watch-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
   margin-top: 5px;
   color: var(--ink-2);
   font-size: var(--t-sm);

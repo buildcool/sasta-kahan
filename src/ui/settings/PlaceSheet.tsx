@@ -4,7 +4,7 @@ import type { SiteConfig } from '../../core/types.ts';
 import { findPlaces, placeFromGps } from '../../geo.ts';
 import { useT } from '../../i18n.ts';
 import { Icon } from '../parts/Icon.tsx';
-import { LogoStack } from '../parts/Logo.tsx';
+import { Logos } from '../parts/Logo.tsx';
 import { Sheet } from '../parts/Sheet.tsx';
 
 interface Props {
@@ -72,7 +72,7 @@ export function PlacePicker({ value, shops, onSave, close }: Omit<Props, 'onClos
 
   return (
     <div className="place-picker">
-      <LogoStack shops={shops} max={9} size={34} />
+      <Logos shops={shops} />
 
       {value && (
         <div className="group place-now">

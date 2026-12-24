@@ -101,7 +101,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px 6px;
-  margin-top: 16px;
+  margin-top: 20px;
 }
 .tile {
   display: flex;

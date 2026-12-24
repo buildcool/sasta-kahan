@@ -448,6 +448,10 @@ a.item:active {
   font-size: var(--t-sm);
   line-height: 1.35;
 }
+.item .ttl.clip2,
+.item .sub.clip1 {
+  display: -webkit-box;
+}
 .item .go {
   color: var(--ink-3);
 }
@@ -816,4 +820,7 @@ a.item:active {
 }
 .section-head h2 {
   font-size: var(--t-lg);
+}
+.section-head .textbtn {
+  flex: none;
 }

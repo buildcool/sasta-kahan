@@ -1,7 +1,17 @@
 /* ---------- Home ---------- */
+/* Keeps the status bar green once the top has scrolled away. */
+.home::before {
+  content: '';
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  display: block;
+  height: var(--sat);
+  margin-bottom: calc(var(--sat) * -1);
+  background: var(--deep);
+}
 .hero {
-  /* The extra --sat at the bottom is the part the sticky search bar overlaps. */
-  padding: calc(var(--sat) + 8px) var(--gap) calc(var(--sat) + 8px);
+  padding: calc(var(--sat) + 8px) var(--gap) 10px;
   background: var(--deep);
   color: var(--on-deep);
 }
@@ -65,10 +75,9 @@
 .hero-search {
   position: sticky;
   z-index: 5;
-  top: 0;
+  top: var(--sat);
   display: flex;
-  margin-top: calc(var(--sat) * -1);
-  padding: calc(var(--sat) + 8px) var(--gap) 10px;
+  padding: 8px var(--gap) 10px;
   background: var(--deep);
 }
 .hero-input {

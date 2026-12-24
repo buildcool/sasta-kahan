@@ -1,7 +1,7 @@
 // Shared harness: opens the app against saved site answers, with stand-in product pictures.
 const { chromium } = require('playwright');
 const fs = require('fs');
-const FX = '/home/user/sasta-kahan/tests/fixtures/';
+const FX = require('path').join(__dirname, '../../tests/fixtures/');
 const BEAUTY = { 'amazon.in': 'search-amazon.html', 'flipkart.com': 'search-flipkart.html', 'nykaa.com': 'search-nykaa.html',
   'myntra.com': 'search-myntra.html', 'meesho.com': 'search-meesho.json', 'ajio.com': 'search-ajio.html', 'tatacliq.com': 'search-tatacliq.html',
   'thedermaco.com': 'search-dermaco.json' };
@@ -49,6 +49,7 @@ async function open({ width = 390, height = 844, theme = 'light', lang = 'en', d
   await p.addInitScript(({ seed, lang, inset }) => {
     if (!localStorage.getItem('seeded')) {
       localStorage.setItem('seeded', '1');
+      localStorage.setItem('sk.look', JSON.stringify({ lang, theme: (seed.settings || {}).theme, introDone: (seed.settings || {}).introDone }));
       localStorage.setItem('CapacitorStorage.settings', JSON.stringify({ lang, ...(seed.settings || {}) }));
       for (const k of ['recent', 'watch', 'wallet', 'location']) if (seed[k]) localStorage.setItem('CapacitorStorage.' + k, JSON.stringify(seed[k]));
     }

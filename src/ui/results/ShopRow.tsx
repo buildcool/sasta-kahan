@@ -14,7 +14,7 @@ export function ShopRow({ r, cheapest, onOpen }: { r: SiteResult; cheapest?: num
   const oos = b.inStock === false;
   const more = cheapest === undefined ? 0 : Math.round(bill.total - cheapest);
   const applied = [
-    bill.lines.some((l) => l.kind === 'coupon') && t('bill.coupon'),
+    bill.lines.some((l) => l.kind === 'coupon') && t('shop.coupon'),
     b.effective?.mineOffer && bill.lines.some((l) => l.kind === 'offer') && payWith(b.effective.mineOffer, t),
   ].filter(Boolean);
 

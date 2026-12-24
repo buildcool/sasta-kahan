@@ -7,7 +7,7 @@ import { ago, rupees, statusText } from '../format.ts';
 import { Empty, Item, Segmented } from '../parts/controls.tsx';
 import { useFlip, useNow, useVisible } from '../parts/hooks.ts';
 import { Icon } from '../parts/Icon.tsx';
-import { Logo, LogoStack } from '../parts/Logo.tsx';
+import { Logo, LogoStack, Logos } from '../parts/Logo.tsx';
 import { Sheet } from '../parts/Sheet.tsx';
 import { Thumb } from '../parts/Thumb.tsx';
 import { BestPrice, BestPriceSkeleton } from './BestPrice.tsx';
@@ -338,9 +338,9 @@ function Status({ c, view, now, onStop, onRefresh }: { c: Comparison; view: Resu
         : '';
   return (
     <div className="status">
-      <LogoStack shops={searching ? waiting : have.map((r) => r.site)} />
+      <LogoStack shops={searching ? waiting : have.map((r) => r.site)} max={3} />
       <span className="txt">
-        <b>{main}</b>
+        <b className="clip2">{main}</b>
         <span className="clip1">{sub}</span>
       </span>
       {searching ? (
@@ -349,9 +349,8 @@ function Status({ c, view, now, onStop, onRefresh }: { c: Comparison; view: Resu
           {t('cmp.stop')}
         </button>
       ) : (
-        <button className="btn soft sm" onClick={onRefresh}>
-          <Icon name="arrow-clockwise-bold" size={16} />
-          {t('cmp.refresh')}
+        <button className="icon-btn" aria-label={t('cmp.refresh')} onClick={onRefresh}>
+          <Icon name="arrow-clockwise-bold" size={20} />
         </button>
       )}
     </div>
@@ -485,7 +484,7 @@ function NeedPlace({ rows, onPlace }: { rows: SiteResult[]; onPlace: () => void 
   const t = useT();
   return (
     <section className="section need-place">
-      <LogoStack shops={rows.map((r) => r.site)} max={6} size={34} />
+      <Logos shops={rows.map((r) => r.site)} />
       <b>{t('place.need', { n: rows.length })}</b>
       <p>{t('place.needText')}</p>
       <button className="btn" onClick={onPlace}>

@@ -28,7 +28,7 @@ export function CompareChart({ rows, onOpen }: { rows: SiteResult[]; onOpen: (si
   const more = Math.round(prices[at] - prices[0]);
 
   const top = Math.max(...prices);
-  const ticks = niceTicks(0, top, 3);
+  const ticks = niceTicks(0, top);
   const gutter = labelWidth(ticks.map(shortRupees));
   const plot = width - gutter;
   const slot = plot / shown.length;

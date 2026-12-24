@@ -32,7 +32,7 @@ export function HistoryChart({ points, target }: { points: PricePoint[]; target?
 
   const prices = dots.map((d) => d.p.price);
   const [lo, hi] = priceRange(prices, target);
-  const ticks = niceTicks(lo, hi, 3);
+  const ticks = niceTicks(lo, hi);
   const plot = width - labelWidth(ticks.map(rupees));
   const PAD = 7; // so the first and last dots aren't cut off
   const from = dots[0].x;
@@ -60,9 +60,11 @@ export function HistoryChart({ points, target }: { points: PricePoint[]; target?
         <Logo id={siteIdOf(p.site)} name={p.site} size={42} />
         <span className="read-mid">
           <span className="read-name">{shortDate(p.t)}</span>
-          <span className="read-sub">{t('cmp.on', { shop: p.site })}</span>
+          <span className="read-sub">
+            {t('cmp.on', { shop: p.site })}
+            {p.price === prices[low] && prices.length > 1 && <b className="low"> · {t('watch.low')}</b>}
+          </span>
         </span>
-        {p.price === prices[low] && prices.length > 1 && <span className="tag save">{t('watch.low')}</span>}
         <b className="read-price">{rupees(p.price)}</b>
       </div>
 

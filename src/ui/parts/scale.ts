@@ -1,14 +1,16 @@
 // Chart maths, kept apart from the drawing so it can be tested.
 
-/** About `count` round numbers between min and max: 0…1,240 → [0, 500, 1000]. */
-export function niceTicks(min: number, max: number, count = 3): number[] {
+/** Round numbers between min and max, as many as fit but at most `most`: 0…1,240 → [0, 500, 1000]. */
+export function niceTicks(min: number, max: number, most = 4): number[] {
   if (!(max > min)) return [min];
-  const raw = (max - min) / count;
-  const pow = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw * 0.999)!;
-  const out: number[] = [];
-  for (let i = Math.ceil(min / step - 1e-9); i * step <= max * (1 + 1e-9); i++) out.push(Math.round(i * step * 100) / 100);
-  return out;
+  for (let pow = Math.max(1, 10 ** (Math.floor(Math.log10(max - min)) - 1)); ; pow *= 10) {
+    for (const m of [1, 2, 2.5, 5]) {
+      const step = m * pow;
+      const first = Math.ceil(min / step - 1e-9);
+      const last = Math.floor(max / step + 1e-9);
+      if (last - first < most) return Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => Math.round((first + i) * step * 100) / 100);
+    }
+  }
 }
 
 /** Index of the number closest to `x` in a list that goes up. */

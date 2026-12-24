@@ -49,5 +49,16 @@ export function LogoStack({ shops, max = 4, size = 30 }: { shops: { id: string; 
   );
 }
 
+/** Shops side by side, all in full. */
+export function Logos({ shops, size = 36 }: { shops: { id: string; name: string }[]; size?: number }) {
+  return (
+    <div className="logos wrap" role="img" aria-label={shops.map((s) => s.name).join(', ')}>
+      {shops.map((s) => (
+        <Logo key={s.id} id={s.id} name={s.name} size={size} />
+      ))}
+    </div>
+  );
+}
+
 /** Older price history stores the shop's name, not its id. */
 export const siteIdOf = (name: string) => getConfig().sites.find((s) => s.name === name)?.id ?? name.toLowerCase().replace(/\W+/g, '');

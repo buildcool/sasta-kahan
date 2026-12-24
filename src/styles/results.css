@@ -95,8 +95,14 @@
 .status .txt b {
   display: block;
 }
-.status .txt .clip1 {
+.status .txt b.clip2 {
+  display: -webkit-box;
+}
+.status .txt span {
   color: var(--ink-2);
+}
+.status .icon-btn {
+  margin: -4px -4px -4px 0;
 }
 .status .btn.soft {
   background: var(--well-2);
@@ -378,7 +384,7 @@
 }
 .shop-offer {
   display: inline-flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 5px;
   color: var(--save);
   font-size: var(--t-sm);
@@ -386,7 +392,7 @@
   line-height: 1.3;
 }
 .shop-offer svg {
-  align-self: center;
+  margin-top: 0.15em;
 }
 .shop-fees {
   color: var(--ink-2);
@@ -719,6 +725,9 @@ button.notice:active {
   display: block;
   color: var(--ink-2);
   font-size: var(--t-sm);
+}
+.read-sub .low {
+  color: var(--save);
 }
 .read-price {
   flex: none;

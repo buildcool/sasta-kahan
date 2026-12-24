@@ -55,9 +55,6 @@
 .place-picker > * + * {
   margin-top: 14px;
 }
-.place-picker .stack .logo {
-  box-shadow: 0 0 0 2px var(--card);
-}
 .place-pin {
   padding: 0 16px 14px;
 }
