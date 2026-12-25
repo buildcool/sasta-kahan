@@ -139,7 +139,7 @@ Each step ends with: all tests pass → screenshots checked (small and large pho
   - How to repeat it: `scripts/ui/walk.cjs`, `glitches.cjs`, `monkey.cjs` (see README).
 - [x] **8. Test APK** built on GitHub from this branch (2.0.9, same signing key as the released app). Still to do by a person:
   try it on a real phone: start screen, shop login, stopping Zepto/Instamart, tapping an alert, barcode scan.
-- [ ] **9. Release** (needs your OK)
+- [x] **9. Release**: v2.0.10 published on 2026-12-25 with the owner's OK
 
 ### Later (not part of this round)
 
@@ -172,6 +172,18 @@ Price-comparison apps are allowed and there are many. Before ours can go there, 
 
 **Decided by the owner (2026-12-25):** until we are fully ready to upload to Play Store, the app keeps updating itself from
 GitHub Releases only. Don't remove or change the in-app update before then.
+
+### Steps to launch (checked on Google's pages, 2026-12-25)
+
+1. [ ] Use 2.0 on real phones for a while; fix what shows up. *(owner reports, Claude fixes)*
+2. [ ] Back up the signing key `release.p12` and its password in two places. *(owner)*
+3. [ ] Make a Play version: no in-app update, safe hidden browser, `.aab` file. The GitHub version stays as it is. *(Claude)*
+4. [ ] Privacy policy web page, linked in the app and on the store page; answers for the Data safety form. *(Claude writes, owner checks)*
+5. [ ] Store page: icon 512×512, banner 1024×500, 2–8 phone screenshots, short text (80 letters) and long text. *(Claude)*
+6. [ ] Play Console account: $25 once, government ID. Personal or organization can't be changed later. *(owner)*
+7. [ ] Create the app, choose our own signing key **before the first release goes out**, fill in the forms. *(owner, with Claude's texts)*
+8. [ ] Closed test: at least 12 people opted in for 14 days in a row (invite about 20). Personal accounts only. *(owner)*
+9. [ ] Apply for production access (Google usually answers within 7 days), then publish. *(owner)*
 
 Outside Play Store too: Google is bringing developer verification for APKs installed from outside Play. It starts in four countries
 (not India) and is planned worldwide in 2027 ([Android Authority](https://www.androidauthority.com/android-sideloading-changes-timeline-3679204/)),
