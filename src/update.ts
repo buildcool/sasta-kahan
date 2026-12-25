@@ -1,6 +1,7 @@
 import { fetchText } from './core/fetcher.ts';
 
 // The app is installed from GitHub Releases, not the Play Store, so it checks for updates itself.
+// Keep this until the app is ready for the Play Store (docs/UI-PLAN.md, section 7).
 const REPO = import.meta.env.VITE_CONFIG_REPO as string | undefined;
 const KEY = 'sk.update';
 const DAY = 24 * 60 * 60 * 1000;

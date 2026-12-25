@@ -163,12 +163,15 @@ Price-comparison apps are allowed and there are many. Before ours can go there, 
 
 | Rule | What it means for us |
 |---|---|
-| "An app distributed via Google Play may not modify, replace, or update itself using any method other than Google Play's update mechanism." ([policy](https://support.google.com/googleplay/android-developer/answer/16559646)) | Turn off our "new version → download APK" banner in the Play build |
+| "An app distributed via Google Play may not modify, replace, or update itself using any method other than Google Play's update mechanism." ([policy](https://support.google.com/googleplay/android-developer/answer/16559646)) | Turn off our "new version → download APK" banner, in the Play build only |
 | "Apps that access or use a service or API in a manner that violates its terms of service" are listed as a violation (same page) | **Biggest risk.** We read shop pages from the phone. Rivals do similar things, but a shop could complain. Affiliate or official feeds (Amazon, Flipkart) lower the risk |
 | WebViews with an added JavaScript interface must not load untrusted pages (same page) | Remove the old fallback in the hidden browser, or leave the hidden browser out of the Play build |
 | New personal accounts: "at least 12 opted-in testers continuously for 14 days" ([testing](https://support.google.com/googleplay/android-developer/answer/14151465)) | You need a Play account and 12 people for two weeks |
 | New apps must target Android 16 / API 36 since 31 Aug 2026 ([target API](https://support.google.com/googleplay/android-developer/answer/11926878)) | Already done |
 | Privacy policy page, data safety form, app bundle (.aab), store pictures | To write; our "nothing leaves the phone" design makes this easy |
+
+**Decided by the owner (2026-12-25):** until we are fully ready to upload to Play Store, the app keeps updating itself from
+GitHub Releases only. Don't remove or change the in-app update before then.
 
 Outside Play Store too: Google is bringing developer verification for APKs installed from outside Play. It starts in four countries
 (not India) and is planned worldwide in 2027 ([Android Authority](https://www.androidauthority.com/android-sideloading-changes-timeline-3679204/)),
