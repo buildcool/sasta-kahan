@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -136,6 +137,12 @@ class PageReader {
             }
 
             @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                // No internet, or the shop is down: say so now instead of waiting for the time limit.
+                if (request.isForMainFrame()) finish("offline");
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 // Stay on the web: never hand off to the shop's app or the Play Store.
                 String scheme = request.getUrl().getScheme();
@@ -204,6 +211,15 @@ class PageReader {
         } catch (JSONException ignored) {
             // not one of ours
         }
+    }
+
+    /** The user stopped this search or started another: give the answer and the memory back now. UI thread. */
+    void stop() {
+        if (done) return;
+        done = true;
+        main.removeCallbacksAndMessages(null);
+        resolve("stopped", null, null);
+        if (web != null) close(web);
     }
 
     private void finish(String reason) {

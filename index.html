@@ -1,13 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0E7C66" />
+    <meta name="theme-color" content="#0B3B2B" />
     <title>SastaKahan</title>
+    <script>
+      // Before the first frame: the saved theme and language, so nothing flashes (storage.ts, saveLook).
+      (function () {
+        var look = {};
+        try {
+          look = JSON.parse(localStorage.getItem('sk.look') || '{}') || {};
+        } catch (e) {}
+        var dark = look.theme === 'dark' || (look.theme !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+        document.documentElement.lang = { hinglish: 'hi-Latn-IN', hi: 'hi-IN' }[look.lang] || 'en-IN';
+      })();
+    </script>
+    <style>
+      /* Until the app is drawn: the same green and mark as Android's start screen. */
+      #start {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #0b3b2b;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="start">
+        <svg width="112" height="112" viewBox="-29 -30.5 58 58" aria-hidden="true">
+          <g transform="translate(0 -4)">
+            <path d="M-6.2 -21H6.2A14.8 14.8 0 0 1 21 -6.2V17.4A3.6 3.6 0 0 1 17.4 21H-6.2A14.8 14.8 0 0 1 -21 6.2V-6.2A14.8 14.8 0 0 1 -6.2 -21Z" fill="#ffb31f" transform="rotate(45)" />
+            <circle cy="23" r="2.6" fill="#0b3b2b" />
+            <path d="M-7 -9H7M-7 -3.4H7M-7 -9H-2.2C2 -9 4.2 -6.4 4.2 -3.4C4.2 -.2 2 2.2 -2.2 2.2H-6L4 10" transform="translate(0 -3) scale(1.08)" fill="none" stroke="#0b3b2b" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

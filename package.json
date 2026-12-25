@@ -1,6 +1,6 @@
 {
   "name": "sasta-kahan",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "description": "Compare product prices and bank offers across Indian shopping sites",
   "scripts": {
     "test": "node node_modules/vitest/vitest.mjs run",

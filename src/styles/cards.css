@@ -1,0 +1,219 @@
+/* ---------- My cards ---------- */
+.safe-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+.safe-note svg {
+  color: var(--save);
+}
+.deck {
+  display: flex;
+  gap: 10px;
+  margin: 16px calc(var(--gap) * -1) 0;
+  padding: 0 var(--gap);
+  overflow: auto hidden;
+  scroll-padding: 0 var(--gap);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.bank-card {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 168px;
+  height: 100%;
+  min-height: 112px;
+  padding: 58px 14px 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--a), var(--b));
+  color: #fff;
+  font-size: var(--t-xs);
+  line-height: 1.3;
+  text-align: left;
+}
+.deck-card {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+}
+.bank-card > .logo {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+}
+.bank-card b {
+  font-size: var(--t-md);
+  line-height: 1.2;
+}
+.bank-card > span:last-child {
+  opacity: 0.86;
+}
+/* The circle is small, the place to tap is not. */
+.bank-card-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #fff;
+}
+.bank-card-x::before {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+.bank-card-x > .icon,
+.bank-card-x > svg {
+  position: relative;
+}
+.tint-0 {
+  --a: #17644b;
+  --b: #0b3b2b;
+}
+.tint-1 {
+  --a: #37477f;
+  --b: #1d2549;
+}
+.tint-2 {
+  --a: #7b3f5f;
+  --b: #452034;
+}
+.tint-3 {
+  --a: #4a5361;
+  --b: #23282f;
+}
+.tint-4 {
+  --a: #8a5a2b;
+  --b: #4d2f12;
+}
+.tint-5 {
+  --a: #1f6b7a;
+  --b: #0f3943;
+}
+.bank-card.ghost-card {
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 16px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--ink-2);
+  text-align: center;
+}
+.ghost-card b {
+  margin-top: 6px;
+  color: var(--ink);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 6px;
+  margin-top: 20px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 74px;
+  font-size: var(--t-xs);
+  font-weight: 550;
+  line-height: 1.2;
+  text-align: center;
+}
+.tile > span:last-child {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.tile:active .logo,
+.tile:active .tile-more {
+  transform: scale(0.94);
+}
+.tile .logo {
+  transition: transform 0.15s var(--ease);
+}
+.tile-logo {
+  position: relative;
+}
+.tile.on {
+  font-weight: 700;
+}
+.tile.on .logo {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4.5px var(--save);
+}
+.tile-on {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--save);
+  color: var(--bg);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.tile-more {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 27%;
+  background: var(--well);
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: var(--well);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.pick:active {
+  background: var(--well-2);
+}
+.pick > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pick.on {
+  background: var(--save-bg);
+  box-shadow: inset 0 0 0 2px var(--save);
+}
+.pick > svg {
+  color: var(--save);
+}
+.rupay {
+  margin-top: 18px;
+}
+.sub-head {
+  margin-top: -8px;
+}
+.sheet-done {
+  margin-top: 16px;
+}

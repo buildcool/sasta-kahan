@@ -1,0 +1,109 @@
+/*
+ * Colours, type and sizes. One rule holds the whole look together:
+ * green means money saved (or the cheapest price), gold is our own mark and the one Buy button,
+ * amber means "check this". Everything else is ink on white, so the shops' logos bring the colour.
+ */
+@font-face {
+  font-family: Anek;
+  src: url('../assets/fonts/anek-latin.woff2') format('woff2');
+  font-weight: 400 750;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200E-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Anek;
+  src: url('../assets/fonts/anek-devanagari.woff2') format('woff2');
+  font-weight: 400 750;
+  font-display: block;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+/* The rupee sign alone (1 KB): it is on every screen, and the Hindi file (230 KB) isn't needed for it. */
+@font-face {
+  font-family: Anek;
+  src: url('../assets/fonts/anek-rupee.woff2') format('woff2');
+  font-weight: 400 750;
+  font-display: block;
+  unicode-range: U+20B9;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --well: #f4f5f7;
+  --well-2: #e9ebef;
+  --line: #e4e7eb;
+  --ink: #12151c;
+  --ink-2: #4f5663;
+  --ink-3: #666d7a;
+  --save: #0b7a47;
+  --save-bg: #e4f5ea;
+  --save-line: #b9e2c8;
+  --gold: #ffb31f;
+  --gold-press: #f2a200;
+  --on-gold: #14171f;
+  --deep: #0b3b2b;
+  --deep-2: #14513d;
+  --on-deep: #ffffff;
+  --on-deep-2: #bcd3c9;
+  --mint: #7fe3ad;
+  --warn: #855000;
+  --warn-bg: #fff2d6;
+  --bad: #b92e26;
+  --bad-bg: #fdecea;
+  --btn: #12151c;
+  --btn-press: #2b303b;
+  --on-btn: #ffffff;
+  --scrim: rgba(9, 12, 16, 0.55);
+  --lift: 0 1px 2px rgba(18, 21, 28, 0.05), 0 10px 28px rgba(18, 21, 28, 0.1);
+  --skel: #edeff2;
+  --skel-2: #f8f9fa;
+
+  --font: Anek, system-ui, 'Noto Sans Devanagari', sans-serif;
+  --t-xs: 0.75rem;
+  --t-sm: 0.8438rem;
+  --t-md: 0.9688rem;
+  --t-lg: 1.125rem;
+  --t-xl: 1.375rem;
+  --t-2xl: 1.75rem;
+  --t-price: 2.75rem;
+
+  --gap: 16px;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+  --bar: 56px;
+  --tabs: 64px;
+  /* Injected by the Android shell; 0 in a browser. */
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --bg: #0e1014;
+  --card: #171a20;
+  --well: #1b1f26;
+  --well-2: #272c35;
+  --line: #2a2f39;
+  --ink: #f2f4f7;
+  --ink-2: #b3bac7;
+  --ink-3: #969eac;
+  --save: #4cd18a;
+  --save-bg: #10291d;
+  --save-line: #1f4d36;
+  --deep: #0d3a2b;
+  --deep-2: #17513e;
+  --warn: #ffc766;
+  --warn-bg: #2f2513;
+  --bad: #ff8f85;
+  --bad-bg: #361b19;
+  --btn: #f2f4f7;
+  --btn-press: #d5d9e0;
+  --on-btn: #12151c;
+  --scrim: rgba(0, 0, 0, 0.66);
+  --lift: 0 0 0 1px #2a2f39, 0 14px 36px rgba(0, 0, 0, 0.55);
+  --skel: #1d2128;
+  --skel-2: #272c35;
+}

@@ -193,6 +193,10 @@ export interface SiteResult {
   error?: string;
   /** When the site was actually fetched (cached results keep their original time). */
   checkedAt?: number;
+  /** A refresh is on: this is the earlier price until the new one is in. */
+  updating?: boolean;
+  /** The refresh failed for this site, so this is still the earlier price. */
+  stale?: boolean;
   manualUrl: string;
 }
 

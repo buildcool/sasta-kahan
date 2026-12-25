@@ -4,7 +4,7 @@
 // CapacitorKV / CapacitorNotifications. CapacitorKV is configured to read the same
 // storage as the app (capacitor.config.ts: label "CapacitorStorage").
 import { parseHTML } from 'linkedom';
-import { alertText } from '../core/alerts.ts';
+import { alertId, alertText } from '../core/alerts.ts';
 import { CONFIG_KEY, chooseConfig, type AppConfig, type CachedConfig } from '../core/configData.ts';
 import { EMPTY_WALLET, expandWallet } from '../core/effectivePrice.ts';
 import { asLocation, type UserLocation } from '../core/location.ts';
@@ -12,7 +12,7 @@ import { makeReference } from '../core/matcher.ts';
 import type { SiteRequest } from '../core/parse.ts';
 import { canCheck, checkSiteWith, flagOutliers, priceFor, siteWanted, type FetchResult, type Net } from '../core/search.ts';
 import type { SiteResult, Wallet } from '../core/types.ts';
-import { applyCheck, isStale, lowestExact, mergeItems, type WatchItem } from '../core/watchLogic.ts';
+import { anyAnswer, applyCheck, isStale, lowestExact, mergeItems, type WatchItem } from '../core/watchLogic.ts';
 import type { Lang } from '../strings.ts';
 
 declare const CapacitorKV: { get(key: string): { value?: string | null } | string | null | undefined; set(key: string, value: string): void };
@@ -93,12 +93,17 @@ export async function checkWatchlist(now = Date.now()): Promise<number> {
 
   for (const [i, item] of due.entries()) {
     if (i) await sleep(2000); // be gentle: a short pause between products
-    const { item: next, alert } = applyCheck(item, lowestExact(await searchItem(item, config, wallet, location)), Date.now());
+    const results = await searchItem(item, config, wallet, location);
+    if (!anyAnswer(results)) break; // offline or every site blocked: leave the items due for the next run
+    const { item: next, alert } = applyCheck(item, lowestExact(results), Date.now());
     // Save after every item: the OS can stop background work at any moment.
-    CapacitorKV.set('watch', JSON.stringify(mergeItems(kvGet<WatchItem[]>('watch', []), [next])));
+    // An empty list here means it could not be read (or the user cleared it just now): saving would wipe it.
+    const stored = kvGet<WatchItem[]>('watch', []);
+    if (stored.length) CapacitorKV.set('watch', JSON.stringify(mergeItems(stored, [next])));
     if (alert) {
       const { title, body } = alertText(alert, next, lang);
-      CapacitorNotifications.schedule([{ id: Math.floor(Math.random() * 2_000_000_000), title, body, smallIcon: 'ic_stat_icon', autoCancel: true }]);
+      // Without an actionTypeId the plugin doesn't tell the app about the tap.
+      CapacitorNotifications.schedule([{ id: alertId(next.id), actionTypeId: 'watch', title, body, smallIcon: 'ic_stat_icon', autoCancel: true }]);
     }
   }
   return due.length;

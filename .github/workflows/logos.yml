@@ -1,0 +1,38 @@
+name: Logos
+
+# Downloads the official icons of the shops, banks and UPI apps listed in scripts/logos/brands.json,
+# for picking the ones that go into src/assets/logos. Runs when that list (or the script) changes on a work branch.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/logos/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    # One small job per kind: a long log loses its tail.
+    name: run (${{ matrix.kind }}, 0/1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [shops, banks, pay]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: which convert identify || (sudo apt-get update && sudo apt-get install -y imagemagick librsvg2-bin)
+      - run: node scripts/logos/fetch.ts logos-out ${{ matrix.kind }}
+      # Same trick as the lab: results also go into the log (scripts/lab-fetch.ts puts them back together).
+      - name: Results in the log
+        if: always()
+        run: |
+          tar czf logos-out.tgz -C logos-out index.tsv .
+          echo "=====LAB-BEGIN $(stat -c %s logos-out.tgz)====="
+          base64 -w 30000 logos-out.tgz
+          echo "=====LAB-END====="

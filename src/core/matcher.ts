@@ -33,7 +33,19 @@ const DIAPER = /\b(?:diapers?|nappy|nappies|pampers|huggies|mamypoko|baby pants|
 // Brands that only make baby products: "Baby", "Infant Formula" in their titles add nothing.
 const BABY_ONLY = /\b(?:cerelac|lactogen|nan pro|similac|dexolac|farex|nestogen|avent|lal tail|pampers|huggies|mamypoko|feeding bottles?|diapers?)\b/i;
 
+// The same titles and words are cleaned up many times in one comparison (each check looks at them its own way),
+// and it is the slowest step on a cheap phone: remember the last ones.
+const cleaned = new Map<string, string>();
 export function normalize(s: string): string {
+  let out = cleaned.get(s);
+  if (out === undefined) {
+    if (cleaned.size > 3000) cleaned.clear();
+    cleaned.set(s, (out = cleanUp(s)));
+  }
+  return out;
+}
+
+function cleanUp(s: string): string {
   // Diapers: "Large" and "L" are the same size on the pack.
   // "Oven Toaster Grill (OTG)", "OTG": one word for it. "60-Litre": a size.
   s = s.replace(/\boven\s+toaster\s+grill(?:er)?\b(?:\s*\(?\s*otg\b\s*\)?)?/gi, ' otg ').replace(/\botg(\s+otg)+\b/gi, 'otg');

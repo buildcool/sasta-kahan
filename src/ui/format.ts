@@ -6,7 +6,12 @@ import { rupees } from '../core/money.ts';
 
 export { rupees };
 
-export const discountPct = (price: number, mrp?: number) => (mrp && mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0);
+/** % off the MRP. Above 90% the MRP is almost always wrong (a shop's placeholder or another item's), so none is shown. */
+export function discountPct(price: number, mrp?: number): number {
+  if (!mrp || mrp <= price) return 0;
+  const pct = Math.round(((mrp - price) / mrp) * 100);
+  return pct > 90 ? 0 : pct;
+}
 
 export const appName = (id: string) => PAY_APPS.find((a) => a.id === id)?.name ?? id.charAt(0).toUpperCase() + id.slice(1);
 
@@ -39,25 +44,42 @@ export function offerNotes(o: Offer, t: T, membershipName: (id: string) => strin
   return notes;
 }
 
-export const shortDate = (d: string | number) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: typeof d === 'string' ? 'numeric' : undefined });
+/** The logo that stands for an offer, if we have one: the bank's, the payment app's, RuPay's. */
+export const offerLogo = (o: Offer): string | undefined => (o.bank === 'wallet' ? o.app : o.bank === 'upi' || o.bank === 'coupon' ? undefined : o.bank);
 
-export function ago(ts: number, t: T): string {
-  const min = Math.floor((Date.now() - ts) / 60000);
+/** 1204 → "1.2k", 250000 → "2.5 lakh". */
+export function compact(n: number, t: T): string {
+  const short = (x: number) => String(x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
+  if (n >= 100_000) return t('num.lakh', { n: short(n / 100_000) });
+  return n >= 1000 ? `${short(n / 1000)}k` : String(n);
+}
+
+// Made once: toLocaleDateString builds a new formatter for every date, which is slow in a list.
+const DAY = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' });
+const DAY_YEAR = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+/** "24 Dec" for a moment, "24 Dec 2026" for a date written as text. */
+export const shortDate = (d: string | number) => (typeof d === 'string' ? DAY_YEAR : DAY).format(new Date(d));
+
+export function ago(ts: number, t: T, now = Date.now()): string {
+  const min = Math.floor((now - ts) / 60000);
   if (min < 1) return t('ago.now');
   if (min < 60) return t('ago.min', { n: min });
   const h = Math.floor(min / 60);
   return h < 24 ? t('ago.hour', { n: h }) : t('ago.day', { n: Math.floor(h / 24) });
 }
 
+/** Why a shop has no price here, in words. */
 export function statusText(r: SiteResult, t: T): string {
-  if (r.status === 'blocked' && r.error?.startsWith('paused:')) {
-    return t('status.paused', { n: Math.max(1, Math.ceil((Number(r.error.slice(7)) - Date.now()) / 60000)) });
-  }
-  if (r.status === 'blocked' && r.error === 'empty-page') return t('status.emptyPage');
-  if (r.status === 'manual' && r.error === 'needs-location') return t('status.needsLocation');
-  if (r.status === 'manual' && r.error === 'app-only') return t('status.appOnly');
-  if (r.status === 'manual' && r.error === 'browser-off') return t('status.browserOff');
-  if (r.status === 'empty' && r.error === 'no-delivery') return t('status.noDelivery');
+  const e = r.error ?? '';
+  if (e.startsWith('paused:')) return t('status.paused', { n: Math.max(1, Math.ceil((Number(e.slice(7)) - Date.now()) / 60000)) });
+  if (e === 'offline') return t('status.offline');
+  if (e === 'timeout') return t('status.timeout');
+  if (e === 'stopped') return t('status.stopped');
+  if (e === 'empty-page') return t('status.emptyPage');
+  if (e === 'needs-location') return t('status.needsLocation');
+  if (e === 'app-only') return t('status.appOnly');
+  if (e === 'browser-off') return t('status.browserOff');
+  if (e === 'no-delivery') return t('status.noDelivery');
   if (r.status === 'nomatch') return t('status.nomatch', { n: r.listings.length });
   if (r.status === 'ok') return '';
   return t(`status.${r.status}`);
@@ -95,14 +117,24 @@ export function summaryText(query: string, results: SiteResult[], t: T): string 
   // The same product first, cheapest first; a similar item or another size says so, so nobody takes it for this one.
   const pay = (r: SiteResult) => Math.min(r.best!.price, r.best!.effective?.mine ?? Infinity);
   const ok = results
-    .filter((r) => r.best && r.best.match !== 'different')
-    .sort((a, b) => Number(a.best!.match !== 'exact') - Number(b.best!.match !== 'exact') || pay(a) - pay(b));
+    .filter((r) => r.best && r.best.match !== 'different' && !r.outlier)
+    // In stock first: a friend shouldn't open the link to find it sold out.
+    .sort(
+      (a, b) =>
+        Number(a.best!.inStock === false) - Number(b.best!.inStock === false) ||
+        Number(a.best!.match !== 'exact') - Number(b.best!.match !== 'exact') ||
+        pay(a) - pay(b),
+    );
   const lines = ok.map((r) => {
     const b = r.best!;
     const e = b.effective;
     const eff = e && e.mine < b.price ? ` (${rupees(e.mine)}${e.mineOffer ? ` · ${payWith(e.mineOffer, t)}` : e.coupon ? ' · coupon' : ''})` : '';
     const note = b.match === 'exact' ? '' : ` [${t(b.match === 'size' ? 'match.size' : 'match.similar')}: ${b.title.slice(0, 60)}]`;
-    return `• ${r.site.name}: ${rupees(b.price)}${eff}${note}\n  ${b.url}`;
+    const oos = b.inStock === false ? ` — ${t('shop.oos')}` : '';
+    return `• ${r.site.name}: ${rupees(b.price)}${eff}${oos}${note}\n  ${b.url}`;
   });
-  return `🛒 "${query}"\n\n${lines.join('\n')}\n\nSastaKahan`;
+  return `🛒 ${query}\n\n${lines.join('\n')}\n\nSastaKahan`;
 }
+
+/** A link as people read it: "flipkart.com/some-product…". */
+export const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');

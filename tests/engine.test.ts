@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EMPTY_WALLET } from '../src/core/effectivePrice.ts';
 import { runSearch } from '../src/core/engine.ts';
+import { makeReference } from '../src/core/matcher.ts';
 import { flagOutliers, sortResults } from '../src/core/search.ts';
 import type { MatchLabel, SiteResult } from '../src/core/types.ts';
 import { site } from './helpers.ts';
@@ -72,5 +73,28 @@ describe('runSearch and the delivery location', () => {
     expect(r.bigbasket).toMatchObject({ status: 'manual', error: 'app-only' });
     expect(r.blinkit.status).toBe('error'); // checked (the fake network said 404)
     expect(r.jiomart.status).toBe('error');
+  });
+});
+
+describe('runSearch and a shared link', () => {
+  it("the shared product's own shop shows it from its page, even when that shop's search fails", async () => {
+    const title = 'Lakme Sun Expert SPF 50 PA+++ Super Matte Lotion Sunscreen 50 ml';
+    const updates: SiteResult[][] = [];
+    const out = await runSearch({
+      query: 'lakme sun expert spf 50 matte lotion 50 ml',
+      ref: makeReference(title, 'product'),
+      wallet: EMPTY_WALLET,
+      onUpdate: (r) => updates.push(r),
+      source: { url: 'https://www.amazon.in/dp/B06WRQQXF5', title, price: 217, inStock: true },
+    });
+    const amazon = out.find((r) => r.site.id === 'amazon')!;
+    expect(amazon.status).toBe('ok');
+    expect(amazon.best).toMatchObject({ price: 217, match: 'exact', url: 'https://www.amazon.in/dp/B06WRQQXF5' });
+    // shown in the very first update, before any site has answered
+    expect(updates[0].find((r) => r.site.id === 'amazon')?.best?.price).toBe(217);
+  });
+  it('a link from a shop we do not check changes nothing', async () => {
+    const out = await runSearch({ query: 'x', wallet: EMPTY_WALLET, onUpdate: () => {}, source: { url: 'https://shop.example.com/p/1', title: 'X', price: 5 } });
+    expect(out.some((r) => r.best?.price === 5)).toBe(false);
   });
 });

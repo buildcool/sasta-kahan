@@ -1,10 +1,14 @@
 package app.sastakahan;
 
 import android.content.ActivityNotFoundException;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.location.Address;
 import android.location.Geocoder;
 import android.net.Uri;
+import android.os.Build;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import androidx.activity.result.ActivityResult;
@@ -32,6 +36,9 @@ import java.util.Locale;
 @CapacitorPlugin(name = "Tools")
 public class ToolsPlugin extends Plugin {
 
+    /** The hidden page open right now, if any (the app opens one at a time). UI thread only. */
+    private PageReader reader;
+
     /** Open a product link in the shop's app, where the user is logged in and sees their own coupons. */
     @PluginMethod
     public void openInApp(PluginCall call) {
@@ -50,6 +57,25 @@ public class ToolsPlugin extends Plugin {
             ret.put("opened", true);
         } catch (ActivityNotFoundException e) {
             ret.put("opened", false); // the shop's app isn't installed
+        }
+        call.resolve(ret);
+    }
+
+    /**
+     * Is there text on the clipboard, and since when? Reads only the description: reading the text itself makes
+     * Android 12+ show "SastaKahan pasted from your clipboard", so the app reads it only when it's new.
+     */
+    @PluginMethod
+    public void clipInfo(PluginCall call) {
+        JSObject ret = new JSObject();
+        try {
+            ClipboardManager cm = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            ClipDescription d = cm == null ? null : cm.getPrimaryClipDescription();
+            boolean text = d != null && (d.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) || d.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML));
+            ret.put("hasText", text);
+            if (d != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ret.put("timestamp", d.getTimestamp());
+        } catch (RuntimeException e) {
+            ret.put("hasText", false);
         }
         call.resolve(ret);
     }
@@ -87,6 +113,7 @@ public class ToolsPlugin extends Plugin {
         Intent intent = new Intent(getContext(), LoginActivity.class);
         intent.putExtra("url", url);
         intent.putExtra("title", call.getString("title", ""));
+        intent.putExtra("done", call.getString("done", "Done"));
         intent.putExtra("userAgent", call.getString("userAgent"));
         startActivityForResult(call, intent, "loginClosed");
     }
@@ -148,11 +175,22 @@ public class ToolsPlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             try {
                 ViewGroup parent = (ViewGroup) getBridge().getWebView().getParent();
-                new PageReader(getActivity(), parent, call).start();
+                reader = new PageReader(getActivity(), parent, call);
+                reader.start();
             } catch (RuntimeException e) {
                 // e.g. no WebView on this phone: the site just shows "check yourself"
                 call.reject(String.valueOf(e.getMessage()), "UNAVAILABLE");
             }
+        });
+    }
+
+    /** Stop the page being read (the user stopped the search or started another one). */
+    @PluginMethod
+    public void stopPage(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (reader != null) reader.stop();
+            reader = null;
+            call.resolve();
         });
     }
 

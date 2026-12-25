@@ -2,6 +2,7 @@
 // First the phone's own geocoder (no extra service). Without one: India Post for the
 // areas of a pincode, and Open-Meteo's free place search for their coordinates.
 import { fetchText } from './core/fetcher.ts';
+import { withLimit } from './core/limit.ts';
 import { isPincode, placeLabel, type UserLocation } from './core/location.ts';
 import { currentPosition, geocode, reverseGeocode, type NativePlace } from './native.ts';
 
@@ -14,6 +15,10 @@ function fromNative(p: NativePlace, source: UserLocation['source']): UserLocatio
   loc.label = placeLabel(loc);
   return loc;
 }
+
+/** The phone's geocoder sometimes hangs without internet; then the web services get their turn. */
+const GEOCODER_LIMIT_MS = 6_000;
+const WEB_LIMIT_MS = 15_000;
 
 const unique = (list: UserLocation[]) => list.filter((l, i) => list.findIndex((x) => x.label === l.label) === i);
 
@@ -70,7 +75,7 @@ export async function findPlaces(text: string): Promise<UserLocation[]> {
   if (!q) return [];
   const pin = isPincode(q) ? q : undefined;
   try {
-    const found = (await geocode(`${q}, India`))
+    const found = (await withLimit(geocode(`${q}, India`), GEOCODER_LIMIT_MS))
       .map((p) => fromNative(p, pin ? 'pincode' : 'search'))
       .filter((l): l is UserLocation => !!l)
       // For a pincode search, that pincode is what the sites should get.
@@ -80,7 +85,7 @@ export async function findPlaces(text: string): Promise<UserLocation[]> {
     // No geocoder on this phone (or no network for it): use the web fallbacks below.
   }
   try {
-    return unique(pin ? await byIndiaPost(pin) : await byOpenMeteo(q));
+    return unique(await withLimit(pin ? byIndiaPost(pin) : byOpenMeteo(q), WEB_LIMIT_MS));
   } catch {
     return [];
   }
@@ -91,7 +96,7 @@ export async function placeFromGps(): Promise<UserLocation> {
   const { lat, lng } = await currentPosition();
   let near: UserLocation | undefined;
   try {
-    const p = (await reverseGeocode(lat, lng))[0];
+    const p = (await withLimit(reverseGeocode(lat, lng), GEOCODER_LIMIT_MS))[0];
     near = p && fromNative(p, 'gps');
   } catch {
     // keep the coordinates without a name

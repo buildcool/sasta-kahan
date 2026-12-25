@@ -269,6 +269,12 @@ export function productFacts(html: string, blobs: unknown[] = extractJsonBlobs(h
     const meta = Number((metaContent(html, 'product:price:amount') ?? '').replace(/,/g, ''));
     if (meta > 0) facts.price = meta;
   }
+  // Amazon has no JSON-LD: the "price to pay" block (the first one is the main buy box).
+  if (facts.price === undefined) {
+    const whole = html.match(/apex-pricetopay-value[\s\S]{0,600}?a-price-whole">\s*([\d,]+)/)?.[1];
+    const n = Number((whole ?? '').replace(/,/g, ''));
+    if (n > 0) facts.price = n;
+  }
   const og = metaContent(html, 'og:title');
   facts.title ??= og && cleanStoreTitle(decodeEntities(og)); // "Buy X Online - Croma" → "X"
   const packSize = html.match(/"(?:packSize|pack_size|netQuantity|net_quantity)"\s*:\s*"([^"]{2,20})"/)?.[1];

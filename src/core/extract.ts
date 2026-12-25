@@ -1,3 +1,4 @@
+import { decodeEntities } from './html.ts';
 // Generic product extraction from a shopping site's HTML.
 // Most Indian e-commerce sites embed their search results as JSON
 // (window.__INITIAL_STATE__, __NEXT_DATA__, JSON-LD ...). Instead of
@@ -432,10 +433,22 @@ export function couponFromText(text: string, price: number): number | undefined 
 const PRICE_FILTER = /^\s*(?:under|below|above)?\s*(?:₹|rs\.?)\s*[\d,]+\s*(?:(?:-|–|to)\s*(?:₹|rs\.?)?\s*[\d,]+)?\s*(?:(?:&|and)\s*(?:above|below|more|less))?\s*$/i;
 
 /** Remove duplicates (same URL, or same title at same price) and junk. */
+/** Text as a person reads it: entities decoded (some shops encode twice, "&amp;amp;"), one space between words. */
+export function cleanTitle(t: string): string {
+  let s = t;
+  for (let i = 0; i < 2 && /&(?:[a-z]+|#\d+|#x[0-9a-f]+);/i.test(s); i++) s = decodeEntities(s);
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+/** Not a product: a price under ₹1 (placeholders), or a filter link from the search page ("/search/page-{pageNo}?q=…"). */
+const notAProduct = (l: Listing) => !(l.price >= 1) || /\{pageNo\}|\/search\/page-/i.test(l.url);
+
 export function dedupe(list: Listing[]): Listing[] {
   const byKey = new Map<string, Listing>();
-  for (const l of list) {
-    if (PRICE_FILTER.test(l.title)) continue;
+  for (const raw of list) {
+    if (notAProduct(raw)) continue;
+    const l = { ...raw, title: cleanTitle(raw.title) };
+    if (!l.title || PRICE_FILTER.test(l.title)) continue;
     const key = canonicalUrl(l.url);
     const prev = byKey.get(key);
     // Prefer the organic (non-sponsored) entry and the one with more info.

@@ -81,3 +81,12 @@ describe('rupees', () => {
     [99.6, '₹100'],
   ])('%d → %s', (n, s) => expect(rupees(n)).toBe(s));
 });
+
+describe('a check where no site answered', () => {
+  it('is not an answer', async () => {
+    const { anyAnswer } = await import('../src/core/watchLogic.ts');
+    const r = (status: SiteResult['status']) => ({ status }) as SiteResult;
+    expect(anyAnswer([r('error'), r('blocked'), r('manual')])).toBe(false);
+    expect(anyAnswer([r('error'), r('nomatch')])).toBe(true);
+  });
+});
